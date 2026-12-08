@@ -27,6 +27,15 @@ h1,h2,h3{letter-spacing:-.01em;font-weight:600}
 .stat .v{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 td.n,.kc,.tot{font-variant-numeric:tabular-nums}
 input,select,button,textarea{font-family:inherit}
+.ac{position:relative}
+.ac input{padding-right:40px}
+.acbtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;width:34px;height:34px;color:#5b6b63;cursor:pointer}
+.acl{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #d5ddd8;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:min(320px,50vh);overflow-y:auto;z-index:30;-webkit-overflow-scrolling:touch}
+.acl.on{display:block}
+.acl button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef2ef;background:#fff;padding:11px 12px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+.acl button:active,.acl button.hi{background:#e8f3ec}
+.acl button small{color:#6b7a72;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acl .acx{padding:10px 12px;color:#6b7a72;font-size:13px}
 header{background:linear-gradient(120deg,#22694a,#2e8b57 60%,#48a874);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 24px 14px}
 body.p2 header{background:linear-gradient(120deg,#1f4f86,#2b6cb0 60%,#4a8fd6)}
 body.p2{--g:#2b6cb0;--g2:#e8f0fb}
@@ -274,13 +283,12 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
     <h2>➕ เพิ่มสิ่งที่กินจริง</h2>
     <div class="grid addgrid" style="grid-template-columns:130px 1fr 110px 120px auto;align-items:end">
       <div><label>มื้อ</label><select id="lgMeal"><option value="B">เช้า</option><option value="L">เที่ยง</option><option value="D">เย็น</option><option value="S">ของว่าง/เครื่องดื่ม</option></select></div>
-      <div><label>อาหาร (พิมพ์ค้นหาจาก 1,800+ รายการ หรือพิมพ์ชื่อเอง)</label><input id="lgName" list="lgList" placeholder="เช่น ชาเย็น, กะเพราไก่, ไก่ทอด, ข้าวเหนียว"></div>
+      <div><label>อาหาร (พิมพ์ค้นหาจาก 1,800+ รายการ หรือพิมพ์ชื่อเอง)</label><div class="ac"><input id="lgName" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="แตะเพื่อเลือก หรือพิมพ์ค้นหา เช่น ชาเย็น, กะเพราไก่"><button type="button" class="acbtn" id="lgDrop" aria-label="แสดงรายการ">▾</button><div class="acl" id="lgAc"></div></div></div>
       <div><label>ปริมาณ</label><select id="lgQty"><option value="0.25">¼ ส่วน</option><option value="0.5">½ ส่วน</option><option value="0.75">¾ ส่วน</option><option value="1" selected>1 ส่วน</option><option value="1.5">1½ ส่วน</option><option value="2">2 ส่วน</option><option value="2.5">2½ ส่วน</option><option value="3">3 ส่วน</option><option value="4">4 ส่วน</option><option value="5">5 ส่วน</option></select></div>
       <div><label>kcal ต่อ 1 ส่วน</label><input id="lgK" type="number" placeholder="แก้ได้"></div>
       <div><button class="btn" id="lgAdd">เพิ่ม</button></div>
     </div>
     <div class="muted" id="lgHint" style="margin-top:4px">เลือกจากรายการแล้ว kcal จะขึ้นเอง · ถ้าไม่มีในรายการ พิมพ์ชื่อ + ใส่ kcal เอง (ดูได้จากฉลาก/แอป)</div>
-    <datalist id="lgList"></datalist>
     <h3>📚 เลือกดูตามหมวด <span class="muted" id="lgCount"></span></h3>
     <div class="row" style="margin-bottom:6px"><select id="lgCat" style="width:auto"></select><input id="lgCatQ" placeholder="กรองในหมวด…" style="width:220px"></div>
     <div class="wkpick" id="lgCatList" style="max-height:220px;overflow-y:auto"></div>
@@ -1244,7 +1252,7 @@ function foods(){
   if(FOODS)return FOODS;
   const m=new Map();
   [...EXTRA,...Object.values(FOODDB).flat(),...BANK.B,...BANK.L,...BANK.D,...BANK.S,...BANK.ADD.map(a=>({n:a.n.replace(/^\+ /,''),k:a.k}))].forEach(x=>{if(!m.has(x.n))m.set(x.n,x);});
-  FOODS=m; $('lgList').innerHTML=[...m.values()].map(x=>`<option value="${x.n.replace(/"/g,'&quot;')}">${x.k} kcal</option>`).join('');
+  FOODS=m;
   return m;
 }
 const MEALN={B:'เช้า',L:'เที่ยง',D:'เย็น',S:'ของว่าง'}, MEALP={B:.25,L:.35,D:.30,S:.10};
@@ -1306,7 +1314,43 @@ $('lgName').addEventListener('input',()=>{const f=foods().get($('lgName').value.
 $('lgAdd').onclick=()=>{const n=$('lgName').value.trim(),k=+$('lgK').value;
   if(!n){$('lgName').focus();return;} if(!k&&k!==0||$('lgK').value===''){$('lgHint').textContent='⚠️ ไม่มีในรายการ — กรุณาใส่ kcal เอง (ดูจากฉลากหรือแอป)';$('lgK').focus();return;}
   addLog($('lgMeal').value,n,k,$('lgQty').value);$('lgName').value='';$('lgK').value='';$('lgQty').value='1';};
-$('lgName').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgAdd').click();});
+/* dropdown ค้นหาเมนู (แทน datalist ที่ใช้ไม่ได้บน iPhone Safari) */
+const acEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let acItems=[],acHi=-1;
+function acShow(all){
+  const q=all?'':$('lgName').value.trim().toLowerCase(), words=q.split(/\s+/).filter(Boolean);
+  const res=[];
+  for(const x of foods().values()){
+    const n=x.n.toLowerCase();
+    if(words.every(w=>n.includes(w)))res.push({x,s:(q&&n.startsWith(q)?0:1)+(blocked(x)?2:0)});
+  }
+  res.sort((a,b)=>a.s-b.s||a.x.n.length-b.x.n.length);
+  acItems=res.slice(0,60).map(r=>r.x);acHi=-1;
+  $('lgAc').innerHTML=acItems.length
+    ?acItems.map((x,i)=>`<button type="button" data-i="${i}"><span>${blocked(x)?'⚠️ ':''}${acEsc(x.n)}</span><small>${x.k} kcal</small></button>`).join('')+(res.length>60?`<div class="acx">มีอีก ${res.length-60} รายการ — พิมพ์เพิ่มเพื่อกรอง</div>`:'')
+    :`<div class="acx">ไม่พบ "${acEsc(q)}" — กดเพิ่มได้เลย แล้วใส่ kcal เอง</div>`;
+  $('lgAc').classList.add('on');
+}
+function acHide(){$('lgAc').classList.remove('on');}
+function acPick(x){
+  $('lgName').value=x.n;$('lgK').value=x.k;
+  $('lgHint').textContent=`${x.n} = ${x.k} kcal ต่อ 1 ส่วน`+(blocked(x)?` · ⚠️ ${blocked(x)}`:'');
+  acHide();$('lgName').blur();
+}
+// pointerdown + preventDefault: เลือกได้ก่อนช่องพิมพ์หลุดโฟกัส (ปัญหาบน iOS)
+$('lgAc').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
+$('lgAc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)acPick(acItems[+b.dataset.i]);});
+$('lgName').addEventListener('focus',()=>acShow(!$('lgName').value.trim()));
+$('lgName').addEventListener('input',()=>acShow(false));
+$('lgDrop').addEventListener('pointerdown',e=>e.preventDefault());
+$('lgDrop').onclick=()=>{if($('lgAc').classList.contains('on'))acHide();else acShow(true);};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ac'))acHide();});
+$('lgName').addEventListener('keydown',e=>{
+  const bs=$('lgAc').querySelectorAll('button'),open=$('lgAc').classList.contains('on');
+  if(open&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&bs.length){e.preventDefault();acHi=(acHi+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('hi',i===acHi));bs[acHi].scrollIntoView({block:'nearest'});return;}
+  if(e.key==='Escape'){acHide();return;}
+  if(e.key==='Enter'){if(open&&acHi>=0){e.preventDefault();acPick(acItems[acHi]);return;}acHide();$('lgAdd').click();}
+});
 $('lgDate').addEventListener('change',()=>renderLog(calc()));
 /* category browser */
 const CATS={'⭐ ของที่มักลืมนับ (เดิม)':EXTRA,...FOODDB,'🥗 เมนูในแผน: เช้า':BANK.B,'🥗 เมนูในแผน: เที่ยง':BANK.L,'🥗 เมนูในแผน: เย็น':BANK.D,'🥗 เมนูในแผน: ของว่าง':BANK.S};
