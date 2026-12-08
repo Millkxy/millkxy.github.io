@@ -36,6 +36,13 @@ input,select,button,textarea{font-family:inherit}
 .acl button:active,.acl button.hi{background:#e8f3ec}
 .acl button small{color:#6b7a72;white-space:nowrap;font-variant-numeric:tabular-nums}
 .acl .acx{padding:10px 12px;color:#6b7a72;font-size:13px}
+.fold{border-top:1px solid #e3e9e5;margin-top:10px}
+.fold>summary{list-style:none;cursor:pointer;font-family:"Prompt","IBM Plex Sans Thai",sans-serif;font-weight:600;font-size:16px;padding:12px 28px 10px 0;position:relative;-webkit-tap-highlight-color:transparent}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"▾";position:absolute;right:4px;top:11px;color:#6b7a72;transition:transform .2s}
+.fold:not([open])>summary::after{transform:rotate(-90deg)}
+.fold>summary .muted{font-family:"IBM Plex Sans Thai",sans-serif;font-weight:400;font-size:13px}
+.fold[open]{padding-bottom:6px}
 header{background:linear-gradient(120deg,#22694a,#2e8b57 60%,#48a874);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 24px 14px}
 body.p2 header{background:linear-gradient(120deg,#1f4f86,#2b6cb0 60%,#4a8fd6)}
 body.p2{--g:#2b6cb0;--g2:#e8f0fb}
@@ -289,13 +296,16 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
       <div><button class="btn" id="lgAdd">เพิ่ม</button></div>
     </div>
     <div class="muted" id="lgHint" style="margin-top:4px">เลือกจากรายการแล้ว kcal จะขึ้นเอง · ถ้าไม่มีในรายการ พิมพ์ชื่อ + ใส่ kcal เอง (ดูได้จากฉลาก/แอป)</div>
-    <h3>📚 เลือกดูตามหมวด <span class="muted" id="lgCount"></span></h3>
+    <details class="fold" id="lgCatBox"><summary>📚 เลือกดูตามหมวด <span class="muted" id="lgCount"></span></summary>
     <div class="row" style="margin-bottom:6px"><select id="lgCat" style="width:auto"></select><input id="lgCatQ" placeholder="กรองในหมวด…" style="width:220px"></div>
     <div class="wkpick" id="lgCatList" style="max-height:220px;overflow-y:auto"></div>
-    <h3>⚡ กดเพิ่มเร็ว — เมนูตามแผนของวันนี้</h3>
+    </details>
+    <details class="fold" open><summary>⚡ กดเพิ่มเร็ว — เมนูตามแผนของวันนี้</summary>
     <div class="wkpick" id="lgPlan"></div>
-    <h3>⚡ ของที่มักลืมนับ</h3>
+    </details>
+    <details class="fold" id="lgQuickBox" open><summary>⚡ ของที่มักลืมนับ</summary>
     <div class="wkpick" id="lgQuick"></div>
+    </details>
   </div>
 
   <div class="grid g2">
