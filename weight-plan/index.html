@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e8b57">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ลดน้ำหนัก">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>แผนลดน้ำหนัก 3 เดือน (ค่อยๆ ปรับ)</title>
+<style>
+:root{
+  --bg:#f4f7f5; --card:#fff; --ink:#1f2d27; --muted:#5f6f68; --line:#dfe7e2;
+  --g:#2e8b57; --g2:#e6f4ec; --o:#e07b24; --o2:#fdf0e3; --b:#2b6cb0; --b2:#e8f0fb; --r:#c53030; --r2:#fdecec;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:15px;line-height:1.55}
+header{background:linear-gradient(120deg,#22694a,#2e8b57 60%,#48a874);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 24px 14px}
+body.p2 header{background:linear-gradient(120deg,#1f4f86,#2b6cb0 60%,#4a8fd6)}
+body.p2{--g:#2b6cb0;--g2:#e8f0fb}
+.pbar{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.pbar button{border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+.pbar button.on{background:#fff;color:var(--g);border-color:#fff}
+.pbar .ren{padding:6px 10px;font-weight:400}
+header h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:6px 12px;overflow-x:auto}
+nav button{border:0;background:none;padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer;color:var(--muted);white-space:nowrap}
+nav button.on{background:var(--g2);color:var(--g);font-weight:700}
+main{max-width:1150px;margin:0 auto;padding:18px}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:19px}
+.card h3{margin:14px 0 6px;font-size:16px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;padding:8px 10px;border:1px solid #c9d6cf;border-radius:8px;font:inherit;background:#fff}
+.chk{display:flex;gap:14px;flex-wrap:wrap}
+.chk label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px}
+.chk input{width:auto}
+.stat{background:var(--g2);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:22px;font-weight:700}
+.stat .s{font-size:12px;color:var(--muted)}
+.stat.o{background:var(--o2)} .stat.b{background:var(--b2)} .stat.r{background:var(--r2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f0f5f2;font-weight:700;position:sticky;top:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.p1{background:#e6f4ec;color:#22694a}.p2{background:#fff3db;color:#9a5b00}.p3{background:#fde4e4;color:#a12a2a}
+.src{font-size:11px;padding:0 6px;border-radius:5px;margin-left:4px;white-space:nowrap}
+.s-shop{background:#fff0e0;color:#a85a12}.s-711{background:#e3f1e8;color:#1e7046}.s-home{background:#e7eefb;color:#2b5c9e}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.day{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.day h4{margin:0 0 6px;display:flex;justify-content:space-between;font-size:15px}
+.meal{padding:5px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.meal b{color:var(--g);font-size:12px;display:block}
+.meal .kc{float:right;color:var(--muted);font-size:12px}
+.meal .tip{color:var(--o);font-size:12px}
+.tot{margin-top:6px;font-weight:700;font-size:13px;display:flex;justify-content:space-between}
+.ok{color:var(--g)} .warn{color:var(--o)}
+.btn{border:0;background:var(--g);color:#fff;padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{background:#fffbea;border-left:4px solid #f0c040;padding:8px 12px;border-radius:6px;font-size:14px}
+.alert{background:var(--r2);border-left:4px solid var(--r);padding:8px 12px;border-radius:6px;font-size:14px}
+ul.tick{padding-left:0;list-style:none;margin:6px 0}
+ul.tick li{padding:3px 0 3px 26px;position:relative}
+ul.tick li:before{content:"✓";position:absolute;left:4px;color:var(--g);font-weight:700}
+.phase{border-left:5px solid var(--g);padding-left:12px;margin:10px 0}
+.phase.y{border-color:#e0a000}.phase.r{border-color:#d05050}
+svg text{font-family:inherit}
+.wkpick{display:flex;gap:4px;flex-wrap:wrap}
+.wkpick button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+.wkpick button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.muted{color:var(--muted);font-size:13px}
+details.rc{font-size:12.5px;margin-top:3px}
+details.rc summary{cursor:pointer;color:var(--b);font-weight:700}
+details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
+/* ---------- mobile ---------- */
+@media (max-width:640px){
+  body{font-size:14.5px}
+  header{padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
+  header h1{font-size:19px;line-height:1.3}
+  header p{display:none}
+  nav{padding:6px 8px;gap:2px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{padding:8px 10px;font-size:14px}
+  main{padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+  .card{padding:12px;border-radius:12px;margin-bottom:12px}
+  .card h2{font-size:17px}
+  .g4{grid-template-columns:1fr 1fr}
+  .g2{grid-template-columns:1fr}
+  .stat .v{font-size:19px}
+  .days{grid-template-columns:1fr}
+  .addgrid{grid-template-columns:1fr 1fr!important}
+  .addgrid>div:nth-child(2){grid-column:1/-1;order:-1}
+  .addgrid .btn{width:100%;padding:11px}
+  input,select{font-size:16px;padding:9px 10px}
+  table{font-size:13px}
+  th,td{padding:5px 6px}
+  .wkpick button{padding:7px 10px}
+  .row{gap:6px}
+  #lgPlan button,#lgQuick button,#lgCatList button,#lgSugBtns button{font-size:13.5px;text-align:left}
+  .pbar button{padding:5px 12px;font-size:14px}
+}
+@media (display-mode:standalone){nav{top:0}}
+@media print{
+  nav,.noprint,.btn{display:none!important}
+  section{display:block!important;page-break-before:always}
+  section:first-of-type{page-break-before:auto}
+  body{background:#fff;font-size:12px}
+  .card{border:0;padding:4px 0}
+  header{background:#2e8b57;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>แผนลดน้ำหนัก 3 เดือน · ค่อยๆ ปรับ ไม่หักโหม</h1>
+  <p>กรอกข้อมูลครั้งเดียว ระบบคำนวณแคลอรี่ เมนูเช้า–เที่ยง–เย็น และตารางออกกำลังกายรายสัปดาห์ให้ (ข้อมูลเก็บในเครื่องนี้เท่านั้น)</p>
+  <div class="pbar" id="pbar"></div>
+</header>
+<nav id="nav">
+  <button data-s="s-info" class="on">① ข้อมูล & ผลคำนวณ</button>
+  <button data-s="s-food">② การกิน & เมนู</button>
+  <button data-s="s-log">🧮 นับแคลวันนี้</button>
+  <button data-s="s-ex">③ ออกกำลังกาย</button>
+  <button data-s="s-tips">④ คำแนะนำเพิ่มเติม</button>
+  <button data-s="s-track">⑤ บันทึกความคืบหน้า</button>
+</nav>
+<main>
+
+<!-- ============ 1 INFO ============ -->
+<section id="s-info" class="on">
+  <div class="card">
+    <h2>ข้อมูลร่างกาย</h2>
+    <div class="grid g4">
+      <div><label>เพศ</label><select id="sex"><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
+      <div><label>อายุ (ปี)</label><input id="age" type="number" min="15" max="80" value="35"></div>
+      <div><label>น้ำหนัก (กก.)</label><input id="wt" type="number" step="0.1" value="80"></div>
+      <div><label>ส่วนสูง (ซม.)</label><input id="ht" type="number" value="170"></div>
+      <div><label>รอบเอว (ซม.) ไม่บังคับ</label><input id="waist" type="number" placeholder="เช่น 92"></div>
+      <div><label>กิจกรรมประจำวัน</label><select id="act">
+        <option value="1.2">นั่งโต๊ะเป็นส่วนใหญ่</option>
+        <option value="1.375">เดินบ้าง ยืนบ้าง</option>
+        <option value="1.55">ใช้แรงปานกลาง–มาก</option></select></div>
+      <div><label>วันเริ่มแผน</label><input id="start" type="date"></div>
+      <div><label>ความเร็วในการลด</label><select id="pace">
+        <option value="0.85">ช้าแต่ชัวร์ (สบายที่สุด)</option>
+        <option value="1" selected>ปกติ (แนะนำ)</option>
+        <option value="1.15">เร็วขึ้นเล็กน้อย</option></select></div>
+    </div>
+    <h3>แหล่งอาหารที่ใช้ทำเมนู</h3>
+    <div class="chk">
+      <label><input type="checkbox" class="srcck" value="shop" checked> ร้านตามสั่ง / ข้างทาง</label>
+      <label><input type="checkbox" class="srcck" value="711" checked> ร้านสะดวกซื้อ 7-11</label>
+      <label><input type="checkbox" class="srcck" value="home" checked> ทำเองที่บ้าน</label>
+    </div>
+    <h3>อาหารที่แพ้ / ไม่กิน</h3>
+    <div class="chk">
+      <label><input type="checkbox" id="alSoy"> แพ้ถั่วเหลือง (รวมซีอิ๊ว เต้าเจี้ยว นมถั่วเหลือง)</label>
+      <label><input type="checkbox" id="alTofu"> ไม่กินเต้าหู้</label>
+      <label><input type="checkbox" id="alTom"> ไม่กินมะเขือเทศ</label>
+    </div>
+    <div style="max-width:420px;margin-top:6px"><label>อื่นๆ ที่ไม่กิน (คั่นด้วย , เช่น กุ้ง, ปลาทู)</label><input id="alOther" placeholder="ไม่ต้องกรอกถ้าไม่มี"></div>
+  </div>
+
+  <div class="card">
+    <h2>ผลคำนวณ</h2>
+    <div class="grid g4" id="stats"></div>
+    <div id="bmiNote" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>ภาพรวม 12 สัปดาห์</h2>
+    <div class="muted">แคลอรี่ลดลงทีละน้อยทุกสัปดาห์ (ไม่ลดฮวบตั้งแต่วันแรก) และคำนวณใหม่ตามน้ำหนักที่ลดลง</div>
+    <div id="chart" style="margin:10px 0"></div>
+    <div class="tblwrap"><table id="planTbl"></table></div>
+    <p class="muted">* น้ำหนักคาดการณ์คิดจาก 7,700 kcal ≈ ไขมัน 1 กก. รวมแคลอรี่ที่เผาจากการออกกำลังกาย (คิด 70% เผื่อประเมินเกิน) ของจริงจะขึ้นลงตามน้ำในร่างกาย ดูแนวโน้มรายสัปดาห์เป็นหลัก</p>
+  </div>
+</section>
+
+<!-- ============ 2 FOOD ============ -->
+<section id="s-food">
+  <div class="card">
+    <h2>หลักการกิน 3 ช่วง</h2>
+    <div class="phase"><span class="pill p1">เดือนที่ 1 · สัปดาห์ 1–4 · ปรับตัว</span>
+      <p>ยังกินอาหารที่คุ้นเคยได้ แค่ <b>ลดของที่ไม่จำเป็น</b> — น้ำหวาน ชานม ของทอด ข้าวมื้อละ 2 ทัพพีเหลือ 1–1.5 ทัพพี ไม่ต้องอดมื้อไหน มี "มื้อตามใจ" ได้ 2 มื้อ/สัปดาห์</p></div>
+    <div class="phase y"><span class="pill p2">เดือนที่ 2 · สัปดาห์ 5–8 · เข้าที่</span>
+      <p>โปรตีนทุกมื้อ ผักครึ่งจาน ข้าว 1 ทัพพี เลือก ต้ม/นึ่ง/ย่าง/ผัดน้ำมันน้อย มื้อตามใจเหลือ 1 มื้อ/สัปดาห์</p></div>
+    <div class="phase r"><span class="pill p3">เดือนที่ 3 · สัปดาห์ 9–12 · เต็มแผน</span>
+      <p>คุมแคลตามเป้า เย็นกินก่อน 2 ทุ่ม ข้าวมื้อเย็น ½–1 ทัพพี ยังมีมื้อตามใจ 1 มื้อ/สัปดาห์ (คุมไม่ให้เกิน 800 kcal) เพื่อไม่ให้หมดกำลังใจ</p></div>
+    <div class="note">สูตรจาน 2:1:1 — <b>ผักครึ่งจาน</b> · <b>โปรตีน ¼</b> (ไก่ ปลา ไข่ หมูไม่ติดมัน เต้าหู้) · <b>ข้าว/แป้ง ¼</b> · สลับกับเมนูจานเดียวได้ แค่สั่ง "ข้าวน้อย น้ำมันน้อย เพิ่มผัก"</div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">เมนูรายสัปดาห์</h2>
+      <div class="row noprint"><button class="btn ghost" id="reroll">🔀 สุ่มเมนูใหม่</button><button class="btn ghost" onclick="window.print()">🖨 พิมพ์</button></div>
+    </div>
+    <div class="wkpick noprint" id="wkpick" style="margin:10px 0"></div>
+    <div id="wkHead"></div>
+    <div class="days" id="days"></div>
+    <p class="muted">แบ่งแคลอรี่: เช้า 25% · เที่ยง 35% · เย็น 30% · ว่าง 10% · ค่า kcal เป็นค่าประมาณ (ขึ้นกับร้าน/ปริมาณ) ±10% ถือว่าตามแผน</p>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 เมนูทั้งหมด</h2><span class="muted" id="allCnt"></span></div>
+    <p class="muted">ติ๊ก "ไม่กิน" แล้วเมนูนั้นจะไม่ถูกสุ่มเข้าแผนอีก · ในสัปดาห์เดียวกันเมนูจะไม่ซ้ำกัน (ถ้ามีเมนูพอให้เลือก)</p>
+    <div class="grid g4 noprint" style="margin-bottom:8px">
+      <div><label>ค้นหา</label><input id="mq" placeholder="เช่น ไก่, ส้มตำ, ก๋วยเตี๋ยว"></div>
+      <div><label>มื้อ</label><select id="mf"><option value="">ทุกมื้อ</option><option value="B">เช้า</option><option value="L">เที่ยง</option><option value="D">เย็น</option><option value="S">ของว่าง</option></select></div>
+      <div><label>แหล่ง</label><select id="sf"><option value="">ทั้งหมด</option><option value="shop">ร้าน</option><option value="711">7-11</option><option value="home">ทำเอง</option></select></div>
+    </div>
+    <div class="tblwrap" style="max-height:420px;overflow-y:auto"><table id="allTbl"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>แลกเปลี่ยนแคลอรี่ (ของที่กินบ่อย → ทางเลือกที่ดีกว่า)</h2>
+    <div class="tblwrap"><table>
+      <tr><th>เดิม</th><th class="n">kcal</th><th>เปลี่ยนเป็น</th><th class="n">kcal</th><th class="n">ประหยัด</th></tr>
+      <tr><td>ชาเย็น / ชานมไข่มุก</td><td class="n">300–450</td><td>ชาเย็นหวานน้อย / ชาไม่หวาน + นมจืด</td><td class="n">100–150</td><td class="n">~250</td></tr>
+      <tr><td>กาแฟเย็นหวานปกติ</td><td class="n">250</td><td>อเมริกาโน่ / ลาเต้ไม่หวาน</td><td class="n">10–120</td><td class="n">~150</td></tr>
+      <tr><td>น้ำอัดลม 1 กระป๋อง</td><td class="n">140</td><td>น้ำอัดลมไม่มีน้ำตาล / โซดามะนาว</td><td class="n">0–5</td><td class="n">~135</td></tr>
+      <tr><td>ข้าวกะเพรา + ไข่ดาวกรอบ</td><td class="n">650</td><td>ข้าวน้อย + ไข่ต้ม/ไข่ดาวไม่กรอบ</td><td class="n">480</td><td class="n">~170</td></tr>
+      <tr><td>ข้าวมันไก่ (มีหนัง)</td><td class="n">600</td><td>ข้าวสวย + ไก่ต้มไม่หนัง</td><td class="n">420</td><td class="n">~180</td></tr>
+      <tr><td>ข้าวขาหมู</td><td class="n">690</td><td>เกาเหลาหมู + ข้าว 1 ทัพพี</td><td class="n">390</td><td class="n">~300</td></tr>
+      <tr><td>ไก่ทอด 2 ชิ้น + ข้าวเหนียว</td><td class="n">650</td><td>ไก่ย่าง (ไม่หนัง) + ข้าวเหนียว ½ ห่อ</td><td class="n">350</td><td class="n">~300</td></tr>
+      <tr><td>มันฝรั่งทอดถุง / ขนมกรุบกรอบ</td><td class="n">250</td><td>ข้าวโพดต้ม / ผลไม้ / อัลมอนด์ 15 เม็ด</td><td class="n">80–100</td><td class="n">~150</td></tr>
+      <tr><td>เบียร์ 2 ขวด + กับแกล้มทอด</td><td class="n">900+</td><td>เบียร์ 1 กระป๋อง + ยำ/ต้มยำ</td><td class="n">300</td><td class="n">~600</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ CALORIE LOG ============ -->
+<section id="s-log">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">🧮 นับแคลวันนี้ — กินไปเท่าไหร่ เหลือเท่าไหร่</h2>
+      <div class="row"><label style="margin:0">วันที่</label><input type="date" id="lgDate" style="width:auto"></div>
+    </div>
+    <div class="grid g4" id="lgStats" style="margin-top:10px"></div>
+    <div style="background:#e8eee9;border-radius:8px;height:16px;margin:10px 0 4px;overflow:hidden"><div id="lgBar" style="height:100%;width:0;background:var(--g);transition:width .3s"></div></div>
+    <div id="lgMeals" class="muted"></div>
+  </div>
+
+  <div class="card">
+    <h2>➕ เพิ่มสิ่งที่กินจริง</h2>
+    <div class="grid addgrid" style="grid-template-columns:130px 1fr 110px 120px auto;align-items:end">
+      <div><label>มื้อ</label><select id="lgMeal"><option value="B">เช้า</option><option value="L">เที่ยง</option><option value="D">เย็น</option><option value="S">ของว่าง/เครื่องดื่ม</option></select></div>
+      <div><label>อาหาร (พิมพ์ค้นหาจาก 1,800+ รายการ หรือพิมพ์ชื่อเอง)</label><input id="lgName" list="lgList" placeholder="เช่น ชาเย็น, กะเพราไก่, ไก่ทอด, ข้าวเหนียว"></div>
+      <div><label>ปริมาณ</label><select id="lgQty"><option value="0.25">¼ ส่วน</option><option value="0.5">½ ส่วน</option><option value="0.75">¾ ส่วน</option><option value="1" selected>1 ส่วน</option><option value="1.5">1½ ส่วน</option><option value="2">2 ส่วน</option><option value="2.5">2½ ส่วน</option><option value="3">3 ส่วน</option><option value="4">4 ส่วน</option><option value="5">5 ส่วน</option></select></div>
+      <div><label>kcal ต่อ 1 ส่วน</label><input id="lgK" type="number" placeholder="แก้ได้"></div>
+      <div><button class="btn" id="lgAdd">เพิ่ม</button></div>
+    </div>
+    <div class="muted" id="lgHint" style="margin-top:4px">เลือกจากรายการแล้ว kcal จะขึ้นเอง · ถ้าไม่มีในรายการ พิมพ์ชื่อ + ใส่ kcal เอง (ดูได้จากฉลาก/แอป)</div>
+    <datalist id="lgList"></datalist>
+    <h3>📚 เลือกดูตามหมวด <span class="muted" id="lgCount"></span></h3>
+    <div class="row" style="margin-bottom:6px"><select id="lgCat" style="width:auto"></select><input id="lgCatQ" placeholder="กรองในหมวด…" style="width:220px"></div>
+    <div class="wkpick" id="lgCatList" style="max-height:220px;overflow-y:auto"></div>
+    <h3>⚡ กดเพิ่มเร็ว — เมนูตามแผนของวันนี้</h3>
+    <div class="wkpick" id="lgPlan"></div>
+    <h3>⚡ ของที่มักลืมนับ</h3>
+    <div class="wkpick" id="lgQuick"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><h2>📝 รายการวันนี้</h2><div class="tblwrap"><table id="lgTbl"></table></div></div>
+    <div class="card"><h2>💡 ที่เหลือกินอะไรได้บ้าง</h2><div id="lgSug"></div></div>
+  </div>
+  <div class="card"><h2>📅 ย้อนหลัง 7 วัน</h2><div class="tblwrap"><table id="lgHist"></table></div></div>
+</section>
+
+<!-- ============ 3 EXERCISE ============ -->
+<section id="s-ex">
+  <div class="card">
+    <h2>🎯 วันนี้ออกกำลังกายอะไรดี?</h2>
+    <div class="grid g4 noprint">
+      <div><label>วันที่</label><input id="exDate" type="date"></div>
+      <div><label>ระดับความยาก</label><select id="exLvl">
+        <option value="auto">อัตโนมัติตามสัปดาห์ (แนะนำ)</option>
+        <option value="1">ระดับ 1 · เบสิค</option><option value="2">ระดับ 2 · กลาง</option><option value="3">ระดับ 3 · ยากขึ้น</option></select></div>
+    </div>
+    <label style="margin-top:10px">เลือกส่วนที่อยากเน้นวันนี้</label>
+    <div class="wkpick noprint" id="focusPick"></div>
+    <div class="grid g2" id="exToday" style="margin-top:12px"></div>
+    <p class="muted">ลิงก์ YouTube จะเปิดหน้าค้นหาคลิปที่ตรงกับส่วนและระดับนั้น เลือกคลิปที่ความยาวและครูสอนที่ชอบ (ดูให้ตรงระดับ: มือใหม่ / low impact / ไม่กระโดด) · ทำครบได้สบายๆ 2 ครั้งติด ค่อยขยับไประดับถัดไป</p>
+  </div>
+  <div class="card">
+    <h2>ออกกำลังกาย — เริ่มจากศูนย์ ที่บ้าน + เดิน</h2>
+    <p>เพิ่มทีละนิด: เดือนแรกแค่ <b>สร้างนิสัยเดิน</b> เดือนสองเพิ่ม <b>บอดี้เวทที่บ้าน</b> เดือนสามเพิ่มความเข้มข้น ไม่ต้องใช้อุปกรณ์ (มีเก้าอี้ + เสื่อ ก็พอ)</p>
+    <div class="tblwrap"><table id="exTbl"></table></div>
+    <p class="muted">เผาผลาญคำนวณจากค่า MET × น้ำหนัก × เวลา (เดินสบาย 3.0, เดินเร็ว 4.0, เดินสลับวิ่งเหยาะ 5.5, บอดี้เวท 3.5)</p>
+  </div>
+  <div class="card">
+    <h2>ชุดบอดี้เวทที่บ้าน (ทำวันเว้นวันกับวันเดิน หรือทำหลังเดินได้)</h2>
+    <div class="grid g2">
+      <div class="phase"><span class="pill p1">ระดับ 1 · สัปดาห์ 3–4</span>
+        <ul class="tick"><li>นั่ง-ลุกจากเก้าอี้ 10 ครั้ง</li><li>วิดพื้นกับกำแพง 10 ครั้ง</li><li>ยกสะโพก (Glute bridge) 12 ครั้ง</li><li>แพลงก์ท่าเข่า 15 วินาที</li><li>ทำ 2 รอบ พักรอบละ 1 นาที (~12 นาที)</li></ul></div>
+      <div class="phase y"><span class="pill p2">ระดับ 2 · สัปดาห์ 5–8</span>
+        <ul class="tick"><li>สควอท 12–15 ครั้ง</li><li>วิดพื้นกับโต๊ะ/ขอบเตียง 10 ครั้ง</li><li>ก้าวถอยหลัง (Reverse lunge) 8 ครั้ง/ข้าง</li><li>ยกสะโพก 15 ครั้ง</li><li>แพลงก์ 20–30 วินาที</li><li>ทำ 3 รอบ (~18 นาที)</li></ul></div>
+      <div class="phase r"><span class="pill p3">ระดับ 3 · สัปดาห์ 9–12</span>
+        <ul class="tick"><li>สควอท 15–20 ครั้ง</li><li>วิดพื้นท่าเข่า 10–12 ครั้ง</li><li>ลันจ์ 10 ครั้ง/ข้าง</li><li>Mountain climber 20 ครั้ง</li><li>แพลงก์ 30–45 วินาที</li><li>ทำ 3 รอบ (~22 นาที)</li></ul></div>
+      <div class="phase" style="border-color:#2b6cb0"><span class="pill" style="background:#e8f0fb;color:#2b5c9e">ทุกครั้ง</span>
+        <ul class="tick"><li>วอร์มอัพ 3–5 นาที (ย่ำเท้า หมุนแขน หมุนสะโพก)</li><li>คูลดาวน์ยืดเหยียด 5 นาที</li><li>เจ็บเข่า/หลัง → ลดช่วงการเคลื่อนไหว หรือข้ามท่านั้น</li><li>พูดได้แต่ร้องเพลงไม่ได้ = เดินเร็วกำลังดี</li></ul></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>สำหรับคนนั่งโต๊ะทั้งวัน</h2>
+    <ul class="tick">
+      <li>ทุก 1 ชั่วโมง ลุกเดิน 2–3 นาที (ตั้งเตือนในโทรศัพท์)</li>
+      <li>ขึ้นบันไดแทนลิฟต์ 1–2 ชั้น · จอดรถไกลขึ้น · เดินไปกินข้าวเที่ยงที่ไกลขึ้นนิดหนึ่ง</li>
+      <li>เดินหลังมื้อเย็น 10–15 นาที ช่วยเรื่องน้ำตาลในเลือดและการนอน</li>
+      <li>นับก้าวด้วยโทรศัพท์ เป้าก้าว/วันเพิ่มทีละขั้นตามตารางด้านบน</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4 TIPS ============ -->
+<section id="s-tips">
+  <div class="card">
+    <h2>นิสัยใหม่สัปดาห์ละ 1 ข้อ</h2>
+    <p class="muted">ไม่ต้องเปลี่ยนทุกอย่างพร้อมกัน — เพิ่มทีละข้อ ข้อเดิมยังทำต่อ</p>
+    <div class="tblwrap"><table id="habitTbl"></table></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>😴 นอน & ความเครียด</h2><ul class="tick">
+      <li>นอน 7–8 ชม. — นอนน้อยทำให้หิวง่ายและอยากของหวาน</li>
+      <li>วางโทรศัพท์ก่อนนอน 30 นาที</li>
+      <li>เครียดแล้วอยากกิน → ดื่มน้ำ 1 แก้ว เดิน 5 นาที แล้วค่อยตัดสินใจ</li></ul></div>
+    <div class="card"><h2>💧 น้ำ</h2><ul class="tick">
+      <li id="waterTip">ดื่มน้ำเปล่า ~2.5 ลิตร/วัน</li>
+      <li>ดื่ม 1 แก้วก่อนทุกมื้อ ช่วยให้อิ่มเร็ว</li>
+      <li>พกขวดน้ำไว้ที่โต๊ะทำงาน</li></ul></div>
+    <div class="card"><h2>⚖️ การชั่ง & วัด</h2><ul class="tick">
+      <li>ชั่งสัปดาห์ละ 1 ครั้ง วันเดิม ตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร</li>
+      <li>วัดรอบเอวระดับสะดือ เดือนละ 2 ครั้ง (บางทีน้ำหนักนิ่งแต่เอวลด)</li>
+      <li>น้ำหนักขึ้นลง 0.5–1 กก. ในวันเดียวเป็นเรื่องปกติ (น้ำ/เกลือ)</li></ul></div>
+    <div class="card"><h2>🛒 สั่งอาหาร & ซื้อของ</h2><ul class="tick">
+      <li>ร้านตามสั่ง: "ข้าวน้อย น้ำมันน้อย ไม่หวาน เพิ่มผัก"</li>
+      <li>7-11: พลิกฉลาก ข้าวกล่องเลือก ≤ 400 kcal · ขนมเลือก ≤ 150 kcal</li>
+      <li>ของติดบ้าน: ไข่ อกไก่ เต้าหู้ ผักแช่แข็ง ข้าวกล้อง ผลไม้ นมจืด</li>
+      <li>อย่าไปซื้อของตอนหิว</li></ul></div>
+    <div class="card"><h2>🧱 ถ้าน้ำหนักนิ่ง (Plateau)</h2><ul class="tick">
+      <li>นิ่ง 2 สัปดาห์ขึ้นไปค่อยปรับ — 1 สัปดาห์ยังไม่นับ</li>
+      <li>เช็คก่อน: น้ำจิ้ม เครื่องดื่ม ของกินเล่น ที่ลืมนับ</li>
+      <li>เพิ่มก้าวเดิน +1,000/วัน ก่อนลดอาหาร</li>
+      <li>ลดอาหารเพิ่มได้อีกไม่เกิน 100–150 kcal</li></ul></div>
+    <div class="card"><h2>🚫 แพ้ถั่วเหลือง — ระวังของที่ซ่อนอยู่</h2><ul class="tick">
+      <li>ซีอิ๊วขาว/ดำ/ญี่ปุ่น ซอสปรุงรส เต้าเจี้ยว มิโสะ ซอสเทอริยากิ</li>
+      <li>เต้าหู้ ฟองเต้าหู้ น้ำเต้าหู้ นมถั่วเหลือง ถั่วแระ (เอดามาเมะ) โปรตีนเกษตร</li>
+      <li>ของแปรรูป: ไส้กรอก ลูกชิ้น หมูยอ ซุปก้อน ผงปรุงรส บะหมี่กึ่งสำเร็จรูป ก้อนแกงกะหรี่ น้ำมันหอยบางยี่ห้อ ขนมปัง/ช็อกโกแลต (เลซิตินถั่วเหลือง)</li>
+      <li>ใช้แทน: น้ำปลา เกลือ ซอสมะพร้าว (coconut aminos) · ที่ร้านบอก "แพ้ถั่วเหลือง ใช้น้ำปลาแทน"</li>
+      <li>7-11: ดูกรอบ "ข้อมูลสำหรับผู้แพ้อาหาร" ทุกครั้ง · ถ้าแพ้รุนแรง ทำตามที่แพทย์แนะนำ (บางคนต้องเลี่ยงน้ำมันถั่วเหลือง/เลซิตินด้วย)</li></ul></div>
+    <div class="card"><h2>🎉 รักษากำลังใจ</h2><ul class="tick">
+      <li>กฎ 80/20: ทำตามแผน 80% ก็ได้ผลแล้ว</li>
+      <li>หลุดแผน 1 มื้อ ไม่ใช่หลุดทั้งวัน — มื้อต่อไปกลับมาใหม่</li>
+      <li>ตั้งรางวัลที่ไม่ใช่อาหารทุกเดือน (เสื้อผ้า รองเท้าวิ่ง ฯลฯ)</li>
+      <li>ถ่ายรูปตัวเองทุก 4 สัปดาห์ เห็นความต่างชัดกว่าตาชั่ง</li></ul></div>
+  </div>
+  <div class="card">
+    <div class="alert"><b>ข้อควรระวัง:</b> แผนนี้เป็นแนวทางทั่วไปสำหรับผู้ใหญ่สุขภาพปกติ ถ้ามีโรคประจำตัว (เบาหวาน ความดัน หัวใจ ไต) กินยาประจำ ตั้งครรภ์/ให้นมบุตร หรือเคยมีปัญหาเรื่องการกิน ควรปรึกษาแพทย์/นักโภชนาการก่อน · ไม่ควรกินต่ำกว่า 1,200 kcal (หญิง) / 1,500 kcal (ชาย) โดยไม่มีแพทย์ดูแล · ถ้าเวียนหัว ใจสั่น เจ็บหน้าอก ขณะออกกำลังกาย ให้หยุดทันที</div>
+  </div>
+</section>
+
+<!-- ============ 5 TRACK ============ -->
+<section id="s-track">
+  <div class="card">
+    <h2>🖨 ฟอร์มมิชชั่น (ปริ้นติ๊กทุกวัน)</h2>
+    <p class="muted">A4 แนวตั้ง 1 แผ่น = 2 สัปดาห์ (รวม 6 แผ่น) ใช้ตัวเลขจากข้อมูลที่กรอกไว้ · หน้าพิมพ์เปิดขึ้นมาแล้ว เลือกเครื่องพิมพ์ หรือเลือก "บันทึกเป็น PDF" ก็ได้</p>
+    <div class="row noprint" style="margin-bottom:8px"><label style="margin:0">📅 วันเริ่มแผน (เปลี่ยนแล้ววันที่ในฟอร์ม/เมนู/ตารางเปลี่ยนตามทั้งหมด)</label><input type="date" id="start2" style="width:auto"><span class="muted" id="startInfo"></span></div>
+    <div class="row noprint"><button class="btn" id="missionBtn">🖨 พิมพ์ฟอร์มมิชชั่น / บันทึก PDF</button>
+      <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="missionAll" checked style="width:auto"> ครบ 12 สัปดาห์</label>
+      <span class="muted">หรือเริ่มจากสัปดาห์</span><select id="missionFrom" style="width:auto"></select></div>
+  </div>
+  <div class="card">
+    <h2>บันทึกน้ำหนักรายสัปดาห์</h2>
+    <p class="muted">กรอกน้ำหนักจริงทุกสัปดาห์ กราฟหน้าแรกจะแสดงเทียบกับแผน (บันทึกในเบราว์เซอร์เครื่องนี้)</p>
+    <div class="tblwrap"><table id="trackTbl"></table></div>
+    <div id="trackMsg" style="margin-top:10px"></div>
+    <div class="row noprint" style="margin-top:10px"><button class="btn ghost" id="resetBtn">ล้างข้อมูลที่บันทึก</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ---------------- data ---------------- */
+// [ชื่อเมนู, kcal, แหล่ง(shop|711|home), เคล็ดลับ]
+const mk=a=>a.map(([n,k,s,t,r])=>({n,k,s,t,r}));
+const BANK = {
+ B:mk([
+  ['โจ๊กหมูใส่ไข่ (ถ้วยกลาง)',280,'shop','ไม่ใส่ปาท่องโก๋'],
+  ['ข้าวต้มปลา / ข้าวต้มหมู',240,'shop','กระเทียมเจียวนิดเดียว'],
+  ['ข้าวต้มกุ้ง',250,'shop'],
+  ['ข้าวเหนียว 1 ห่อเล็ก + หมูปิ้ง 2 ไม้',380,'shop','เลือกไม้ที่ไม่ติดมัน'],
+  ['ข้าวเหนียว ½ ห่อ + ไก่ย่างไม่หนัง 1 ชิ้น',320,'shop'],
+  ['เกี๊ยวน้ำหมู (ไม่ใส่เส้น)',260,'shop'],
+  ['บะหมี่หมูแดงน้ำ ถ้วยเล็ก',320,'shop'],
+  ['น้ำเต้าหู้ไม่หวาน + ปาท่องโก๋ 2 ตัว',300,'shop','ปาท่องโก๋แค่ 2 ตัวพอ'],
+  ['ข้าว 1 ทัพพี + ไข่เจียวหมูสับ (น้ำมันน้อย)',380,'shop','สั่ง "ไข่เจียวไม่อมน้ำมัน"'],
+  ['ต้มเลือดหมู (ไม่มีข้าว) + ไข่ต้ม',260,'shop'],
+  ['ขนมจีนน้ำยา 1 จับ + ผักเยอะ',320,'shop','ราดน้ำยาครึ่งเดียว'],
+  ['ไข่ต้ม 2 ฟอง + ขนมปังโฮลวีท 2 แผ่น',310,'711'],
+  ['แซนด์วิชทูน่า/ไข่ 1 ชิ้น + นมจืดพร่องมันเนย',330,'711','แซนด์วิช ≤ 250 kcal'],
+  ['อกไก่ปรุงสุก 1 ชิ้น + กล้วยหอม 1 ลูก',240,'711'],
+  ['โยเกิร์ตรสธรรมชาติ + กล้วย + อัลมอนด์ 10 เม็ด',260,'711'],
+  ['ซาลาเปาหมูสับ 1 ลูก + นมถั่วเหลืองไม่หวาน',300,'711'],
+  ['โจ๊กคัพ + ไข่ต้ม 1 ฟอง',260,'711'],
+  ['มันหวานญี่ปุ่นอบ 1 ถุง + นมจืด',280,'711'],
+  ['ไส้กรอกไก่ 2 ชิ้น + ขนมปังโฮลวีท 1 แผ่น + นมถั่วเหลือง',320,'711'],
+  ['ข้าวปั้นโอนิกิริ 1 ก้อน + ไข่ต้ม 1 ฟอง',260,'711'],
+  ['ข้าวโพดต้ม 1 ฝัก + นมจืดพร่องมันเนย',250,'711'],
+  ['ข้าว 1 ทัพพี + ไข่ตุ๋น + แตงกวา',260,'home'],
+  ['ขนมปังโฮลวีทปิ้ง 2 แผ่น + ไข่คน 2 ฟอง + มะเขือเทศ',330,'home'],
+  ['ข้าวต้มหมูสับใส่ผัก',250,'home'],
+  ['ข้าวโอ๊ตต้มนมจืด + กล้วยหั่น',290,'home'],
+  ['ไข่ดาวน้ำ 2 ฟอง + ข้าว 1 ทัพพี + ผักลวก',300,'home'],
+  ['ข้าวกล้อง 1 ทัพพี + ไข่เจียวผัก (น้ำมัน 1 ช้อนชา)',330,'home'],
+  ['แพนเค้กกล้วย (กล้วยหอม 1 + ไข่ 2 ฟอง)',260,'home'],
+  ['ขนมปังโฮลวีท 2 แผ่น + เนยถั่ว 1 ช้อน + กล้วย',330,'home'],
+  ['โจ๊กข้าวโอ๊ตหมูสับ',260,'home'],
+  ['ข้าวผัดไข่ใส่ผัก จานเล็ก',320,'home']
+ ]),
+ L:mk([
+  ['ข้าวกะเพราไก่ ข้าวน้อย + ไข่ต้ม',480,'shop','"ข้าวน้อย น้ำมันน้อย" ไข่ต้มแทนไข่ดาว'],
+  ['ข้าวกะเพราหมูสับ ข้าวน้อย (ไม่ไข่ดาว)',460,'shop','เพิ่มถั่วฝักยาว/ผัก'],
+  ['ก๋วยเตี๋ยวเส้นเล็ก น้ำใส หมู+ลูกชิ้น',340,'shop','ไม่เติมน้ำตาล ไม่ซดน้ำหมด'],
+  ['ก๋วยเตี๋ยวเรือ ถ้วยเล็ก 2 ถ้วย',400,'shop','ไม่เอากากหมู'],
+  ['ก๋วยเตี๋ยวต้มยำน้ำใส ไม่ใส่น้ำตาล',380,'shop'],
+  ['บะหมี่เกี๊ยวหมูแดงน้ำ',350,'shop'],
+  ['เย็นตาโฟน้ำ เส้นหมี่',380,'shop'],
+  ['ราดหน้าเส้นหมี่หมู',420,'shop','น้ำราดน้อย ผักคะน้าเยอะ'],
+  ['ข้าวไก่ต้มไม่หนัง (ขอข้าวสวยแทนข้าวมัน)',420,'shop'],
+  ['ข้าวหมูแดง (ไม่เอาหมูกรอบ น้ำราดน้อย)',480,'shop'],
+  ['ข้าวหน้าเป็ดไม่หนัง',480,'shop'],
+  ['ข้าวหน้าไก่',450,'shop'],
+  ['ข้าวราดแกง 2 อย่าง: แกงจืด + ผัดผัก',450,'shop','เลี่ยงแกงกะทิ/ของทอด'],
+  ['ข้าวราดผัดผักบุ้ง + ไข่ต้ม',400,'shop'],
+  ['ข้าวผัดพริกแกงไก่ ข้าวน้อย',470,'shop','น้ำมันน้อย'],
+  ['ข้าวผัดหมู/ไก่ จานเล็ก + แตงกวา',480,'shop'],
+  ['ข้าวหมูกระเทียม (ไม่ทอดกรอบ) ข้าวน้อย',470,'shop'],
+  ['ทะเลผัดผงกะหรี่ (ไม่ใส่ไข่) + ข้าวน้อย',480,'shop'],
+  ['ผัดซีอิ๊วไก่ น้ำมันน้อย',520,'shop','กินได้บ้าง ไม่ใช่ทุกวัน'],
+  ['ผัดไทยกุ้งสด (ไม่เติมน้ำตาล + ผักเยอะ)',540,'shop','ไม่เติมน้ำตาล ถั่วงอกเยอะ'],
+  ['ข้าวซอยไก่ (ซดน้ำครึ่งเดียว)',520,'shop'],
+  ['เกาเหลาหมู + ข้าวสวย 1 ทัพพี',390,'shop'],
+  ['สุกี้น้ำ ไก่/ทะเล',330,'shop','น้ำจิ้มใส่น้อย'],
+  ['ส้มตำไทย + ไก่ย่างไม่หนัง + ข้าวเหนียว ½ ห่อ',460,'shop'],
+  ['ลาบหมู/ไก่ + ข้าวเหนียว ½ ห่อ + ผักสด',420,'shop'],
+  ['น้ำตกหมู + ข้าวเหนียว ½ ห่อ',440,'shop'],
+  ['ต้มแซ่บกระดูกอ่อน + ข้าวเหนียว ½ ห่อ',400,'shop'],
+  ['ขนมจีนน้ำยาป่า / น้ำเงี้ยว + ผักเยอะ',380,'shop'],
+  ['ข้าวต้มทรงเครื่อง / ข้าวต้มกุ้ง',350,'shop'],
+  ['ข้าวกล่อง 7-11 (เลือก ≤ 400 kcal)',400,'711','อ่านฉลากก่อนหยิบ'],
+  ['ยำวุ้นเส้น 1 ถ้วย + ข้าวกล้อง ½ กล่อง',380,'711'],
+  ['ข้าวกล้อง + อกไก่ย่าง + สลัดผัก',420,'711'],
+  ['สปาเกตตีซอสมะเขือเทศ',420,'711'],
+  ['ข้าวสวย 1 ถ้วย + ต้มยำ/แกงจืดถ้วยอุ่นร้อน',350,'711'],
+  ['บะหมี่กึ่งสำเร็จรูป + ไข่ต้ม 2 ฟอง + ผัก (เครื่องปรุงครึ่งซอง)',430,'711','ใส่เครื่องปรุงครึ่งเดียว'],
+  ['แซนด์วิชอกไก่ 1 + นมถั่วเหลืองไม่หวาน + กล้วย',420,'711'],
+  ['ข้าว 1 ทัพพี + ผัดผักรวมหมู + ไข่ต้ม',450,'home'],
+  ['ข้าว 1 ทัพพี + ไก่ผัดขิง + ต้มจืดตำลึง',430,'home'],
+  ['ข้าวผัดไข่ใส่ผักเยอะ (น้ำมัน 1 ช้อนชา)',420,'home'],
+  ['ข้าวกล้อง + กะเพราอกไก่ (น้ำมัน 1 ช้อนชา)',420,'home'],
+  ['ข้าว + ต้มข่าไก่ (ใช้นมจืดแทนกะทิครึ่งหนึ่ง)',450,'home'],
+  ['ข้าว + ปลาทอดหม้อทอดไร้น้ำมัน + น้ำพริก + ผัก',450,'home'],
+  ['ข้าว + หมูผัดพริกหยวก',430,'home'],
+  ['ข้าว + ไข่พะโล้ 2 ฟอง (หวานน้อย)',450,'home'],
+  ['ข้าว + แกงส้มผักรวมปลา',400,'home'],
+  ['ข้าว + หมูสับนึ่งไข่ + ผักลวก',420,'home'],
+  ['สปาเกตตีผัดขี้เมาอกไก่ น้ำมันน้อย',450,'home'],
+  ['ข้าว + อกไก่ย่างซีอิ๊ว (หม้อทอดไร้น้ำมัน) + สลัด',450,'home']
+ ]),
+ D:mk([
+  ['ต้มยำไก่/ปลา น้ำใส + ข้าว 1 ทัพพี',340,'shop'],
+  ['ปลานึ่งมะนาว (แบ่งครึ่งตัว) + ข้าว 1 ทัพพี',380,'shop'],
+  ['ปลาเผาเกลือ ½ ตัว + ผัก + น้ำจิ้มซีฟู้ด',350,'shop'],
+  ['ก๋วยเตี๋ยวน้ำใส ลูกชิ้นปลา',320,'shop'],
+  ['เกาเหลาลูกชิ้น (ไม่มีข้าว) + ไข่ต้ม',270,'shop'],
+  ['ยำวุ้นเส้นทะเล + ไข่ต้ม 1 ฟอง',300,'shop'],
+  ['ยำรวมมิตรทะเล + ข้าว ½ ทัพพี',300,'shop'],
+  ['ต้มเลือดหมู/ต้มจืด + ข้าว 1 ทัพพี',350,'shop'],
+  ['แกงจืดวุ้นเส้นหมูสับ + ข้าว 1 ทัพพี',330,'shop'],
+  ['ต้มจับฉ่าย + ข้าว ½ ทัพพี',320,'shop'],
+  ['ลาบไก่ + ผักสดเยอะ + ข้าวเหนียวปั้นเล็ก',300,'shop'],
+  ['ส้มตำไทย + ไก่ย่างไม่หนัง 2 ชิ้น',330,'shop','ไม่กินข้าวเหนียวมื้อนี้'],
+  ['ไก่ย่างไม่หนัง + ต้มแซ่บน้ำใส',380,'shop'],
+  ['หมูมะนาว (ไม่ติดมัน) + ข้าว ½ ทัพพี',330,'shop'],
+  ['สุกี้น้ำ ทะเล',330,'shop','น้ำจิ้มใส่น้อย'],
+  ['ข้าวต้มปลา',260,'shop'],
+  ['สลัดอกไก่ + น้ำสลัดงาครึ่งซอง',260,'711'],
+  ['ไข่ต้ม 2 ฟอง + อกไก่ + ข้าวโพดต้ม',350,'711'],
+  ['โจ๊กคัพ + ไข่ต้ม 2 ฟอง',300,'711'],
+  ['แกงจืดถ้วยอุ่นร้อน + ข้าวสวย ½ ถ้วย',280,'711'],
+  ['ยำวุ้นเส้น + ไข่ต้ม 1 ฟอง',260,'711'],
+  ['ไส้กรอกไก่ 2 ชิ้น + สลัดผัก + นมถั่วเหลือง',330,'711'],
+  ['ข้าวกล่องโปรตีนสูง (อกไก่+ไข่) ≤ 350 kcal',350,'711','อ่านฉลาก'],
+  ['แกงจืดเต้าหู้หมูสับ + ข้าว 1 ทัพพี',320,'home'],
+  ['ไข่ตุ๋น + ผัดผักบุ้ง + ข้าว 1 ทัพพี',370,'home'],
+  ['อกไก่ผัดพริกไทยดำ + ผักลวก + ข้าว ½ ทัพพี',350,'home'],
+  ['ปลาทูย่าง/นึ่ง + น้ำพริก ผักสด + ข้าว ½ ทัพพี',330,'home'],
+  ['ต้มยำกุ้งน้ำใส + ข้าว ½ ทัพพี',300,'home'],
+  ['ผัดผักรวมกุ้ง + ข้าว ½ ทัพพี',320,'home'],
+  ['อกไก่ต้ม + น้ำจิ้มแจ่ว + ผักลวก',280,'home'],
+  ['ยำไข่ต้ม + ข้าว ½ ทัพพี',280,'home'],
+  ['ไข่เจียวผัก (น้ำมันน้อย) + แกงจืดผักกาด + ข้าว ½ ทัพพี',380,'home'],
+  ['แกงเลียงกุ้ง + ข้าว ½ ทัพพี',300,'home'],
+  ['หมูสับนึ่งไข่ + ผักลวก + ข้าว ½ ทัพพี',340,'home'],
+  ['ต้มโคล้งปลาย่าง + ข้าว ½ ทัพพี',320,'home'],
+  ['ผัดฟักทองใส่ไข่ + ข้าว ½ ทัพพี',350,'home'],
+  ['สลัดโฮมเมด อกไก่ + ไข่ต้ม + น้ำสลัดใส',300,'home']
+ ]),
+ S:mk([
+  ['ฝรั่ง ½ ลูก',50],['แอปเปิ้ล 1 ลูก',80],['ส้ม 2 ลูก',80],['กล้วยน้ำว้า 1 ลูก',60],
+  ['แตงโม 2 ชิ้น',60],['มะละกอ 1 ถ้วย',60],['สับปะรด 1 ถ้วย',80],['ชมพู่ 3 ลูก',50],['มะม่วงสุก ½ ลูก',80],
+  ['โยเกิร์ตไขมันต่ำ 1 ถ้วย',100],['นมจืดพร่องมันเนย 200 มล.',90],['นมถั่วเหลืองไม่หวาน',100],['นมเปรี้ยวสูตรน้ำตาลน้อย',90],
+  ['ลาเต้ไม่หวาน',100],['อัลมอนด์ 15 เม็ด',100],['ถั่วแระต้ม 1 ถุงเล็ก',100],['ข้าวโพดต้ม ½ ฝัก',80],
+  ['มันหวานต้ม ½ หัว',90],['ฟักทองนึ่ง 1 ถ้วย',50],['ไข่ต้ม 1 ฟอง',75],['ชีส 1 แผ่น',70],
+  ['ขนมปังโฮลวีท 1 แผ่น',80],['เยลลี่บุกไม่มีน้ำตาล',30]
+ ]),
+ ADD:[
+  {n:'+ ไข่ต้ม 1 ฟอง',k:75},{n:'+ นมจืดพร่องมันเนย',k:90},{n:'+ ข้าวเพิ่ม ½ ทัพพี',k:40},
+  {n:'+ ผลไม้ 1 กำมือ',k:60},{n:'+ กล้วยน้ำว้า 1 ลูก',k:60},{n:'+ นมถั่วเหลืองไม่หวาน',k:100}
+ ]
+};
+/* ---------- เมนูทำเองเพิ่มเติม [ชื่อ, kcal, 'home', เคล็ดลับ, วิธีทำ] ---------- */
+BANK.B.push(...mk([
+ ['ข้าวต้มไก่ฉีกใส่ขิง',260,'home','','ต้มน้ำซุปกับกระดูกไก่/ซุปก้อนครึ่งก้อน ใส่ข้าวสวย 1 ทัพพี + อกไก่ฉีก ต้มต่อ 5 นาที โรยขิงซอย ต้นหอม ปรุงซีอิ๊วขาวนิดเดียว'],
+ ['โจ๊กข้าวกล้องปลาดอลลี่',270,'home','','ปั่นข้าวกล้องสุก 1 ทัพพีกับน้ำ 1½ ถ้วย ต้มให้ข้น ใส่ปลาดอลลี่หั่นชิ้น 80 ก. ต้ม 3 นาที โรยขิง พริกไทย'],
+ ['ไข่กระทะ (ไข่ 2 ฟอง หมูสับ มะเขือเทศ) + ขนมปังโฮลวีท 1 แผ่น',340,'home','','ทาน้ำมันบางๆ ในกระทะเล็ก ใส่หมูสับ 30 ก. หอมใหญ่ มะเขือเทศ ตอกไข่ ปิดฝาไฟอ่อนจนไข่ขาวสุก ซีอิ๊ว+พริกไทย'],
+ ['ข้าวไข่ข้นอกไก่ (ข้าว 1 ทัพพี)',360,'home','','ผัดอกไก่หั่นเต๋า 60 ก. กับน้ำมัน ½ ช้อนชาจนสุก ตีไข่ 2 ฟอง + นมจืด 2 ช้อน เทลง คนเบาๆ ไฟอ่อน ยกขึ้นตอนยังเยิ้ม ราดข้าว'],
+ ['ออมเลตผักโขม-เห็ด + ขนมปังโฮลวีท 1 แผ่น',300,'home','','ผัดผักโขมกับเห็ดให้สลด ตีไข่ 2 ฟองเทลงกระทะเคลือบ ไฟอ่อน พับครึ่ง'],
+ ['แซนด์วิชอกไก่ทำเอง',320,'home','','ขนมปังโฮลวีท 2 แผ่น + อกไก่ต้มฉีก 60 ก. + ผักกาด มะเขือเทศ + มายองเนสไลท์ 1 ช้อนชา'],
+ ['แซนด์วิชทูน่าสลัดโยเกิร์ต',330,'home','','ทูน่าในน้ำแร่ 1 กระป๋องเล็ก สะเด็ดน้ำ คลุกโยเกิร์ตรสธรรมชาติ 2 ช้อน หอมใหญ่สับ พริกไทย ใส่ขนมปังโฮลวีท 2 แผ่น'],
+ ['โอ๊ตแช่ค้างคืน (Overnight oats) + ผลไม้',300,'home','เตรียมคืนก่อน 2 นาที','ข้าวโอ๊ต 4 ช้อนโต๊ะ + นมจืด 150 มล. + โยเกิร์ต 2 ช้อน ใส่กล่อง แช่ตู้เย็นข้ามคืน เช้าใส่กล้วย/มะละกอ'],
+ ['สมูทตี้กล้วยนมโอ๊ต',280,'home','','ปั่นกล้วยหอม 1 ลูก + นมจืดพร่องมันเนย 200 มล. + ข้าวโอ๊ต 2 ช้อน + น้ำแข็ง ไม่ต้องใส่น้ำตาล'],
+ ['ข้าวเหนียว ½ ห่อ + หมูนึ่งซีอิ๊ว (หมูสันใน)',340,'home','หมักไว้ล่วงหน้าได้','หมูสันใน 80 ก. หมักซีอิ๊วขาว กระเทียม พริกไทย นึ่ง/อบหม้อทอดไร้น้ำมัน 180° 12 นาที'],
+ ['ขนมจีบหมูกุ้ง 6 ลูก + นมถั่วเหลืองไม่หวาน',320,'home','ทำทีละเยอะ แช่แข็งไว้','หมูสับ+กุ้งสับ+แครอทสับ ปรุงซีอิ๊ว พริกไทย ห่อแป้งเกี๊ยว นึ่ง 10–12 นาที'],
+ ['เกี๊ยวน้ำหมูทำเอง + ผักกวางตุ้ง',280,'home','','ห่อหมูสับปรุงรสด้วยแผ่นเกี๊ยว 8 ชิ้น ต้มในน้ำซุปจนลอย ใส่ผัก ปรุงซีอิ๊วขาว'],
+ ['ไข่ม้วนญี่ปุ่น + ข้าว ½ ทัพพี + ซุปมิโสะ',300,'home','','ตีไข่ 2 ฟอง + ซีอิ๊วนิด เทบางๆ ในกระทะเคลือบ ม้วนทีละชั้น · ซุปมิโสะ: ละลายมิโสะ 1 ช้อนในน้ำร้อน ใส่เต้าหู้ สาหร่าย'],
+ ['ข้าวปั้นทูน่า 2 ก้อน',320,'home','','ข้าวสวย 1 ทัพพีครึ่ง ใส่ไส้ทูน่าคลุกโยเกิร์ต ปั้นสามเหลี่ยม ห่อสาหร่าย'],
+ ['ขนมปังโฮลวีท + อะโวคาโด ¼ ลูก + ไข่ต้ม',330,'home','','บดอะโวคาโดกับเกลือ พริกไทย มะนาว ทาขนมปังปิ้ง วางไข่ต้มหั่น'],
+ ['มันหวานนึ่ง 1 หัวกลาง + ไข่ต้ม 2 ฟอง',300,'home','','นึ่งมันหวาน 20–25 นาที (หรือไมโครเวฟห่อทิชชูเปียก 5–6 นาที)'],
+ ['แกงจืดไข่น้ำสาหร่าย + ข้าว 1 ทัพพี',280,'home','','ต้มน้ำซุป ใส่สาหร่ายแห้ง ตีไข่ 1 ฟองค่อยๆ เทวนเป็นเส้น ปรุงซีอิ๊วขาว โรยต้นหอม'],
+ ['ผัดวุ้นเส้นใส่ไข่ จานเล็ก',320,'home','','แช่วุ้นเส้น 1 ห่อเล็ก ผัดไข่ 1 ฟองกับน้ำมัน 1 ช้อนชา ใส่วุ้นเส้น กะหล่ำ แครอท ต้นหอม ซีอิ๊วขาว'],
+ ['ข้าวกล้องคลุกไข่ซีอิ๊วสาหร่าย',320,'home','','ข้าวกล้องร้อน 1 ทัพพี + ไข่ลวก/ไข่ออนเซ็น 1 ฟอง + ซีอิ๊วญี่ปุ่น ½ ช้อน + สาหร่ายป่น งา']
+]));
+BANK.L.push(...mk([
+ ['ข้าว 1 ทัพพี + ผัดพริกแกงหมูถั่วฝักยาว',440,'home','','ผัดพริกแกงเผ็ด 1 ช้อนชากับน้ำมัน 1 ช้อนชา ใส่หมูเนื้อแดง 80 ก. ถั่วฝักยาว ใบมะกรูด ปรุงน้ำปลา น้ำตาลนิดเดียว'],
+ ['ข้าว 1 ทัพพี + ไก่ผัดเห็ดรวม',420,'home','','ผัดกระเทียมกับอกไก่สไลซ์ ใส่เห็ดฟาง/นางฟ้า/เข็มทอง น้ำมันหอย 1 ช้อน ซีอิ๊วขาว'],
+ ['ข้าว 1 ทัพพี + กะหล่ำปลีผัดน้ำปลาหมูสับ',420,'home','','เจียวกระเทียมน้ำมัน 1 ช้อนชา ใส่หมูสับ 60 ก. กะหล่ำปลีฉีก ไฟแรง ปรุงน้ำปลา'],
+ ['ข้าว 1 ทัพพี + ผัดฉ่าไก่',440,'home','','ผัดพริก กระเทียม กระชาย พริกไทยอ่อน ใส่อกไก่ ข้าวโพดอ่อน ถั่วฝักยาว ใบกะเพรา ปรุงน้ำปลา น้ำมันหอย'],
+ ['ข้าว 1 ทัพพี + ไก่ผัดเม็ดมะม่วง (ไม่ทอด)',480,'home','','อกไก่หั่นเต๋าผัดน้ำมัน 1 ช้อนชา ใส่หอมใหญ่ พริกหวาน พริกแห้งคั่ว เม็ดมะม่วงอบ 10 เม็ด ซอสหอยนางรม'],
+ ['ข้าวกะเพราเต้าหู้หมูสับ',430,'home','','ผัดกระเทียมพริก ใส่หมูสับ 50 ก. + เต้าหู้แข็งหั่นเต๋า ปรุงน้ำปลา น้ำมันหอย ใส่กะเพรา'],
+ ['ข้าวผัดต้มยำกุ้ง',450,'home','','ผัดน้ำพริกเผา ½ ช้อน ใส่กุ้ง 5 ตัว ข่า ตะไคร้ ใบมะกรูดซอย ใส่ข้าว 1½ ทัพพี บีบมะนาว น้ำปลา'],
+ ['ข้าวผัดสับปะรดอกไก่',460,'home','','ผัดอกไก่หั่นเต๋ากับผงกะหรี่ ½ ช้อนชา ใส่ข้าว 1½ ทัพพี สับปะรด แครอท ถั่วลันเตา ซีอิ๊วขาว'],
+ ['ข้าวผัดปลาทู',450,'home','','แกะเนื้อปลาทูนึ่ง 1 ตัว ผัดกับกระเทียม หอมแดง พริก ใส่ข้าว 1½ ทัพพี ซีอิ๊วขาว โรยต้นหอม'],
+ ['ข้าว 1 ทัพพี + ไข่เจียวหอมใหญ่ (หม้อทอดไร้น้ำมัน) + ผักสด',400,'home','','ตีไข่ 2 ฟอง + หอมใหญ่ + น้ำปลา เทใส่ถ้วยกระดาษ/ถาด อบ 160° 10–12 นาที'],
+ ['ข้าวมันไก่ลดมัน (หุงข้าวกับน้ำซุปไก่)',480,'home','ไม่ใช้น้ำมันไก่/หนังไก่','หุงข้าวกับน้ำต้มไก่ + ขิง กระเทียม ใบเตย · อกไก่ต้มสไลซ์ · น้ำจิ้ม: เต้าเจี้ยว ขิง พริก มะนาว'],
+ ['ข้าวหมกไก่หม้อหุงข้าว',480,'home','กินจานละ 1½ ทัพพี','หมักน่องไก่ลอกหนังกับผงกะหรี่ ขมิ้น โยเกิร์ต ใส่หม้อหุงข้าวพร้อมข้าวสาร น้ำซุป หุงตามปกติ'],
+ ['ข้าวแกงกะหรี่ญี่ปุ่นอกไก่',520,'home','ก้อนแกง 1 ก้อนต่อคน','ผัดอกไก่ หอมใหญ่ แครอท มันฝรั่ง ใส่น้ำ ต้มจนเปื่อย ละลายก้อนแกงกะหรี่ ราดข้าว 1 ทัพพี'],
+ ['ข้าวหน้าไข่ข้นกุ้ง',430,'home','','ผัดกุ้ง 5 ตัวให้สุก ตีไข่ 2 ฟอง + นมจืด เทลง คนไฟอ่อนจนเยิ้ม ราดข้าว 1 ทัพพี ซอสมะเขือเทศนิดหน่อย'],
+ ['ข้าวหน้าไก่เทอริยากิ',470,'home','ซอสใช้ 1 ช้อนพอ','อกไก่/สะโพกลอกหนัง ย่างกระทะเคลือบ ใส่ซีอิ๊วญี่ปุ่น 1 ช้อน มิริน ½ ช้อน เคี่ยวจนเคลือบ วางบนข้าว 1 ทัพพี'],
+ ['ข้าวหน้าหมูผัดหอมใหญ่ (บูตะด้ง) หมูไม่ติดมัน',480,'home','','ผัดหอมใหญ่ ใส่หมูสไลซ์สันใน ซีอิ๊วญี่ปุ่น ขิงขูด น้ำนิดหน่อย ราดข้าว 1 ทัพพี'],
+ ['ข้าว 1 ทัพพี + แกงเขียวหวานไก่ (กะทิ ½ นมจืด ½)',480,'home','','ผัดพริกแกงกับกะทิ 3 ช้อน ใส่อกไก่ เติมนมจืดแทนกะทิส่วนที่เหลือ มะเขือเปราะ ใบโหระพา น้ำปลา'],
+ ['ข้าว 1 ทัพพี + พะแนงหมู (ใช้นมจืดแทนกะทิครึ่งหนึ่ง)',480,'home','','ผัดพริกแกงพะแนงกับกะทิเล็กน้อย ใส่หมูสันในสไลซ์ เติมนมจืด เคี่ยว ใบมะกรูด'],
+ ['ข้าว 1 ทัพพี + ต้มยำกุ้งน้ำข้น (ใช้นมจืด)',420,'home','','ต้มน้ำกับข่า ตะไคร้ ใบมะกรูด ใส่กุ้ง เห็ด น้ำพริกเผา ½ ช้อน ปิดไฟเติมนมจืด ½ ถ้วย มะนาว น้ำปลา'],
+ ['ข้าว 1 ทัพพี + ต้มยำโป๊ะแตกน้ำใส',400,'home','','ต้มน้ำกับข่า ตะไคร้ ใบมะกรูด ใส่กุ้ง หมึก ปลา หอยแมลงภู่ โหระพา ปรุงมะนาว น้ำปลา พริก'],
+ ['ข้าว 1 ทัพพี + แกงป่าไก่',380,'home','','ผัดพริกแกงป่ากับน้ำนิดหน่อย (ไม่ใช้น้ำมัน) ใส่ไก่ ผักรวม (มะเขือ ถั่ว หน่อไม้) กระชาย ใบกะเพรา น้ำปลา'],
+ ['ข้าว 1 ทัพพี + แกงจืดมะระยัดไส้หมูสับ',400,'home','','คว้านมะระ ยัดหมูสับปรุงรส ต้มในน้ำซุปไฟอ่อน 30 นาที'],
+ ['ข้าว 1 ทัพพี + หน่อไม้ฝรั่งผัดกุ้ง',420,'home','','ผัดกระเทียมน้ำมัน 1 ช้อนชา ใส่กุ้ง หน่อไม้ฝรั่ง น้ำมันหอย 1 ช้อน'],
+ ['ข้าว 1 ทัพพี + หมูกระเทียมหม้อทอดไร้น้ำมัน + แตงกวา',460,'home','','หมูสันในหมักกระเทียม พริกไทย ซีอิ๊ว อบ 180° 12 นาที โรยกระเทียมอบ'],
+ ['ข้าว 1 ทัพพี + ไก่ทอดหม้อทอดไร้น้ำมัน (ไม่หนัง) + ตำแตง',470,'home','','น่อง/สะโพกลอกหนัง หมักกระเทียม ซีอิ๊ว คลุกแป้งบางๆ สเปรย์น้ำมัน อบ 190° 18–20 นาที กลับครึ่งทาง'],
+ ['ข้าว 1 ทัพพี + ปลาซาบะย่าง + ผักลวก',480,'home','','ปลาซาบะแช่แข็ง ละลาย อบหม้อทอดไร้น้ำมัน 180° 12 นาที ไม่ต้องใส่น้ำมัน'],
+ ['ข้าว 1 ทัพพี + แซลมอนย่างเกลือ + ผัก',500,'home','','แซลมอน 100 ก. โรยเกลือ พริกไทย ย่างกระทะเคลือบด้านละ 3 นาที บีบมะนาว'],
+ ['ข้าวเหนียว ½ ห่อ + ลาบอกไก่ + ผักสด',400,'home','','รวนอกไก่สับกับน้ำนิดหน่อย ปรุงน้ำปลา มะนาว พริกป่น ข้าวคั่ว หอมแดง สะระแหน่'],
+ ['ข้าวเหนียว ½ ห่อ + ไก่ย่างหม้อทอด + ส้มตำทำเอง',450,'home','ส้มตำใส่น้ำตาลปี๊บ ½ ช้อน','ไก่ลอกหนัง หมักกระเทียม รากผักชี พริกไทย อบ 190° 20 นาที · ตำมะละกอ มะเขือเทศ ถั่วฝักยาว มะนาว น้ำปลา'],
+ ['ผัดซีอิ๊วเส้นหมี่ไก่ น้ำมันน้อย',450,'home','','ผัดกระเทียมกับน้ำมัน 2 ช้อนชา ใส่ไก่ ไข่ 1 ฟอง เส้นหมี่ลวก คะน้า ซีอิ๊วดำ ซีอิ๊วขาว'],
+ ['ราดหน้าเส้นหมี่อกไก่',420,'home','','ผัดเส้นหมี่กับซีอิ๊วดำ · น้ำราด: ผัดอกไก่ คะน้า ใส่น้ำซุป เต้าเจี้ยว ซีอิ๊ว ข้นด้วยแป้งมันละลายน้ำ'],
+ ['ก๋วยเตี๋ยวไก่ตุ๋นทำเอง',380,'home','','ตุ๋นน่องไก่ลอกหนังกับเครื่องพะโล้/ตุ๋นยาจีน 40 นาที ลวกเส้นเล็ก + ถั่วงอก ราดน้ำซุป'],
+ ['สุกี้น้ำทำเอง (วุ้นเส้น ผัก ไข่ อกไก่)',380,'home','น้ำจิ้มสุกี้ 1 ช้อน','ต้มน้ำซุป ใส่อกไก่สไลซ์ ผักกาดขาว ผักบุ้ง วุ้นเส้น ½ ห่อ ตอกไข่ 1 ฟอง'],
+ ['ยำวุ้นเส้นหมูสับกุ้ง + ข้าว ½ ทัพพี',400,'home','','ลวกวุ้นเส้น หมูสับ กุ้ง คลุกน้ำยำ (มะนาว น้ำปลา น้ำตาลนิด พริก) หอมแดง ขึ้นฉ่าย มะเขือเทศ'],
+ ['สปาเกตตีซอสมะเขือเทศหมูสับ',470,'home','เส้นแห้ง 70 ก.','ผัดกระเทียม หอมใหญ่ หมูสับ ใส่มะเขือเทศสับ/ซอสพาสต้า 3 ช้อน เคี่ยว คลุกเส้นที่ต้มแล้ว'],
+ ['พาสต้าโฮลวีทผัดกุ้งกระเทียมพริก',470,'home','น้ำมันมะกอก 2 ช้อนชา','ผัดกระเทียม พริกแห้งกับน้ำมันมะกอก ใส่กุ้ง เส้นโฮลวีท 70 ก. ที่ต้มแล้ว ใบโหระพา เกลือ พริกไทย'],
+ ['ข้าวคลุกกะปิ (หมูหวานน้อย)',480,'home','','ผัดข้าว 1½ ทัพพีกับกะปิ ½ ช้อน · หมูหวานใช้หมูสันในผัดซีอิ๊วดำนิดหน่อย · ไข่ฝอย มะม่วงดิบ หอมแดง ถั่วฝักยาว'],
+ ['ข้าวต้มปลากะพงเครื่องแน่น',380,'home','','ต้มน้ำซุป ใส่ข้าวสวย 1½ ทัพพี เนื้อปลากะพง 100 ก. ขึ้นฉ่าย ขิง ปรุงซีอิ๊ว พริกไทย'],
+ ['อุด้งน้ำใส อกไก่ ไข่ต้ม',420,'home','','ต้มน้ำซุปดาชิ/ซุปก้อนครึ่งก้อน + ซีอิ๊วญี่ปุ่น ลวกเส้นอุด้ง 1 ก้อน ใส่อกไก่สไลซ์ ผัก ไข่ต้ม ½ ฟอง']
+]));
+BANK.D.push(...mk([
+ ['ต้มจืดฟักหมูสับ + ข้าว ½ ทัพพี',280,'home','','ปั้นหมูสับปรุงรสเป็นก้อน ต้มในน้ำซุปกับฟักเขียวหั่นชิ้นจนฟักใส ซีอิ๊วขาว ผักชี'],
+ ['ต้มจืดสาหร่ายเต้าหู้หมูสับ + ไข่ต้ม (ไม่มีข้าว)',250,'home','','ต้มน้ำซุป ใส่หมูสับปั้น เต้าหู้ไข่ สาหร่าย ปรุงซีอิ๊วขาว'],
+ ['ต้มจืดหัวไชเท้าไก่ + ข้าว ½ ทัพพี',300,'home','','ต้มน่องไก่ลอกหนังกับหัวไชเท้า กระเทียม พริกไทย ไฟอ่อน 30 นาที'],
+ ['ต้มยำเห็ดรวมกุ้ง + ข้าว ½ ทัพพี',280,'home','','ต้มน้ำกับข่า ตะไคร้ ใบมะกรูด ใส่เห็ดรวม กุ้ง 5 ตัว มะนาว น้ำปลา พริก'],
+ ['ต้มข่าไก่ใส่นมจืด (ไม่มีข้าว)',300,'home','','ต้มข่า ตะไคร้ ใบมะกรูดในน้ำ ใส่อกไก่ เห็ด เติมนมจืด 1 ถ้วย + กะทิ 2 ช้อน ไม่ต้องเดือดแรง มะนาว น้ำปลา'],
+ ['แกงอ่อมไก่ + ข้าวเหนียวปั้นเล็ก',330,'home','','ต้มน้ำกับพริกแกงอ่อม (ตะไคร้ หอมแดง พริก) ใส่ไก่ ผักชีลาว ตำลึง ฟักทอง ข้าวเบือ น้ำปลา'],
+ ['แกงป่าหมู + ข้าว ½ ทัพพี',300,'home','','ผัดพริกแกงป่าในน้ำนิดหน่อย ใส่หมูเนื้อแดง มะเขือ ข้าวโพดอ่อน กระชาย ใบกะเพรา'],
+ ['ปลานึ่งซีอิ๊ว + ผักลวก + ข้าว ½ ทัพพี',330,'home','','วางปลา (กะพง/ทับทิม) บนขิงซอย ราดซีอิ๊วขาว 1 ช้อน น้ำซุปนิด นึ่ง 12–15 นาที โรยต้นหอม'],
+ ['ปลากะพงนึ่งมะนาวทำเอง (½ ตัว)',320,'home','','นึ่งปลา 12 นาที ราดน้ำมะนาว + กระเทียม พริก น้ำปลา น้ำซุปร้อน ผักกาดดอง ผักชี'],
+ ['กุ้งอบวุ้นเส้น (หม้อหุงข้าว)',350,'home','','รองหม้อด้วยขิง รากผักชี กระเทียม วางวุ้นเส้นแช่น้ำ ½ ห่อ + กุ้ง 6 ตัว ซีอิ๊ว น้ำมันหอย พริกไทย น้ำ ¼ ถ้วย กดหุง 15 นาที'],
+ ['ห่อหมกปลานึ่ง (ใช้ไข่+นมแทนกะทิ) + ข้าว ½ ทัพพี',320,'home','','คนพริกแกงคั่ว 1 ช้อนกับไข่ 1 ฟอง นมจืด ½ ถ้วย เนื้อปลา ใบยอ/ใบโหระพา ใส่ถ้วยนึ่ง 20 นาที'],
+ ['ไข่ตุ๋นทรงเครื่อง (กุ้ง หมูสับ) + ข้าว ½ ทัพพี',330,'home','','ตีไข่ 2 ฟองกับน้ำซุป 1:1 ใส่หมูสับ กุ้ง ต้นหอม ซีอิ๊ว นึ่งไฟกลาง 15 นาที ปิดฝาแง้ม'],
+ ['ไข่ตุ๋นญี่ปุ่น (ชาวันมูชิ) + สลัดผัก',220,'home','','ไข่ 2 ฟอง + น้ำซุปดาชิ 1 ถ้วย + ซีอิ๊วญี่ปุ่น กรองใส่ถ้วย ใส่กุ้ง เห็ด นึ่งไฟอ่อน 15 นาที'],
+ ['เต้าหู้ไข่ทรงเครื่อง + ข้าว ½ ทัพพี',330,'home','','หั่นเต้าหู้ไข่ จี่กระทะเคลือบ ราดซอส: หมูสับ เห็ดหอม ต้นหอม น้ำมันหอย น้ำซุป แป้งมัน'],
+ ['ผักกาดขาวผัดไข่ + ข้าว ½ ทัพพี',300,'home','','ผัดกระเทียมกับน้ำมัน 1 ช้อนชา ใส่ผักกาดขาว ตอกไข่ 1 ฟอง คนให้กระจาย น้ำมันหอย'],
+ ['บวบผัดไข่ + ข้าว ½ ทัพพี',300,'home','','ผัดกระเทียม ใส่บวบหั่น ตอกไข่ 1 ฟอง ซีอิ๊วขาว ผัดจนบวบนุ่ม'],
+ ['ถั่วงอกผัดเต้าหู้ + ข้าว ½ ทัพพี',300,'home','','จี่เต้าหู้แข็งในกระทะเคลือบ ใส่ถั่วงอก กุยช่าย ไฟแรง ซีอิ๊วขาว น้ำมันหอย'],
+ ['ผักโขมผัดน้ำมันหอยหมูสับ + ข้าว ½ ทัพพี',330,'home','','ผัดกระเทียม หมูสับ 50 ก. ใส่ผักโขม น้ำมันหอย 1 ช้อน ผัดเร็วๆ'],
+ ['ผัดกะเพราเห็ดหมูสับ + ข้าว ½ ทัพพี',330,'home','','ผัดพริกกระเทียม หมูสับ 50 ก. เห็ดนางฟ้า/เข็มทอง ใบกะเพรา น้ำปลา น้ำมันหอย'],
+ ['ยำไก่ฉีก + ผักสด',260,'home','','อกไก่ต้มฉีก 100 ก. คลุกน้ำยำ (มะนาว น้ำปลา น้ำตาลนิด พริก) หอมแดง ขึ้นฉ่าย สะระแหน่'],
+ ['ยำปลาทู + ผักสด',280,'home','','แกะปลาทูทอด/นึ่ง 1 ตัว คลุก หอมแดง ตะไคร้ ขิง พริก มะนาว น้ำปลา มะม่วงสับ'],
+ ['ยำวุ้นเส้นกุ้งทำเอง',300,'home','','ลวกวุ้นเส้น ½ ห่อ กุ้ง 5 ตัว หมึก คลุกน้ำยำ หอมแดง มะเขือเทศ ขึ้นฉ่าย'],
+ ['ลาบเต้าหู้ / ลาบอกไก่ + ผักสด (ไม่มีข้าว)',260,'home','','รวนอกไก่สับหรือเต้าหู้ขาวบี้ ปรุงน้ำปลา มะนาว พริกป่น ข้าวคั่ว หอมแดง ใบสะระแหน่'],
+ ['ส้มตำแตงกวา + ไข่ต้ม 2 ฟอง',260,'home','','ตำกระเทียม พริก ใส่แตงกวาหั่น มะเขือเทศ ถั่วฝักยาว มะนาว น้ำปลา น้ำตาลปี๊บ ½ ช้อนชา'],
+ ['พล่ากุ้ง + ผักสด',240,'home','','ลวกกุ้ง 8 ตัวพอสุก คลุกตะไคร้ หอมแดง ใบมะกรูด พริกเผานิดหน่อย มะนาว น้ำปลา'],
+ ['สลัดโรลอกไก่ 3 ม้วน',280,'home','','แผ่นแป้งเวียดนามชุบน้ำ ห่อผักกาด แตงกวา แครอท อกไก่ต้ม · จิ้มน้ำจิ้มไก่ 1 ช้อน หรือน้ำจิ้มซีฟู้ด'],
+ ['อกไก่ย่างหม้อทอด + มันหวาน + บรอกโคลี',380,'home','ทำ meal prep ได้ 3 วัน','หมักอกไก่ 120 ก. กระเทียม พริกไทย ซีอิ๊ว อบ 180° 15 นาที · มันหวานอบพร้อมกัน · ลวกบรอกโคลี'],
+ ['สเต็กหมูสันในพริกไทยดำ + ผักย่าง',380,'home','','หมูสันใน 120 ก. ทุบบาง โรยเกลือ พริกไทยดำ ย่างกระทะเคลือบ · ผักย่าง: ฟักทอง แครอท หอมใหญ่ อบ'],
+ ['ปลาซาบะ/แซลมอนย่าง + สลัด',400,'home','','ปลา 100 ก. อบหม้อทอด 180° 10–12 นาที · สลัดผัก น้ำสลัด: มะนาว น้ำมันมะกอก 1 ช้อนชา'],
+ ['ปลาดอลลี่นึ่งมะนาว + ผักลวก',260,'home','','วางปลาดอลลี่ 150 ก. ราดน้ำมะนาว กระเทียม พริก น้ำปลา นึ่ง 8 นาที'],
+ ['หมูสันในต้มจิ้มแจ่ว + ผักลวก + ข้าว ½ ทัพพี',320,'home','','ต้มหมูสันใน 100 ก. ในน้ำกับตะไคร้ ใบมะกรูด หั่นชิ้น · แจ่ว: น้ำปลา มะนาว พริกป่น ข้าวคั่ว'],
+ ['ไก่ต้มน้ำปลา + ข้าว ½ ทัพพี',330,'home','','ต้มไก่ลอกหนัง ½ ส่วน กับน้ำ ตะไคร้ ใบมะกรูด น้ำปลา 25 นาที หั่นชิ้น'],
+ ['ซุปไก่ผักรวม',280,'home','','ต้มอกไก่หั่นเต๋า แครอท มันฝรั่ง หอมใหญ่ ขึ้นฉ่าย มะเขือเทศ ซุปก้อน ½ ก้อน พริกไทย'],
+ ['ชาบูน้ำใสทำเอง (อกไก่ ผัก เต้าหู้)',330,'home','น้ำจิ้มงา 1 ช้อนพอ','ต้มน้ำซุปสาหร่ายคอมบุ/ซุปก้อน ลวกอกไก่สไลซ์ ผักกาด เห็ด เต้าหู้ วุ้นเส้นนิดหน่อย'],
+ ['เกาเหลาไก่ตุ๋น (ไม่มีข้าว)',280,'home','','ตุ๋นน่องไก่ลอกหนังกับเครื่องตุ๋นยาจีน/พะโล้ 40 นาที ใส่ผักกาด ถั่วงอก'],
+ ['ข้าวต้มกุ้งทำเอง',280,'home','','ต้มน้ำซุป ใส่ข้าวสวย 1 ทัพพี กุ้ง 6 ตัว ขิง ขึ้นฉ่าย ซีอิ๊วขาว']
+]));
+BANK.S.push(...mk([
+ ['เต้าหู้ไข่นึ่งราดซีอิ๊ว',90,'home'],['ข้าวโพดคั่วทำเอง (ไม่ใส่เนย) 2 ถ้วย',70,'home'],['เฉาก๊วยหวานน้อย',80,'home'],
+ ['สมูทตี้ผลไม้ไม่ใส่น้ำตาล',100,'home'],['โยเกิร์ต + ผลไม้หั่น',120,'home'],['ถั่วเขียวต้มหวานน้อย ½ ถ้วย',120,'home'],
+ ['มันหวานอบหม้อทอด ½ ถ้วย',100,'home'],['ผักแท่ง (แตงกวา แครอท) จิ้มโยเกิร์ต',50,'home'],['บัวลอยฟักทองนมจืด หวานน้อย ½ ถ้วย',150,'home']
+]));
+/* วิธีทำของเมนูทำเองชุดแรก */
+const RECIPE={
+ 'ข้าว 1 ทัพพี + ไข่ตุ๋น + แตงกวา':'ตีไข่ 1 ฟองกับน้ำ 1:1 ซีอิ๊วขาว ต้นหอม นึ่ง 12 นาที (หรือไมโครเวฟปิดฝา 2 นาที)',
+ 'ขนมปังโฮลวีทปิ้ง 2 แผ่น + ไข่คน 2 ฟอง + มะเขือเทศ':'ตีไข่ 2 ฟอง + นม 1 ช้อน เทใส่กระทะเคลือบไฟอ่อน คนจนเริ่มจับตัว ยกขึ้นตอนยังนุ่ม',
+ 'ข้าวต้มหมูสับใส่ผัก':'ต้มน้ำซุป ใส่หมูสับปั้น 50 ก. ข้าวสวย 1 ทัพพี ผักกาด/ตำลึง ซีอิ๊วขาว พริกไทย',
+ 'ข้าวโอ๊ตต้มนมจืด + กล้วยหั่น':'ข้าวโอ๊ต 4 ช้อน + นมจืด 200 มล. ต้มไฟอ่อน 3 นาที (หรือไมโครเวฟ 2 นาที) ใส่กล้วยหั่น',
+ 'ไข่ดาวน้ำ 2 ฟอง + ข้าว 1 ทัพพี + ผักลวก':'ต้มน้ำพอเดือดอ่อนๆ ใส่น้ำส้มสายชูนิด ตอกไข่ลงทีละฟอง 3 นาที ตักขึ้น ราดซีอิ๊ว',
+ 'ข้าวกล้อง 1 ทัพพี + ไข่เจียวผัก (น้ำมัน 1 ช้อนชา)':'ตีไข่ 2 ฟอง + ผักสับ (แครอท ต้นหอม กะหล่ำ) + น้ำปลา ทอดในกระทะเคลือบน้ำมัน 1 ช้อนชา ไฟกลาง',
+ 'แพนเค้กกล้วย (กล้วยหอม 1 + ไข่ 2 ฟอง)':'บดกล้วยหอม 1 ลูก ตีกับไข่ 2 ฟอง (+ข้าวโอ๊ต 2 ช้อนถ้าชอบหนึบ) หยอดกระทะเคลือบไฟอ่อน ด้านละ 1–2 นาที',
+ 'ขนมปังโฮลวีท 2 แผ่น + เนยถั่ว 1 ช้อน + กล้วย':'ปิ้งขนมปัง ทาเนยถั่ว 1 ช้อนโต๊ะ (ไม่เกิน) วางกล้วยหั่น',
+ 'โจ๊กข้าวโอ๊ตหมูสับ':'ข้าวโอ๊ต 4 ช้อน + น้ำซุป 1½ ถ้วย ต้มให้ข้น ใส่หมูสับ ขิง ต้นหอม ซีอิ๊วขาว',
+ 'ข้าวผัดไข่ใส่ผัก จานเล็ก':'ผัดไข่ 1 ฟองกับน้ำมัน 1 ช้อนชา ใส่ข้าว 1 ทัพพี ผักรวมแช่แข็ง ซีอิ๊วขาว ต้นหอม',
+ 'ข้าว 1 ทัพพี + ผัดผักรวมหมู + ไข่ต้ม':'ผัดกระเทียมน้ำมัน 1 ช้อนชา ใส่หมูเนื้อแดง 60 ก. ผักรวม (คะน้า แครอท ข้าวโพดอ่อน) น้ำมันหอย',
+ 'ข้าว 1 ทัพพี + ไก่ผัดขิง + ต้มจืดตำลึง':'ผัดกระเทียม อกไก่สไลซ์ ขิงซอย เห็ดหูหนู หอมใหญ่ เต้าเจี้ยว ½ ช้อน · ต้มจืด: น้ำซุป หมูสับ ตำลึง',
+ 'ข้าวผัดไข่ใส่ผักเยอะ (น้ำมัน 1 ช้อนชา)':'ผัดไข่ 1 ฟอง ใส่ข้าว 1½ ทัพพี ผักเยอะๆ (กะหล่ำ แครอท ถั่วลันเตา) ซีอิ๊วขาว',
+ 'ข้าวกล้อง + กะเพราอกไก่ (น้ำมัน 1 ช้อนชา)':'โขลกพริกกระเทียม ผัดกับน้ำมัน 1 ช้อนชา ใส่อกไก่สับ 100 ก. น้ำปลา น้ำมันหอย ใบกะเพรา',
+ 'ข้าว + ต้มข่าไก่ (ใช้นมจืดแทนกะทิครึ่งหนึ่ง)':'ต้มข่า ตะไคร้ ใบมะกรูด ใส่ไก่ เห็ด กะทิ ¼ ถ้วย + นมจืด ¼ ถ้วย มะนาว น้ำปลา',
+ 'ข้าว + ปลาทอดหม้อทอดไร้น้ำมัน + น้ำพริก + ผัก':'ปลาทู/ปลานิลหั่นบั้ง โรยเกลือ อบ 200° 15–18 นาที กลับครึ่งทาง',
+ 'ข้าว + หมูผัดพริกหยวก':'ผัดกระเทียม หมูสันในสไลซ์ ใส่พริกหยวก หอมใหญ่ น้ำมันหอย ซีอิ๊วขาว',
+ 'ข้าว + ไข่พะโล้ 2 ฟอง (หวานน้อย)':'ผัดรากผักชี กระเทียม พริกไทย ใส่ผงพะโล้ ซีอิ๊วดำ น้ำ ใส่ไข่ต้ม เต้าหู้ เคี่ยว 20 นาที น้ำตาลแค่ 1 ช้อนชา',
+ 'ข้าว + แกงส้มผักรวมปลา':'ละลายพริกแกงส้มในน้ำเดือด ใส่เนื้อปลาโขลกนิดหน่อย ผักรวม (ผักกาดขาว ถั่ว ดอกแค) มะขามเปียก น้ำปลา',
+ 'ข้าว + หมูสับนึ่งไข่ + ผักลวก':'คนหมูสับ 60 ก. + ไข่ 1 ฟอง + ซีอิ๊ว พริกไทย ต้นหอม ใส่ถ้วย นึ่ง 15 นาที',
+ 'สปาเกตตีผัดขี้เมาอกไก่ น้ำมันน้อย':'ผัดพริกกระเทียมกับน้ำมัน 1 ช้อนชา ใส่อกไก่ พริกไทยอ่อน เส้น 70 ก. ที่ต้มแล้ว ซีอิ๊ว น้ำมันหอย ใบกะเพรา',
+ 'ข้าว + อกไก่ย่างซีอิ๊ว (หม้อทอดไร้น้ำมัน) + สลัด':'หมักอกไก่ ซีอิ๊วขาว กระเทียม พริกไทย น้ำผึ้ง ½ ช้อนชา อบ 180° 15 นาที',
+ 'แกงจืดเต้าหู้หมูสับ + ข้าว 1 ทัพพี':'ต้มน้ำซุป ใส่หมูสับปั้น เต้าหู้ไข่ ผักกาดขาว ซีอิ๊วขาว ต้นหอม',
+ 'ไข่ตุ๋น + ผัดผักบุ้ง + ข้าว 1 ทัพพี':'ไข่ตุ๋นเหมือนสูตรมื้อเช้า · ผัดผักบุ้งไฟแดงใช้น้ำมัน 1 ช้อนชา เต้าเจี้ยว พริกกระเทียม',
+ 'อกไก่ผัดพริกไทยดำ + ผักลวก + ข้าว ½ ทัพพี':'ผัดกระเทียม อกไก่สไลซ์ 120 ก. หอมใหญ่ พริกหวาน พริกไทยดำบด ซอสหอยนางรม',
+ 'ปลาทูย่าง/นึ่ง + น้ำพริก ผักสด + ข้าว ½ ทัพพี':'นึ่งหรืออบปลาทู 10 นาที · น้ำพริกกะปิ/น้ำพริกหนุ่ม + ผักลวกเยอะๆ',
+ 'ต้มยำกุ้งน้ำใส + ข้าว ½ ทัพพี':'ต้มข่า ตะไคร้ ใบมะกรูด ใส่กุ้ง เห็ด ปิดไฟ บีบมะนาว น้ำปลา พริกขี้หนูบุบ',
+ 'ผัดผักรวมกุ้ง + ข้าว ½ ทัพพี':'ผัดกระเทียมน้ำมัน 1 ช้อนชา ใส่กุ้ง บรอกโคลี แครอท ข้าวโพดอ่อน น้ำมันหอย',
+ 'อกไก่ต้ม + น้ำจิ้มแจ่ว + ผักลวก':'ต้มอกไก่ในน้ำกับตะไคร้ ใบมะกรูด 15 นาที พักในน้ำ 10 นาที (นุ่มไม่แข็ง) หั่นจิ้มแจ่ว',
+ 'ยำไข่ต้ม + ข้าว ½ ทัพพี':'ไข่ต้ม 2 ฟองหั่นครึ่ง ราดน้ำยำ มะนาว น้ำปลา พริก หอมแดง ขึ้นฉ่าย มะเขือเทศ',
+ 'ไข่เจียวผัก (น้ำมันน้อย) + แกงจืดผักกาด + ข้าว ½ ทัพพี':'ไข่เจียวใส่ผักในกระทะเคลือบน้ำมัน 1 ช้อนชา · แกงจืดผักกาดขาวหมูสับ',
+ 'แกงเลียงกุ้ง + ข้าว ½ ทัพพี':'โขลกหอมแดง พริกไทย กะปิ กุ้งแห้ง ละลายน้ำเดือด ใส่ฟักทอง บวบ ข้าวโพดอ่อน ตำลึง ใบแมงลัก กุ้งสด',
+ 'หมูสับนึ่งไข่ + ผักลวก + ข้าว ½ ทัพพี':'คนหมูสับ + ไข่ + ซีอิ๊ว พริกไทย นึ่ง 15 นาที',
+ 'ต้มโคล้งปลาย่าง + ข้าว ½ ทัพพี':'ต้มน้ำกับข่า ตะไคร้ หอมแดงเผา พริกแห้งเผา ใบมะกรูด ใส่ปลาย่าง/ปลากรอบ มะขามเปียก น้ำปลา',
+ 'ผัดฟักทองใส่ไข่ + ข้าว ½ ทัพพี':'ผัดกระเทียมน้ำมัน 1 ช้อนชา ใส่ฟักทองหั่นบาง น้ำนิด ปิดฝาให้นุ่ม ตอกไข่ 1 ฟอง ซีอิ๊วขาว',
+ 'สลัดโฮมเมด อกไก่ + ไข่ต้ม + น้ำสลัดใส':'ผักสลัด มะเขือเทศ แตงกวา อกไก่ต้ม ไข่ต้ม · น้ำสลัดใส: มะนาว น้ำมันมะกอก 1 ช้อนชา เกลือ พริกไทย น้ำผึ้งนิด'
+};
+['B','L','D'].forEach(m=>BANK[m].forEach(x=>{if(!x.r&&RECIPE[x.n])x.r=RECIPE[x.n];}));
+
+/* ---------- เมนูผสม: โปรตีน × วิธีทำ × ผัก × เส้น (คำนวณ kcal อัตโนมัติ) ---------- */
+(function(){
+ const P=[ // ชื่อ, kcal ต่อ 1 ส่วน (~100 ก. ดิบ), กลุ่ม
+  ['ไก่',120,'land'],['สะโพกไก่',150,'land'],['หมู',140,'land'],['หมูสับ',180,'land'],['เนื้อ',160,'land'],
+  ['กุ้ง',100,'sea'],['หมึก',90,'sea'],['ทะเล',100,'sea'],
+  ['ปลาดอลลี่',90,'fish'],['ปลานิล',110,'fish'],['ปลากะพง',110,'fish'],['แซลมอน',200,'fish'],['ปลาทู',150,'tu']];
+ const M=[ // key, ชื่อเมนู, kcal เพิ่ม, กลุ่มโปรตีนที่เข้ากัน, ประเภท(stir|soup|salad|steam), วิธีทำ
+  ['kp',p=>`ผัดกะเพรา${p}`,70,'land sea fish','stir',p=>`โขลกพริกกระเทียม ผัดกับน้ำมัน 1 ช้อนชา ใส่${p} ปรุงน้ำปลา น้ำมันหอยนิดหน่อย ใส่ใบกะเพรา`],
+  ['pk',p=>`ผัดพริกแกง${p}`,80,'land sea fish','stir',p=>`ผัดพริกแกงเผ็ด 1 ช้อนชากับน้ำมัน 1 ช้อนชา ใส่${p} ถั่วฝักยาว ใบมะกรูด ปรุงน้ำปลา`],
+  ['kt',p=>`${p}ผัดกระเทียมพริกไทย`,70,'land sea','stir',p=>`หมัก${p}กับกระเทียมสับ พริกไทย น้ำปลา ผัดในกระทะเคลือบน้ำมัน 1 ช้อนชา เสิร์ฟกับแตงกวา`],
+  ['kg',p=>`${p}ผัดขิง`,70,'land sea fish','stir',p=>`ผัดกระเทียม ใส่${p} ขิงซอย เห็ดหูหนู หอมใหญ่ ต้นหอม ปรุงน้ำปลา น้ำมันหอย`],
+  ['pp',p=>`${p}ผัดพริกเผา`,90,'land sea','stir',p=>`ผัด${p}กับน้ำมันน้อย ใส่น้ำพริกเผา 1 ช้อน หอมใหญ่ พริกหวาน ใบโหระพา น้ำปลา`],
+  ['ch',p=>`ผัดฉ่า${p}`,70,'land sea fish','stir',p=>`ผัดพริก กระเทียม กระชาย พริกไทยอ่อน ใส่${p} ข้าวโพดอ่อน ใบกะเพรา ปรุงน้ำปลา`],
+  ['pd',p=>`${p}ผัดพริกไทยดำ`,70,'land sea','stir',p=>`ผัด${p}กับหอมใหญ่ พริกหวาน พริกไทยดำบด น้ำมันหอย ใช้น้ำมัน 1 ช้อนชา`],
+  ['ty',p=>`ต้มยำ${p}น้ำใส`,40,'land sea fish tu','soup',p=>`ต้มน้ำกับข่า ตะไคร้ ใบมะกรูด ใส่${p} เห็ด ปิดไฟ บีบมะนาว น้ำปลา พริกขี้หนูบุบ`],
+  ['tj',p=>`ต้มจืดผักกาดขาว${p}`,40,'land','soup',p=>`ต้มน้ำซุปกับกระเทียม พริกไทย ใส่${p} ผักกาดขาว แครอท วุ้นเส้นนิดหน่อย ปรุงน้ำปลา`],
+  ['kp2',p=>`แกงป่า${p}`,50,'land sea fish','soup',p=>`ผัดพริกแกงป่ากับน้ำนิดหน่อย (ไม่ใช้น้ำมัน) ใส่${p} มะเขือ ถั่ว หน่อไม้ กระชาย ใบกะเพรา น้ำปลา`],
+  ['nm',p=>`${p}นึ่งมะนาว`,30,'sea fish','steam',p=>`นึ่ง${p} 8–12 นาที ราดน้ำมะนาว + กระเทียม พริก น้ำปลา น้ำซุปร้อน โรยผักชี`],
+  ['ob',p=>`${p}อบสมุนไพร (หม้อทอดไร้น้ำมัน) + ผักลวก`,40,'land sea fish tu','steam',p=>`หมัก${p}กับกระเทียม ตะไคร้ พริกไทย น้ำปลา อบ 180° 12–15 นาที · ลวกผักที่ชอบ`],
+  ['ym',p=>`ยำ${p}`,50,'land sea fish tu','salad',p=>`ลวก/ย่าง${p}ให้สุก คลุกน้ำยำ (มะนาว น้ำปลา น้ำตาลนิด พริก) หอมแดง ขึ้นฉ่าย ผักสด`],
+  ['lb',p=>`ลาบ${p}`,50,'land fish','salad',p=>`รวน${p}กับน้ำนิดหน่อย ปรุงน้ำปลา มะนาว พริกป่น ข้าวคั่ว หอมแดง ใบสะระแหน่`],
+  ['pl',p=>`พล่า${p}`,40,'land sea fish','salad',p=>`ลวก${p}พอสุก คลุกตะไคร้ หอมแดง ใบมะกรูด พริกเผานิดหน่อย มะนาว น้ำปลา`]
+ ];
+ const SKIP={tj:['สะโพกไก่','เนื้อ'],lb:['สะโพกไก่','ปลากะพง','แซลมอน'],pl:['หมูสับ','สะโพกไก่','ปลาดอลลี่','ปลานิล'],kt:['หมึก'],pd:['หมูสับ']};
+ const VEG=['คะน้า','ผักบุ้ง','บรอกโคลี','ถั่วฝักยาว','กะหล่ำปลี','เห็ดรวม','หน่อไม้ฝรั่ง','พริกหยวก','ถั่วลันเตา','ดอกกะหล่ำ','ผักกาดขาว','ผักรวม'];
+ const VEGP=['ไก่','หมู','หมูสับ','เนื้อ','กุ้ง','หมึก','ทะเล'];
+ const seen=new Set(['B','L','D','S'].flatMap(m=>BANK[m].map(x=>x.n)));
+ const add=(m,o)=>{if(seen.has(o.n))return;seen.add(o.n);BANK[m].push(o);};
+ const dishes=[]; // {d, base, type, r}
+ M.forEach(([key,nm,mk2,grp,type,rc])=>P.forEach(([p,pk,g])=>{
+   if(!grp.split(' ').includes(g))return; if((SKIP[key]||[]).includes(p))return;
+   dishes.push({d:nm(p),base:pk+mk2,type,r:rc(p),stir:type==='stir',pk,mk:mk2});}));
+ VEG.forEach(v=>VEGP.forEach(p=>{const pk=P.find(x=>x[0]===p)[1];
+   dishes.push({d:`ผัด${v}${p}`,base:Math.round(pk*.8)+70,type:'stir',stir:true,pk:Math.round(pk*.8),mk:70,
+     r:`ผัดกระเทียมกับน้ำมัน 1 ช้อนชา ใส่${p}พอสุก ใส่${v} ปรุงน้ำมันหอย/น้ำปลา ผัดไฟแรงเร็วๆ`});}));
+ const r5=x=>Math.round(x/5)*5;
+ dishes.forEach(o=>{
+   // ทำเอง: เที่ยง (ข้าว 1½ ทัพพี) / เย็น (ข้าวน้อยหรือไม่มีข้าว)
+   const pkL=o.pk*1.2;
+   if(o.type==='salad'){
+     add('L',{n:`${o.d} + ข้าวเหนียว ½ ห่อ + ผักสด`,k:r5(pkL+o.mk+160),s:'home',r:o.r,g:1});
+     add('D',{n:`${o.d} + ผักสด`,k:r5(o.pk+o.mk+20),s:'home',r:o.r,g:1});
+   }else{
+     add('L',{n:`ข้าว 1½ ทัพพี + ${o.d}`,k:r5(pkL+o.mk+120),s:'home',r:o.r,g:1});
+     add('D',{n:`${o.d} + ข้าว ½ ทัพพี`,k:r5(o.pk+o.mk+40),s:'home',r:o.r,g:1});
+   }
+   // ร้านตามสั่ง: ข้าวราดผัด (เที่ยง) / กับข้าวไม่ผัด (เย็น)
+   if(o.stir) add('L',{n:`ข้าว${o.d} (ร้านตามสั่ง)`,k:r5(o.pk*1.2+o.mk*1.6+160),s:'shop',t:'"ข้าวน้อย น้ำมันน้อย"',g:1});
+   else add('D',{n:`${o.d} (ร้าน) + ข้าว ½ ทัพพี`,k:r5(o.pk+o.mk*1.3+40),s:'shop',g:1});
+ });
+ // ก๋วยเตี๋ยว: เส้น × น้ำ × เครื่อง
+ const SEN=[['เส้นเล็ก',150],['เส้นใหญ่',170],['เส้นหมี่',150],['บะหมี่',170],['วุ้นเส้น',120]];
+ const NAM=[['น้ำใส',30,'ไม่เติมน้ำตาล'],['ต้มยำน้ำใส',50,'ไม่เติมน้ำตาล'],['น้ำตก (เรือ)',70,'ไม่เอากากหมู'],['ตุ๋น',60,''],['เย็นตาโฟ',90,'น้ำแดงหวาน กินน้ำครึ่งเดียว']];
+ const TOP=[['หมูลูกชิ้น',120],['ไก่ฉีก',100],['ลูกชิ้นปลา',90],['เนื้อ',130]];
+ SEN.forEach(([s,sk])=>NAM.forEach(([w,wk,tip])=>TOP.forEach(([t,tk])=>{
+   if(w==='เย็นตาโฟ'&&!['หมูลูกชิ้น','ลูกชิ้นปลา'].includes(t))return;
+   if(w==='น้ำตก (เรือ)'&&t==='ลูกชิ้นปลา')return;
+   const o={n:`ก๋วยเตี๋ยว${s} ${w} ${t}`,k:r5(sk+wk+tk),s:'shop',t:tip||undefined,g:1};
+   add('L',{...o}); add('D',{...o,k:r5(sk*.7+wk+tk),n:o.n+' (เส้นน้อย)'});
+ })));
+ // ทำเองมื้อเช้า: ข้าวต้ม/โจ๊ก × โปรตีน
+ [['ข้าวต้ม',80],['โจ๊ก',90],['ข้าวต้มข้าวกล้อง',90]].forEach(([b,bk])=>['ไก่','หมูสับ','กุ้ง','ปลาดอลลี่','ปลากะพง','ทะเล'].forEach(p=>{
+   const pk=P.find(x=>x[0]===p)[1];
+   add('B',{n:`${b}${p}`,k:r5(bk*1.3+pk*.8+30),s:'home',g:1,r:`ต้มน้ำซุปกับขิง กระเทียม ใส่ข้าวสวย 1 ทัพพี${b==='โจ๊ก'?' (ปั่นหรือต้มให้ข้น)':''} ใส่${p} ต้มจนสุก ปรุงน้ำปลา พริกไทย ต้นหอม`});
+   add('B',{n:`${b}${p} (ร้าน)`,k:r5(bk*1.3+pk*.8+60),s:'shop',g:1,t:'กระเทียมเจียวนิดเดียว'});
+ }));
+ // ไข่ทำเอง × ผัก (มื้อเช้า)
+ ['ผักโขม','เห็ด','หอมใหญ่','แครอท-ต้นหอม','กะหล่ำปลี','ผักรวม'].forEach(v=>{
+   add('B',{n:`ไข่เจียว${v} (กระทะเคลือบ) + ข้าว 1 ทัพพี`,k:310,s:'home',g:1,r:`ตีไข่ 2 ฟอง + ${v}หั่น + น้ำปลา ทอดในกระทะเคลือบน้ำมัน 1 ช้อนชา ไฟกลาง`});
+   add('B',{n:`ออมเลต${v} + ขนมปังโฮลวีท 1 แผ่น`,k:290,s:'home',g:1,r:`ผัด${v}ให้สลด ตีไข่ 2 ฟองเทลง ไฟอ่อน พับครึ่ง`});
+ });
+})();
+
+const DEFICIT=[150,200,250,300,350,400,400,450,500,500,500,500];
+const EX=[ // walk min, days, type(MET), strength days, steps
+ [15,3,'เดินสบาย',3.0,0,4000],[20,3,'เดินสบาย',3.0,0,5000],[20,4,'เดินสบาย',3.0,1,5000],[25,4,'เดินสบาย→เร็ว',3.5,1,6000],
+ [30,4,'เดินเร็ว',4.0,2,6500],[30,4,'เดินเร็ว',4.0,2,7000],[35,4,'เดินเร็ว',4.0,2,7000],[35,5,'เดินเร็ว',4.0,2,7500],
+ [40,5,'เดินเร็ว',4.0,2,8000],[40,5,'เดินเร็วสลับวิ่งเหยาะ 2:1',5.0,3,8000],[45,5,'เดินเร็วสลับวิ่งเหยาะ 2:1',5.0,3,8500],[45,5,'เดินเร็วสลับวิ่งเหยาะ 1:1',5.5,3,9000]
+];
+const STR_MIN=[0,0,12,12,18,18,18,18,22,22,22,22];
+// day index 0=Mon … 6=Sun
+const WALKD=[[0,2,4],[0,2,4],[0,1,3,5],[0,1,3,5],[0,1,3,5],[0,1,3,5],[0,1,3,5],[0,1,2,4,5],[0,1,2,4,5],[0,1,2,4,5],[0,1,2,4,5],[0,1,2,4,5]];
+const STRD=[[],[],[5],[5],[2,6],[2,6],[2,6],[3,6],[3,6],[1,3,6],[1,3,6],[1,3,6]];
+const FOCUS={
+ full:{n:'ทั้งตัว',ic:'🔥',L:[
+   ['นั่ง-ลุกจากเก้าอี้ 10 ครั้ง','วิดพื้นกับกำแพง 10 ครั้ง','ยกสะโพก (Glute bridge) 12 ครั้ง','แพลงก์ท่าเข่า 15 วินาที','ย่ำเท้าอยู่กับที่ 1 นาที','ทำ 2 รอบ'],
+   ['สควอท 15 ครั้ง','วิดพื้นกับโต๊ะ 10 ครั้ง','ก้าวถอยหลัง (Reverse lunge) 8 ครั้ง/ข้าง','แพลงก์ 30 วินาที','Jumping jack แบบไม่กระโดด 30 วินาที','ทำ 3 รอบ'],
+   ['สควอท 20 ครั้ง','วิดพื้นท่าเข่า 12 ครั้ง','ลันจ์ 10 ครั้ง/ข้าง','Mountain climber 20 ครั้ง','แพลงก์ 45 วินาที','Burpee แบบไม่กระโดด 8 ครั้ง','ทำ 3 รอบ']],
+   yt:[['ออกกำลังกายทั้งตัว มือใหม่ ที่บ้าน 15 นาที','beginner full body workout at home no equipment 15 min'],
+       ['ออกกำลังกายทั้งตัว ที่บ้าน 20 นาที ไม่กระโดด','full body workout no jumping 20 min'],
+       ['full body workout ที่บ้าน 25 นาที เผาผลาญ','full body HIIT workout at home intermediate 25 min']]},
+ legs:{n:'ขา–ก้น',ic:'🦵',L:[
+   ['นั่ง-ลุกจากเก้าอี้ 10 ครั้ง','ยกสะโพก 12 ครั้ง','ยืนเตะขาไปด้านข้าง 10 ครั้ง/ข้าง','เขย่งปลายเท้า 15 ครั้ง','ทำ 2 รอบ'],
+   ['สควอท 15 ครั้ง','Reverse lunge 10 ครั้ง/ข้าง','ยกสะโพกค้าง 2 วินาที 15 ครั้ง','Donkey kick 12 ครั้ง/ข้าง','Wall sit 30 วินาที','ทำ 3 รอบ'],
+   ['Sumo squat 15 ครั้ง','ลันจ์เดินหน้า 12 ครั้ง/ข้าง','Single-leg bridge 10 ครั้ง/ข้าง','สควอทค้าง/ย่อกระโดดเบาๆ 12 ครั้ง','Wall sit 45 วินาที','ทำ 3 รอบ']],
+   yt:[['บริหารขา ก้น มือใหม่ ที่บ้าน','beginner leg and glute workout at home'],
+       ['บริหารขา ก้น ที่บ้าน 20 นาที','lower body workout at home no equipment 20 min'],
+       ['ลดต้นขา ก้นกระชับ ที่บ้าน ระดับกลาง','lower body workout intermediate 25 min no equipment']]},
+ core:{n:'หน้าท้อง–แกนกลาง',ic:'🎯',L:[
+   ['Dead bug 8 ครั้ง/ข้าง','แพลงก์ท่าเข่า 15 วินาที','นอนยกเข่าสลับ 10 ครั้ง/ข้าง','Bird dog 8 ครั้ง/ข้าง','ทำ 2 รอบ'],
+   ['แพลงก์ 30 วินาที','Crunch 15 ครั้ง','Side plank ท่าเข่า 20 วินาที/ข้าง','Heel touch 20 ครั้ง','Bird dog 10 ครั้ง/ข้าง','ทำ 3 รอบ'],
+   ['แพลงก์ 45 วินาที','Bicycle crunch 20 ครั้ง','Side plank 30 วินาที/ข้าง','Leg raise 12 ครั้ง','Mountain climber 20 ครั้ง','ทำ 3 รอบ']],
+   yt:[['บริหารหน้าท้อง มือใหม่ ไม่ปวดหลัง','beginner core workout no back pain 10 min'],
+       ['บริหารหน้าท้อง ที่บ้าน 15 นาที','abs workout at home 15 min'],
+       ['ลดหน้าท้อง แกนกลาง ระดับกลาง 20 นาที','intermediate core workout 20 min']]},
+ upper:{n:'แขน–ไหล่–หลัง',ic:'💪',L:[
+   ['วิดพื้นกับกำแพง 10 ครั้ง','หมุนแขน 30 วินาที','ยกขวดน้ำด้านข้าง 10 ครั้ง','ยกขวดน้ำเหนือศีรษะ 10 ครั้ง','ทำ 2 รอบ'],
+   ['วิดพื้นกับโต๊ะ 12 ครั้ง','Dip กับเก้าอี้ (งอเข่า) 10 ครั้ง','ก้มตัวดึงขวดน้ำ (Row) 12 ครั้ง','Plank shoulder tap ท่าเข่า 10 ครั้ง/ข้าง','ทำ 3 รอบ'],
+   ['วิดพื้นท่าเข่า/เต็ม 12 ครั้ง','Dip กับเก้าอี้ 12 ครั้ง','Pike push-up 8 ครั้ง','Superman 12 ครั้ง','Plank shoulder tap 16 ครั้ง','ทำ 3 รอบ']],
+   yt:[['บริหารแขน ไหล่ มือใหม่ ไม่ใช้อุปกรณ์','beginner arm workout no equipment'],
+       ['บริหารแขน ลดแขนย้วย ที่บ้าน 15 นาที','upper body workout at home no equipment 15 min'],
+       ['upper body ที่บ้าน ระดับกลาง','upper body workout intermediate no equipment 20 min']]},
+ cardio:{n:'คาร์ดิโอเผาผลาญ',ic:'🚶',L:[
+   ['เดินในบ้าน/ย่ำเท้า แกว่งแขน 15 นาที','ไม่กระโดด ไม่กระแทกเข่า','หายใจทางจมูก พูดได้สบาย'],
+   ['Low impact cardio 20 นาที','Step touch · Knee up · ก้าวข้าง · ต่อยลม','เหนื่อยพอพูดได้เป็นประโยคสั้นๆ'],
+   ['Low impact HIIT 20–25 นาที','ทำ 40 วินาที พัก 20 วินาที','เพิ่มกระโดดเบาๆ ได้ถ้าเข่าไม่เจ็บ']],
+   yt:[['เดินในบ้าน 15 นาที เผาผลาญ มือใหม่','walk at home 15 minutes beginner'],
+       ['คาร์ดิโอ ไม่กระโดด 20 นาที','low impact cardio workout no jumping 20 min'],
+       ['HIIT ไม่กระโดด 25 นาที','low impact HIIT workout 25 min intermediate']]},
+ stretch:{n:'ยืดเหยียด/วันพัก',ic:'🧘',L:[
+   ['ยืดคอ ไหล่ หลัง 5 นาที','ยืดต้นขาหน้า-หลัง สะโพก 5 นาที','หายใจลึกๆ ช้าๆ'],
+   ['โยคะเบื้องต้น 15 นาที','เน้นสะโพก หลังล่าง (คนนั่งนาน)'],
+   ['โยคะ/โมบิลิตี้ 20 นาที','ช่วยฟื้นตัวและลดปวดเมื่อย']],
+   yt:[['ยืดเหยียด คนนั่งทำงาน 10 นาที','stretching for office workers 10 min'],
+       ['โยคะเบื้องต้น 15 นาที','beginner yoga 15 min'],
+       ['โยคะ ยืดเหยียด 20 นาที หลังออกกำลังกาย','full body stretch yoga 20 min']]}
+};
+const ROT=['full','legs','core','upper'];
+const HABITS=[
+ 'เปลี่ยนน้ำหวาน/ชานม เป็นหวานน้อย หรือน้ำเปล่า','ดื่มน้ำเปล่าให้ถึงเป้าทุกวัน','ข้าวลดเหลือมื้อละ 1–1.5 ทัพพี','ผักอย่างน้อยครึ่งจานในมื้อเที่ยง/เย็น',
+ 'เลี่ยงของทอด เลือก ต้ม นึ่ง ย่าง ยำ','มีโปรตีนทุกมื้อ (ไข่ ไก่ ปลา เต้าหู้)','มื้อเย็นเสร็จก่อน 2 ทุ่ม','ของกินเล่น เปลี่ยนเป็นผลไม้/นม/ถั่ว',
+ 'นอนให้ได้ 7 ชม.','กินช้าลง วางช้อนระหว่างคำ ให้มื้อนาน 15–20 นาที','วางแผนเมนูวันพรุ่งนี้ล่วงหน้า','ทบทวน: นิสัยไหนทำได้ถาวร เก็บไว้ใช้ต่อหลังจบแผน'
+];
+const DAYN=['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'];
+const SRCN={shop:'ร้าน',['711']:'7-11',home:'ทำเอง'};
+
+/* ---------------- state ---------------- */
+/* ---------- 2 profiles (each person keeps own data) ---------- */
+if(!localStorage.getItem('wl3m_p1')&&localStorage.getItem('wl3m_v1'))localStorage.setItem('wl3m_p1',localStorage.getItem('wl3m_v1'));
+const ACT=localStorage.getItem('wl3m_active')==='2'?'2':'1';
+const KEY='wl3m_p'+ACT;
+if(ACT==='2')document.body.classList.add('p2');
+function profName(p){try{return (JSON.parse(localStorage.getItem('wl3m_p'+p)||'{}').name)||('คนที่ '+p);}catch(e){return 'คนที่ '+p;}}
+function renderPbar(){
+  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button>';
+  document.querySelectorAll('#pbar button[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p===ACT)return;localStorage.setItem('wl3m_active',b.dataset.p);location.reload();});
+  document.getElementById('renBtn').onclick=()=>{const n=prompt('ชื่อของคนนี้',profName(ACT));if(n&&n.trim()){S.name=n.trim().slice(0,20);save();renderPbar();document.title='แผนลดน้ำหนัก · '+S.name;}};
+}
+document.querySelector('meta[name="theme-color"]').content=ACT==='2'?'#2b6cb0':'#2e8b57';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');
+S.actual=S.actual||{}; S.seed=S.seed||0; S.week=S.week||1;
+const $=id=>document.getElementById(id);
+const fields=['sex','age','wt','ht','waist','act','pace'];
+if(!S.start){const d=new Date();const off=(8-d.getDay())%7;d.setDate(d.getDate()+off);S.start=d.toISOString().slice(0,10);}
+fields.forEach(f=>{if(S[f]!==undefined&&S[f]!=='')$(f).value=S[f]; $(f).addEventListener('input',()=>{S[f]=$(f).value;save();render();});});
+document.querySelectorAll('.srcck').forEach(c=>{if(S.src)c.checked=S.src.includes(c.value);c.addEventListener('change',()=>{S.src=[...document.querySelectorAll('.srcck:checked')].map(x=>x.value);save();render();});});
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+
+/* ---------- allergy / dislikes ---------- */
+S.al=S.al||(ACT==='1'?{soy:true,tofu:true,tom:true,other:''}:{soy:false,tofu:false,tom:false,other:''});
+renderPbar();
+$('alSoy').checked=S.al.soy;$('alTofu').checked=S.al.tofu;$('alTom').checked=S.al.tom;$('alOther').value=S.al.other||'';
+[['alSoy','soy'],['alTofu','tofu'],['alTom','tom']].forEach(([id,k])=>$(id).addEventListener('change',()=>{S.al[k]=$(id).checked;save();render();}));
+$('alOther').addEventListener('change',()=>{S.al.other=$('alOther').value;save();render();});
+const SOY_NAME=['ถั่วเหลือง','เต้าหู้','ถั่วแระ','มิโสะ','เทอริยากิ','ซีอิ๊ว','เต้าเจี้ยว','แกงกะหรี่ญี่ปุ่น','ไส้กรอก','บะหมี่กึ่งสำเร็จรูป','โปรตีนเกษตร'];
+function blocked(x){
+  const A=S.al, n=x.n, r=x.r||'';
+  if(A.soy&&SOY_NAME.some(k=>n.includes(k)))return 'แพ้ถั่วเหลือง';
+  if(A.tofu&&n.includes('เต้าหู้'))return 'ไม่กินเต้าหู้';
+  if(A.tom&&n.includes('มะเขือเทศ'))return 'ไม่กินมะเขือเทศ';
+  const o=(A.other||'').split(/[,，]/).map(s=>s.trim()).filter(Boolean).find(k=>n.includes(k)||r.includes(k));
+  return o?'ไม่กิน'+o:'';
+}
+function adapt(x){
+  const A=S.al; let r=x.r||'', w=[];
+  if(A.soy){r=r.replace(/ซีอิ๊ว(ญี่ปุ่น|ขาว|ดำ)?/g,'น้ำปลา').replace(/เต้าเจี้ยว/g,'น้ำปลา').replace(/น้ำมันหอย|ซอสหอยนางรม/g,'น้ำมันหอย (ฉลากไม่มีถั่วเหลือง)').replace(/ซุปก้อน/g,'ซุปก้อน (เช็คฉลาก)');
+    if(x.s==='shop')w.push('แจ้งร้าน: แพ้ถั่วเหลือง ใช้น้ำปลาแทนซีอิ๊ว/ซอสปรุงรส/เต้าเจี้ยว');
+    if(x.s==='711')w.push('ดูฉลาก "ข้อมูลสำหรับผู้แพ้อาหาร" ต้องไม่มีถั่วเหลือง');}
+  if(A.tofu)r=r.replace(/เต้าหู้(ไข่|แข็ง|ขาว)?/g,'ไข่/อกไก่ (แทนเต้าหู้)');
+  if(A.tom){r=r.replace(/มะเขือเทศ(สับ)?/g,'แตงกวา (แทนมะเขือเทศ)');
+    if(/ส้มตำ|ตำแตง|ยำ|สลัด|ต้มยำ|พล่า|โป๊ะแตก|ข้าวผัด|ไข่กระทะ/.test(x.n))w.push('สั่ง/ทำแบบไม่ใส่มะเขือเทศ');}
+  return {r,w};
+}
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+  window.scrollTo({top:0});
+});
+$('reroll').onclick=()=>{S.seed=(S.seed+1)%997;save();renderMenu(calc());};
+$('resetBtn').onclick=()=>{if(confirm('ล้างน้ำหนักที่บันทึกทั้งหมด?')){S.actual={};save();render();}};
+
+/* ---------------- calc ---------------- */
+const r10=x=>Math.round(x/10)*10;
+const fmt=x=>Math.round(x).toLocaleString('th-TH');
+function bmrOf(w,h,a,sex){return 10*w+6.25*h-5*a+(sex==='m'?5:-161);}
+function calc(){
+  const sex=$('sex').value, a=+$('age').value, w0=+$('wt').value, h=+$('ht').value, act=+$('act').value, pace=+$('pace').value;
+  const floor=sex==='m'?1500:1200;
+  const bmi=w0/((h/100)**2);
+  const bmr0=bmrOf(w0,h,a,sex), tdee0=bmr0*act;
+  const weeks=[]; let w=w0;
+  for(let i=0;i<12;i++){
+    const bmr=bmrOf(w,h,a,sex), tdee=bmr*act;
+    const def=Math.min(DEFICIT[i]*pace, tdee*0.25);
+    const target=Math.max(floor, r10(tdee-def));
+    const realDef=tdee-target;
+    const e=EX[i];
+    const exBurn=(e[0]*e[1]*e[3]+STR_MIN[i]*e[4]*3.5)*w/60;
+    const loss=(realDef*7+exBurn*0.7)/7700;
+    const prot=Math.round(Math.min(w,(22.9*(h/100)**2)+10)*1.4);
+    weeks.push({i,w,bmr,tdee,target,realDef,exBurn,loss,prot,end:w-loss});
+    w-=loss;
+  }
+  const hm=(h/100)**2;
+  return {sex,a,w0,h,act,bmi,bmr0,tdee0,weeks,floor,ideal:[18.5*hm,22.9*hm],wEnd:w};
+}
+
+/* ---------------- render ---------------- */
+function phaseOf(i){return i<4?1:i<8?2:3;}
+function dateOf(i,d=0){const t=new Date((S.start||new Date().toISOString().slice(0,10))+'T00:00:00');t.setDate(t.getDate()+i*7+d);return t;}
+const WDN=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const dayName=t=>WDN[t.getDay()];
+const dayAbbr=t=>['อา','จ','อ','พ','พฤ','ศ','ส'][t.getDay()];
+const dfmt=t=>t.toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+
+function render(){
+  const C=calc();
+  if(!(C.w0>30&&C.h>120&&C.a>10))return;
+  const total=C.w0-C.wEnd, bmiEnd=C.wEnd/((C.h/100)**2);
+  const bmiCls=C.bmi<18.5?'ผอม':C.bmi<23?'ปกติ':C.bmi<25?'ท้วม':C.bmi<30?'อ้วนระดับ 1':'อ้วนระดับ 2';
+  $('stats').innerHTML=`
+   <div class="stat"><div class="k">BMI ตอนนี้</div><div class="v">${C.bmi.toFixed(1)}</div><div class="s">${bmiCls} (เกณฑ์คนเอเชีย)</div></div>
+   <div class="stat b"><div class="k">BMR (เผาผลาญขณะพัก)</div><div class="v">${fmt(C.bmr0)}</div><div class="s">kcal/วัน</div></div>
+   <div class="stat b"><div class="k">TDEE (ใช้จริงต่อวัน)</div><div class="v">${fmt(C.tdee0)}</div><div class="s">kcal/วัน = กินเท่านี้น้ำหนักคงที่</div></div>
+   <div class="stat o"><div class="k">เป้าแคล สัปดาห์ 1 → 12</div><div class="v">${fmt(C.weeks[0].target)} → ${fmt(C.weeks[11].target)}</div><div class="s">ค่อยๆ ลดทุกสัปดาห์</div></div>
+   <div class="stat"><div class="k">น้ำหนักคาดการณ์ครบ 12 สัปดาห์</div><div class="v">${C.wEnd.toFixed(1)} กก.</div><div class="s">ลด ~${total.toFixed(1)} กก. (${(total/C.w0*100).toFixed(1)}%) · BMI ${bmiEnd.toFixed(1)}</div></div>
+   <div class="stat"><div class="k">น้ำหนักที่เหมาะสม (BMI 18.5–22.9)</div><div class="v">${C.ideal[0].toFixed(0)}–${C.ideal[1].toFixed(0)}</div><div class="s">กก. · เป้าระยะยาว ไม่ต้องถึงใน 3 เดือน</div></div>
+   <div class="stat o"><div class="k">โปรตีนต่อวัน</div><div class="v">~${C.weeks[0].prot} ก.</div><div class="s">ช่วยให้อิ่มนาน ไม่เสียกล้ามเนื้อ</div></div>
+   <div class="stat b"><div class="k">น้ำเปล่าต่อวัน</div><div class="v">${(C.w0*0.033).toFixed(1)} ลิตร</div><div class="s">~${Math.round(C.w0*33/250)} แก้ว</div></div>`;
+  $('waterTip').textContent=`ดื่มน้ำเปล่า ~${(C.w0*0.033).toFixed(1)} ลิตร/วัน (${Math.round(C.w0*33/250)} แก้ว)`;
+  let note='';
+  if(C.bmi<18.5) note='<div class="alert">BMI ต่ำกว่าเกณฑ์ ไม่แนะนำให้ลดน้ำหนัก ควรปรึกษาแพทย์</div>';
+  else if(C.bmi<23) note='<div class="note">BMI อยู่ในเกณฑ์ปกติแล้ว แผนนี้เหมาะกับ "กระชับ/ลดไขมันเล็กน้อย" แนะนำเลือกความเร็ว "ช้าแต่ชัวร์" และเน้นบอดี้เวท</div>';
+  else note=`<div class="note">ลดเฉลี่ย ~${(total/12).toFixed(2)} กก./สัปดาห์ — อยู่ในช่วงปลอดภัย (0.25–1 กก./สัปดาห์) เดือนแรกลดช้าเพราะเน้นปรับนิสัย เดือนที่ 3 จะเห็นผลชัดขึ้น${C.weeks.some(x=>x.target===C.floor)?` · บางสัปดาห์ชนเพดานขั้นต่ำ ${fmt(C.floor)} kcal ระบบจึงไม่ลดต่ำกว่านี้`:''}</div>`;
+  if(+$('waist').value){const lim=C.sex==='m'?90:80;note+=`<div class="${+$('waist').value>lim?'alert':'note'}" style="margin-top:8px">รอบเอว ${$('waist').value} ซม. ${+$('waist').value>lim?'เกิน':'ไม่เกิน'}เกณฑ์ (${lim} ซม. หรือ ส่วนสูง÷2 = ${C.h/2} ซม.)</div>`;}
+  $('bmiNote').innerHTML=note;
+
+  // plan table
+  let t='<tr><th>สัปดาห์</th><th>ช่วง</th><th>วันที่</th><th class="n">น้ำหนักต้นสัปดาห์</th><th class="n">TDEE</th><th class="n">เป้ากิน kcal/วัน</th><th class="n">ขาด kcal/วัน</th><th class="n">เผาจากออกกำลัง/สัปดาห์</th><th class="n">คาดลด/สัปดาห์</th></tr>';
+  C.weeks.forEach(x=>{const p=phaseOf(x.i);
+    t+=`<tr><td>${x.i+1}</td><td><span class="pill p${p}">${['ปรับตัว','เข้าที่','เต็มแผน'][p-1]}</span></td><td>${dfmt(dateOf(x.i))}–${dfmt(dateOf(x.i,6))}</td><td class="n">${x.w.toFixed(1)}</td><td class="n">${fmt(x.tdee)}</td><td class="n"><b>${fmt(x.target)}</b></td><td class="n">${fmt(x.realDef)}</td><td class="n">${fmt(x.exBurn)}</td><td class="n">${x.loss.toFixed(2)} กก.</td></tr>`;});
+  $('planTbl').innerHTML=t;
+  drawChart(C);
+
+  // exercise table
+  let e='<tr><th>สัปดาห์</th><th>เดิน</th><th>บอดี้เวท</th><th class="n">ก้าว/วัน</th><th>ตัวอย่างตาราง</th><th class="n">เผา kcal/สัปดาห์</th></tr>';
+  C.weeks.forEach(x=>{const E=EX[x.i];
+    const sched=DAYN.map((d,k)=>{const walk=WALKD[x.i].includes(k);
+      const str=STRD[x.i].includes(k);
+      return `${dayAbbr(dateOf(x.i,k))}:${walk?'🚶':''}${str?'💪':''}${!walk&&!str?'–':''}`;}).join(' ');
+    e+=`<tr><td>${x.i+1}</td><td>${E[2]} ${E[0]} นาที × ${E[1]} วัน</td><td>${E[4]?`ระดับ ${x.i<4?1:x.i<8?2:3} · ${STR_MIN[x.i]} นาที × ${E[4]} วัน`:'— (เน้นสร้างนิสัยเดิน)'}</td><td class="n">${E[5].toLocaleString()}</td><td style="font-size:12.5px">${sched}</td><td class="n">${fmt(x.exBurn)}</td></tr>`;});
+  $('exTbl').innerHTML=e;
+
+  // habits
+  $('habitTbl').innerHTML='<tr><th>สัปดาห์</th><th>นิสัยใหม่ที่เพิ่ม</th><th>เป้ากิน kcal/วัน</th></tr>'+HABITS.map((h,i)=>`<tr><td>${i+1}</td><td>${h}</td><td>${fmt(C.weeks[i].target)}</td></tr>`).join('');
+
+  renderMenu(C); renderTrack(C); renderToday(C); renderLog(C);
+}
+
+/* ---------- today / tomorrow workout ---------- */
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+function dayInfo(date){
+  const st=new Date(S.start+'T00:00:00'), d0=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const diff=Math.floor((d0-st)/86400000);
+  const wk=Math.min(11,Math.max(0,Math.floor(diff/7)));
+  const dow=((diff%7)+7)%7; // วันที่กี่ของสัปดาห์แผน (0 = วันเริ่มแผน)
+  const walk=WALKD[wk].includes(dow), str=STRD[wk].includes(dow);
+  const strIdx=STRD[wk].indexOf(dow);
+  let sug=str?ROT[(wk*STRD[wk].length+strIdx)%4]:walk?'cardio':'stretch';
+  // weeks 1-2: no strength yet -> walking days get a 5-min core starter suggestion via cardio
+  return {wk,dow,walk,str,sug,before:diff<0,after:diff>83};
+}
+function lvlOf(wk){const v=$('exLvl').value;return v==='auto'?(wk<4?1:wk<8?2:3):+v;}
+function workoutCard(title,date,focus,C){
+  const I=dayInfo(date), E=EX[I.wk], lv=lvlOf(I.wk), F=FOCUS[focus];
+  const tag=I.before?'<span class="muted">(ยังไม่ถึงวันเริ่มแผน — แสดงตามสัปดาห์ 1)</span>':I.after?'<span class="muted">(เลยแผน 12 สัปดาห์ — ทำตามสัปดาห์ 12 ต่อได้)</span>':'';
+  const plan=[];
+  if(I.walk) plan.push(`🚶 ${E[2]} ${E[0]} นาที (นอกบ้านหรือเดินในบ้านตามคลิป)`);
+  if(I.str) plan.push(`💪 บอดี้เวท ~${STR_MIN[I.wk]||12} นาที`);
+  if(!I.walk&&!I.str) plan.push('😌 วันพัก — ยืดเหยียดเบาๆ / เดินเล่นตามสบาย');
+  plan.push(`👣 เป้าก้าว ${E[5].toLocaleString()} ก้าว`);
+  return `<div class="day" style="padding:14px">
+    <h4><span>${title} · ${dayName(date)} ${dfmt(date)}</span><span class="pill p${lv}">สัปดาห์ ${I.wk+1} · ระดับ ${lv}</span></h4>${tag}
+    <div class="muted" style="margin:4px 0 8px">${plan.join('<br>')}</div>
+    <div style="font-weight:700;margin-bottom:4px">${F.ic} เน้น: ${F.n}${focus===I.sug?' <span class="muted">(แนะนำตามตาราง)</span>':''}</div>
+    <ul class="tick">${F.L[lv-1].map(m=>`<li>${m}</li>`).join('')}</ul>
+    <div class="row noprint">
+      <a class="btn" style="text-decoration:none;background:#c4302b" target="_blank" rel="noopener" href="${yt(F.yt[lv-1][0])}">▶ คลิปภาษาไทย</a>
+      <a class="btn ghost" style="text-decoration:none;color:#c4302b;border-color:#c4302b" target="_blank" rel="noopener" href="${yt(F.yt[lv-1][1])}">▶ คลิปภาษาอังกฤษ</a>
+      ${focus!=='stretch'?`<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${yt(FOCUS.stretch.yt[0][0])}">🧘 ยืดหลังเล่น</a>`:''}
+    </div></div>`;
+}
+let todayFocus=null;
+function renderToday(C){
+  if(!$('exDate').value){const d=new Date();$('exDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  const today=new Date($('exDate').value+'T00:00:00'), tmr=new Date(today);tmr.setDate(tmr.getDate()+1);
+  const I=dayInfo(today), f=todayFocus||I.sug;
+  $('focusPick').innerHTML=Object.entries(FOCUS).map(([k,v])=>`<button data-f="${k}" class="${k===f?'on':''}">${v.ic} ${v.n}${k===I.sug?' ⭐':''}</button>`).join('');
+  $('focusPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{todayFocus=b.dataset.f;renderToday(C);});
+  $('exToday').innerHTML=workoutCard('วันนี้',today,f,C)+workoutCard('พรุ่งนี้',tmr,dayInfo(tmr).sug,C);
+}
+$('exDate').addEventListener('input',()=>{todayFocus=null;renderToday(calc());});
+$('exLvl').addEventListener('input',()=>renderToday(calc()));
+
+function dishCore(n){
+  const seg=n.split(' + ').map(s=>s.replace(/\(.*?\)/g,'').trim()).filter(s=>s&&!/ทัพพี|ห่อ|^ผักสด|^ผักลวก|^ข้าวเหนียวปั้น/.test(s));
+  return (seg[0]||n).replace(/^ข้าว(?=ผัด|กะเพรา)/,'');
+}
+function recipeBox(x,ad){
+  if(x.s!=='home')return ad.r?`<details class="rc"><summary>🍳 วิธีทำ</summary>${ad.r}</details>`:'';
+  const q=dishCore(x.n), e=encodeURIComponent;
+  const links=`<div style="margin-top:4px">🔎 หาสูตรเพิ่ม: <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${e('site:wongnai.com สูตร '+q)}">Wongnai</a> · <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${e('site:cookpad.com สูตร '+q)}">Cookpad</a> · <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${e('สูตร '+q+' ลดน้ำหนัก')}">YouTube</a></div>`;
+  return `<details class="rc"><summary>🍳 วิธีทำ</summary>${ad.r||''}${links}</details>`;
+}
+let USED=new Set();
+function pick(list,target,lo,hi,idx){
+  let c=list.filter(x=>x.k>=target*lo&&x.k<=target*hi);
+  if(!c.length)c=[...list].sort((a,b)=>Math.abs(a.k-target)-Math.abs(b.k-target)).slice(0,3);
+  const fresh=c.filter(x=>!USED.has(x.n)); if(fresh.length)c=fresh;
+  const it=c[idx%c.length]; USED.add(it.n); return it;
+}
+function mealHtml(lbl,item,target,addIdx){
+  let k=item.k, adds=[];
+  let gap=target-k, j=addIdx;
+  let guard=0;
+  while(gap>55&&guard++<3){const a=BANK.ADD.filter(x=>x.k<=gap+25&&!blocked(x));if(!a.length)break;const z=a[j++%a.length];adds.push(z);k+=z.k;gap-=z.k;}
+  const src=item.s?`<span class="src s-${item.s}">${SRCN[item.s]}</span>`:'';
+  const ad=adapt(item);
+  return {k,items:[{n:item.n,k:item.k},...adds.map(a=>({n:a.n.replace(/^\+ /,''),k:a.k}))],html:`<div class="meal"><b>${lbl}<span class="kc">${k} kcal</span></b>${item.n}${src}${adds.map(a=>`<div class="muted">${a.n} (${a.k})</div>`).join('')}${item.t?`<div class="tip">💡 ${item.t}</div>`:''}${ad.w.map(w=>`<div class="tip" style="color:var(--r)">⚠️ ${w}</div>`).join('')}${recipeBox(item,ad)}</div>`};
+}
+function renderMenu(C){
+  const srcs=S.src&&S.src.length?S.src:['shop','711','home'];
+  const wk=S.week-1, X=C.weeks[wk], T=X.target, p=phaseOf(wk);
+  $('wkpick').innerHTML=C.weeks.map(x=>`<button class="${x.i===wk?'on':''}" data-w="${x.i+1}">สัปดาห์ ${x.i+1}</button>`).join('');
+  $('wkpick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.week=+b.dataset.w;save();renderMenu(calc());});
+  const cheat=p===1?[2,6]:[6]; // free meal slot: Wed lunch? -> use Sat dinner/Sun lunch
+  $('wkHead').innerHTML=`<div class="row" style="margin-bottom:8px"><span class="pill p${p}">${['เดือนที่ 1 · ปรับตัว','เดือนที่ 2 · เข้าที่','เดือนที่ 3 · เต็มแผน'][p-1]}</span>
+   <b>เป้า ${fmt(T)} kcal/วัน</b> <span class="muted">· เช้า ~${r10(T*.25)} · เที่ยง ~${r10(T*.35)} · เย็น ~${r10(T*.30)} · ว่าง ~${r10(T*.10)} · โปรตีน ~${X.prot} ก. · นิสัยสัปดาห์นี้: ${HABITS[wk]}</span></div>`;
+  let out='';
+  buildWeek(C,wk).forEach((D,d)=>{
+    out+=`<div class="day"><h4><span>${dayName(dateOf(wk,d))}</span><span class="muted">${dfmt(dateOf(wk,d))}</span></h4>${D.b.html}${D.l.html}${D.dn.html}${D.s.html}
+      <div class="tot"><span>รวม ${fmt(D.tot)} kcal</span><span class="${D.ok?'ok':'warn'}">${D.diff>=0?'+':''}${Math.round(D.diff)} ${D.ok?'✓ ตามแผน':''}</span></div></div>`;
+  });
+  $('days').innerHTML=out;
+  renderAll();
+}
+function buildWeek(C,wk){
+  const srcs=S.src&&S.src.length?S.src:['shop','711','home'];
+  const X=C.weeks[wk], T=X.target, p=phaseOf(wk);
+  const ban=new Set(S.ban||[]);
+  const pools={};['B','L','D'].forEach(m=>{pools[m]=BANK[m].filter(x=>srcs.includes(x.s)&&!ban.has(x.n)&&!blocked(x));if(!pools[m].length)pools[m]=BANK[m].filter(x=>!ban.has(x.n)&&!blocked(x));if(!pools[m].length)pools[m]=BANK[m];});
+  USED=new Set();
+  const days=[];
+  for(let d=0;d<7;d++){
+    const base=S.seed*5+wk*7+d;
+    const b=mealHtml('เช้า',pick(pools.B,T*.25,.6,1.1,base),r10(T*.25),base);
+    const l=mealHtml('เที่ยง',pick(pools.L,T*.35,.6,1.1,base*3+1),r10(T*.35),base+2);
+    let dn;
+    const free=(p===1&&(d===2||d===5))||(p>1&&d===5);
+    if(free){dn={k:r10(T*.30)+(p===3?150:250),html:`<div class="meal"><b>เย็น · มื้อตามใจ 🎉<span class="kc">~${r10(T*.30)+(p===3?150:250)} kcal</span></b>กินของที่ชอบได้ 1 มื้อ (ไม่ต้องรู้สึกผิด) ${p===3?'คุมไม่เกิน 800 kcal':''}<div class="tip">💡 กินช้าๆ ไม่ต่อเนื่องไปทั้งวัน พรุ่งนี้กลับเข้าแผน</div></div>`};}
+    else dn=mealHtml('เย็น',pick(pools.D,T*.30,.6,1.1,base*7+2),r10(T*.30),base+4);
+    // snack
+    let sk=0,sn=[],si=base;const st=T-b.k-l.k-dn.k;
+    const SN=BANK.S.filter(x=>!blocked(x));
+    while(sk<st-40&&sn.length<3){const z=SN[si++%SN.length];sn.push(z);sk+=z.k;}
+    const s={k:sk,items:sn.map(z=>({n:z.n,k:z.k})),html:sn.length?`<div class="meal"><b>ของว่าง<span class="kc">${sk} kcal</span></b>${sn.map(z=>z.n).join(' / ')}</div>`:'<div class="meal"><b>ของว่าง</b><span class="muted">งดวันนี้ (มีมื้อตามใจแล้ว)</span></div>'};
+    const tot=b.k+l.k+dn.k+s.k, diff=tot-T, ok=Math.abs(diff)<=T*.1;
+    days.push({b,l,dn,s,tot,diff,ok,free});
+  }
+  return days;
+}
+
+/* ---------- all menus table ---------- */
+function renderAll(){
+  const q=($('mq').value||'').trim(), mf=$('mf').value, sf=$('sf').value, ban=new Set(S.ban||[]);
+  const MN={B:'เช้า',L:'เที่ยง',D:'เย็น',S:'ของว่าง'};
+  let rows='', cnt=0;
+  ['B','L','D','S'].forEach(m=>{ if(mf&&mf!==m)return;
+    BANK[m].forEach(x=>{ if(sf&&x.s!==sf)return; if(q&&!x.n.includes(q))return; cnt++;
+      const bl=blocked(x), ad=adapt(x);
+      rows+=`<tr style="${ban.has(x.n)||bl?'opacity:.45':''}"><td>${MN[m]}</td><td>${bl?`<s>${x.n}</s> <span class="src" style="background:var(--r2);color:var(--r)">${bl}</span>`:x.n}${x.s?`<span class="src s-${x.s}">${SRCN[x.s]}</span>`:''}${x.t?`<div style="color:var(--o);font-size:12px">💡 ${x.t}</div>`:''}${!bl&&ad.w.length?`<div style="color:var(--r);font-size:12px">⚠️ ${ad.w.join(' · ')}</div>`:''}${bl?'':recipeBox(x,ad)}</td><td class="n">${x.k}</td>
+      <td class="noprint" style="text-align:center">${m==='S'||bl?'':`<input type="checkbox" data-n="${x.n.replace(/"/g,'&quot;')}" ${ban.has(x.n)?'checked':''} style="width:auto">`}</td></tr>`;});});
+  $('allTbl').innerHTML='<tr><th>มื้อ</th><th>เมนู</th><th class="n">kcal</th><th class="noprint">ไม่กิน</th></tr>'+rows;
+  $('allCnt').textContent=`${cnt} เมนู · ตัดออก ${ban.size}`;
+  $('allTbl').querySelectorAll('input').forEach(c=>c.onchange=()=>{const b=new Set(S.ban||[]);c.checked?b.add(c.dataset.n):b.delete(c.dataset.n);S.ban=[...b];save();renderMenu(calc());});
+}
+['mq','mf','sf'].forEach(id=>$(id).addEventListener('input',renderAll));
+
+function drawChart(C){
+  const W=900,H=240,pl=46,pr=16,pt=14,pb=30;
+  const pts=[C.w0,...C.weeks.map(x=>x.end)];
+  const act=Object.entries(S.actual).filter(([k,v])=>v!==''&&!isNaN(+v)).map(([k,v])=>[+k,+v]);
+  const all=[...pts,...act.map(a=>a[1])];
+  let mn=Math.floor(Math.min(...all)-1),mx=Math.ceil(Math.max(...all)+1);
+  const X=i=>pl+(W-pl-pr)*i/12, Y=v=>pt+(H-pt-pb)*(mx-v)/(mx-mn);
+  let g='';
+  for(let v=mn;v<=mx;v+=Math.max(1,Math.round((mx-mn)/5))) g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5ece8"/><text x="${pl-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#6b7a73">${v}</text>`;
+  for(let i=0;i<=12;i++) g+=`<text x="${X(i)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#6b7a73">${i===0?'เริ่ม':'ส.'+i}</text>`;
+  [4,8].forEach(i=>g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H-pb}" stroke="#d6e2db" stroke-dasharray="4 4"/>`);
+  g+=`<polyline fill="none" stroke="#2e8b57" stroke-width="2.5" points="${pts.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+  pts.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="#2e8b57"><title>แผน ส.${i}: ${v.toFixed(1)} กก.</title></circle>`);
+  if(act.length){act.sort((a,b)=>a[0]-b[0]);g+=`<polyline fill="none" stroke="#e07b24" stroke-width="2.5" points="${act.map(a=>X(a[0])+','+Y(a[1])).join(' ')}"/>`;
+    act.forEach(a=>g+=`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="4.5" fill="#e07b24"><title>จริง ส.${a[0]}: ${a[1]} กก.</title></circle>`);}
+  g+=`<g font-size="12"><rect x="${W-200}" y="${pt}" width="10" height="10" fill="#2e8b57"/><text x="${W-185}" y="${pt+9}">แผน</text><rect x="${W-140}" y="${pt}" width="10" height="10" fill="#e07b24"/><text x="${W-125}" y="${pt+9}">น้ำหนักจริง</text></g>`;
+  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="กราฟน้ำหนักตามแผน">${g}</svg>`;
+}
+
+function renderTrack(C){
+  let t='<tr><th>สัปดาห์</th><th>วันชั่ง</th><th class="n">ตามแผน (กก.)</th><th class="n">น้ำหนักจริง (กก.)</th><th class="n">ต่างจากแผน</th><th class="n">ลดสะสม</th></tr>';
+  for(let i=0;i<=12;i++){
+    const plan=i===0?C.w0:C.weeks[i-1].end, v=S.actual[i];
+    const has=v!==undefined&&v!==''&&!isNaN(+v);
+    const df=has?(+v-plan):null;
+    t+=`<tr><td>${i===0?'เริ่ม':i}</td><td>${dfmt(dateOf(i))}</td><td class="n">${plan.toFixed(1)}</td>
+     <td class="n"><input type="number" step="0.1" data-i="${i}" value="${has?v:''}" style="width:90px;text-align:right"></td>
+     <td class="n ${has?(df<=0.3?'ok':'warn'):''}">${has?(df>=0?'+':'')+df.toFixed(1):''}</td><td class="n">${has?(C.w0-+v).toFixed(1):''}</td></tr>`;
+  }
+  $('trackTbl').innerHTML=t;
+  $('trackTbl').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{S.actual[inp.dataset.i]=inp.value;save();drawChart(calc());renderTrack(calc());}));
+  const ks=Object.keys(S.actual).filter(k=>S.actual[k]!==''&&!isNaN(+S.actual[k])).map(Number).sort((a,b)=>a-b);
+  let m='';
+  if(ks.length>=2){const a=ks[ks.length-2],b=ks[ks.length-1];const d=S.actual[a]-S.actual[b];
+    m=d>1.2?'<div class="note">ลดเร็วกว่า 1 กก./สัปดาห์ — ถ้ารู้สึกหิวหรือเพลีย เพิ่มอาหาร 100–200 kcal ได้</div>'
+     :d>=0.1?'<div class="note">👍 ลดได้ตามแนวโน้ม ทำต่อแบบนี้</div>'
+     :'<div class="note">น้ำหนักนิ่ง/ขึ้นเล็กน้อย เป็นเรื่องปกติ ถ้านิ่ง 2 สัปดาห์ติด ดูหัวข้อ "ถ้าน้ำหนักนิ่ง" ในคำแนะนำ</div>';}
+  $('trackMsg').innerHTML=m;
+}
+/* ---------- printable mission sheets ---------- */
+$('missionFrom').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}">${i+1}</option>`).join('');
+$('missionFrom').onchange=()=>{$('missionAll').checked=false;};
+$('missionBtn').onclick=printMissions;
+function printMissions(){
+  const C=calc(), A=S.al, from=$('missionAll').checked?0:+$('missionFrom').value;
+  const water=Math.round(C.w0*33/250);
+  const avoid=[A.soy?'ถั่วเหลือง/ซีอิ๊ว':'',A.tofu?'เต้าหู้':'',A.tom?'มะเขือเทศ':'',(A.other||'').trim()].filter(Boolean).join(' · ');
+  const wkHtml=i=>{
+    const X=C.weeks[i], E=EX[i], p=phaseOf(i), lv=i<4?1:i<8?2:3;
+    const free=p===1?[2,5]:[5];
+    const days=DAYN.map((d,k)=>`<th>${dayAbbr(dateOf(i,k))}<br><small>${dfmt(dateOf(i,k))}</small></th>`).join('');
+    const box='<td><span class="bx"></span></td>', off=t=>`<td class="off">${t}</td>`;
+    const row=(icon,label,cells,cls='')=>`<tr class="${cls}"><td class="lb">${icon} ${label}</td>${cells}</tr>`;
+    const all=()=>box.repeat(7);
+    const sched=arr=>DAYN.map((_,k)=>arr.includes(k)?box:off('พัก')).join('');
+    let rows='';
+    rows+=row('🍽','กินตามเป้า ~'+fmt(X.target)+' kcal',all());
+    rows+=row('🥗','ผักครึ่งจาน + โปรตีนทุกมื้อ',all());
+    rows+=row('🧋','ไม่มีน้ำหวาน/ชานม/น้ำอัดลม',all());
+    rows+=row('💧',`น้ำเปล่า ${water} แก้ว`,DAYN.map(()=>'<td class="wt">'+'○'.repeat(Math.min(water,12))+'</td>').join(''));
+    rows+=row('🚶',`${E[2]} ${E[0]} นาที`,sched(WALKD[i]));
+    rows+=row('💪',E[4]?`บอดี้เวท ระดับ ${lv} · ${STR_MIN[i]} นาที`:'ยืดเหยียด 5 นาที',E[4]?sched(STRD[i]):all());
+    rows+=row('👣',`เดิน ≥ ${E[5].toLocaleString()} ก้าว`,all());
+    rows+=row('🌙','เย็นเสร็จก่อน 2 ทุ่ม · นอน 7 ชม.',all());
+    rows+=row('⭐','นิสัยใหม่: '+HABITS[i],all(),'hb');
+    rows+=row('🎉','มื้อตามใจ (ไม่ต้องรู้สึกผิด)',DAYN.map((_,k)=>free.includes(k)?'<td><span class="bx"></span><small> ได้</small></td>':off('')).join(''));
+    rows+=row('✅','รวมติ๊กได้วันนี้',DAYN.map(()=>'<td class="sc">___/10</td>').join(''),'tot');
+    return `<div class="wk">
+      <div class="wh"><b>สัปดาห์ ${i+1}</b> <span class="ph p${p}">${['เดือน 1 · ปรับตัว','เดือน 2 · เข้าที่','เดือน 3 · เต็มแผน'][p-1]}</span>
+        <span>${dfmt(dateOf(i))} – ${dfmt(dateOf(i,6))}</span>
+        <span class="rt">เป้ากิน <b>${fmt(X.target)}</b> kcal/วัน · เช้า ${r10(X.target*.25)} · เที่ยง ${r10(X.target*.35)} · เย็น ${r10(X.target*.30)} · โปรตีน ~${X.prot} ก.</span></div>
+      <table><tr><th class="lb">มิชชั่นประจำวัน</th>${days}</tr>${rows}</table>
+      <div class="wf"><span>⚖️ ชั่งวัน${dayName(dateOf(i+1))} ${dfmt(dateOf(i+1))}: ______ กก. <small>(แผน ${X.end.toFixed(1)})</small></span><span>📏 รอบเอว ______ ซม.</span><span>🏆 รวมทั้งสัปดาห์ ____/70</span><span>รางวัลตัวเอง: ________________</span><span>อารมณ์ 😀 😐 😞</span></div>
+    </div>`;
+  };
+  let pages='';
+  for(let i=from;i<12;i+=2){
+    pages+=`<section class="pg"><div class="top"><b>🎯 ภารกิจลดน้ำหนัก 12 สัปดาห์</b><span>เริ่ม ${C.w0} กก. → เป้า ${C.wEnd.toFixed(1)} กก.</span>${avoid?`<span class="av">🚫 งด: ${avoid}</span>`:''}<span class="pn">แผ่น ${Math.floor(i/2)+1}/6</span></div>
+      ${wkHtml(i)}${i+1<12?wkHtml(i+1):''}
+      <div class="ft">ติ๊กได้ 7/10 ก็เก่งแล้ว (กฎ 80/20) · หลุด 1 มื้อไม่ใช่หลุดทั้งวัน · ○ = 1 แก้วน้ำ ระบายเมื่อดื่ม · ช่อง "พัก" = วันพักตามแผน</div></section>`;
+  }
+  const css=`@page{size:A4 portrait;margin:8mm}
+  *{box-sizing:border-box}body{margin:0;font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;color:#1f2d27;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg{height:280mm;display:flex;flex-direction:column;gap:3mm;page-break-after:always}.pg:last-child{page-break-after:auto}
+  .top{display:flex;gap:10px;align-items:center;border-bottom:2px solid #2e8b57;padding-bottom:2mm;font-size:12px}.top b{font-size:15px;color:#22694a}
+  .av{color:#c53030;font-weight:700}.pn{margin-left:auto;color:#5f6f68}
+  .wk{flex:1;border:1.5px solid #2e8b57;border-radius:3mm;padding:2.5mm;display:flex;flex-direction:column;gap:2mm}
+  .wh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11px}.wh>b{font-size:14px}.rt{width:100%;color:#333}
+  .ph{padding:0 7px;border-radius:9px;font-weight:700;font-size:10px}.p1{background:#e6f4ec;color:#22694a}.p2{background:#fff3db;color:#9a5b00}.p3{background:#fde4e4;color:#a12a2a}
+  table{width:100%;border-collapse:collapse;flex:1}th,td{border:1px solid #b9cbc1;padding:1mm;text-align:center;vertical-align:middle}
+  th{background:#e6f4ec;font-size:10.5px;line-height:1.15}th small{font-weight:400;color:#5f6f68;font-size:9px}
+  td.lb,th.lb{text-align:left;width:34%;font-size:10.5px}tr.hb td.lb{font-size:9.5px;color:#9a5b00}
+  .bx{display:inline-block;width:4.2mm;height:4.2mm;border:1.4px solid #2e8b57;border-radius:1mm;vertical-align:middle}
+  td.off{background:#eef1ef;color:#9aa8a1;font-size:9px}td.wt{font-size:11.5px;letter-spacing:.5px;color:#2b6cb0;line-height:1.05;word-break:break-all;padding:.5mm}
+  tr.tot td{background:#fafcfb}td.sc{color:#9aa8a1;font-size:9px}
+  .wf{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:10.5px;border-top:1px dashed #b9cbc1;padding-top:1.5mm}.wf small{color:#5f6f68}
+  .ft{font-size:9.5px;color:#5f6f68;text-align:center}`;
+  const w=window.open('','_blank');
+  if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างใหม่ — กรุณาอนุญาต pop-up แล้วกดอีกครั้ง');return;}
+  w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ฟอร์มมิชชั่นลดน้ำหนัก</title><style>${css}</style></head><body>${pages}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+}
+/* ---------- calorie log ---------- */
+const EXTRA=[ // ของนอกแผน/ที่มักลืมนับ [ชื่อ, kcal]
+ ['ชาเย็น (หวานปกติ)',300],['ชาเย็นหวานน้อย',180],['ชานมไข่มุก',400],['ชาเขียวนมเย็น',300],['กาแฟเย็น (หวานปกติ)',250],['กาแฟเย็นหวานน้อย',150],
+ ['อเมริกาโน่ไม่หวาน',10],['ลาเต้เย็นหวานปกติ',200],['โกโก้เย็น',300],['นมเย็น/นมชมพู',300],['โอวัลตินเย็น',250],['น้ำอัดลม 1 กระป๋อง',140],
+ ['น้ำอัดลมไม่มีน้ำตาล',0],['น้ำผลไม้ 1 กล่อง',120],['ชาเขียวขวด (หวาน)',150],['เครื่องดื่มชูกำลัง 1 ขวด',80],['เบียร์ 1 กระป๋อง',150],['เบียร์ 1 ขวดใหญ่',250],
+ ['เหล้าผสมโซดา 1 แก้ว',100],['ไวน์ 1 แก้ว',120],['ข้าวสวย 1 ทัพพี',80],['ข้าวสวย 1 จาน (3 ทัพพี)',240],['ข้าวกล้อง 1 ทัพพี',85],['ข้าวเหนียว 1 ห่อเล็ก',160],
+ ['ข้าวเหนียว 1 ห่อใหญ่',330],['ขนมจีน 1 จับ',80],['เส้นก๋วยเตี๋ยว 1 ถ้วย',150],['ขนมปังขาว 1 แผ่น',80],['ไข่ดาว (ทอด) 1 ฟอง',120],['ไข่ดาวกรอบ 1 ฟอง',160],
+ ['ไข่เจียว 1 ฟอง',200],['ไข่ต้ม 1 ฟอง',75],['หมูปิ้ง 1 ไม้',100],['ไก่ทอด 1 ชิ้น',250],['หมูทอด 5 ชิ้น',250],['ลูกชิ้นทอด 1 ไม้',100],
+ ['ไส้กรอกทอด 1 ไม้',120],['กล้วยทอด 5 ชิ้น',300],['ปาท่องโก๋ 1 คู่',140],['ทอดมัน 3 ชิ้น',250],['เกี๊ยวทอด 5 ชิ้น',200],['ไก่ป๊อป 1 ถ้วย',300],
+ ['หนังไก่/หนังหมู 1 ชิ้น',50],['กากหมู 1 ช้อน',60],['น้ำจิ้มไก่ 2 ช้อน',60],['น้ำจิ้มซีฟู้ด 2 ช้อน',20],['น้ำจิ้มสุกี้ 2 ช้อน',40],['น้ำพริก 1 ช้อน',20],
+ ['มายองเนส 1 ช้อน',100],['น้ำสลัดครีม 1 ซอง',150],['น้ำมัน 1 ช้อนโต๊ะ',120],['น้ำตาล 1 ช้อนชา',20],['กะทิ 2 ช้อนโต๊ะ',70],['น้ำซุป/น้ำแกงกะทิ 1 ถ้วย',250],
+ ['มาม่า 1 ห่อ',300],['พิซซ่า 1 ชิ้น',300],['เบอร์เกอร์ 1 ชิ้น',500],['เฟรนช์ฟรายส์ขนาดกลาง',330],['หมูกระทะ (1 มื้อ)',900],['ชาบู/สุกี้บุฟเฟต์ (1 มื้อ)',800],
+ ['ข้าวขาหมู',690],['ข้าวมันไก่ (ปกติ)',600],['ข้าวหมูกรอบ',650],['ผัดไทย (ปกติ)',600],['ผัดซีอิ๊ว (ปกติ)',680],['ข้าวผัด (ปกติ)',550],
+ ['ข้าวกะเพราไข่ดาว (ปกติ)',650],['ราดหน้า (ปกติ)',450],['ข้าวเหนียวมะม่วง',450],['บิงซู 1 ถ้วย',500],['ไอศกรีม 1 ลูก',150],['ไอศกรีมแท่ง',200],
+ ['โดนัท 1 ชิ้น',250],['ขนมปังสังขยา',300],['ครัวซองต์ 1 ชิ้น',250],['เค้ก 1 ชิ้น',350],['คุกกี้ 2 ชิ้น',150],['ช็อกโกแลต 1 แท่ง',230],
+ ['ขนมกรุบกรอบ 1 ซองเล็ก',150],['มันฝรั่งทอด 1 ซองใหญ่',400],['บัวลอย 1 ถ้วย',250],['ทับทิมกรอบ 1 ถ้วย',300],['เฉาก๊วยนมสด',200],['ขนมไทย 1 ชิ้น',120],
+ ['ทุเรียน 1 เม็ดกลาง',180],['มะม่วงสุก 1 ลูก',160],['กล้วยหอม 1 ลูก',120],['ลำไย 10 ลูก',60],['องุ่น 10 ลูก',50],['เงาะ 4 ลูก',60],['แตงโม 1 จาน',80]
+].map(([n,k])=>({n,k,s:'x'}));
+/* ---------- ฐานข้อมูลแคลอรี่สำหรับนับแคล (ค่าประมาณ ต่อ 1 ส่วนตามที่ระบุ) ---------- */
+const FOODDB_RAW={
+'🍛 อาหารจานเดียว (สั่งปกติ)':`ข้าวกะเพราหมูสับไข่ดาว|630;ข้าวกะเพราไก่ (ไม่ไข่)|550;ข้าวกะเพราหมูกรอบ|700;ข้าวกะเพราทะเล|500;ข้าวกะเพราเนื้อ|560;ข้าวผัดหมู|560;ข้าวผัดกุ้ง|540;ข้าวผัดปู|520;ข้าวผัดอเมริกัน|790;ข้าวผัดแหนม|560;ข้าวผัดต้มยำ|550;ข้าวผัดสับปะรด|550;ข้าวผัดน้ำพริกนรก|520;ข้าวผัดปลาเค็ม|550;ข้าวผัดไข่ (ร้าน)|500;ข้าวผัดแกงเขียวหวาน|600;ข้าวไข่เจียว|450;ข้าวไข่เจียวหมูสับ|550;ข้าวไข่ข้นกุ้ง (ร้าน)|520;ข้าวหมูทอดกระเทียม|600;ข้าวไก่ทอดกระเทียม|600;ข้าวผัดพริกแกงหมู|550;ข้าวพริกแกงหมูกรอบ|680;ข้าวคะน้าหมูกรอบ|650;ข้าวหน้าเป็ด (ปกติ)|600;ข้าวหมูแดงหมูกรอบ|650;ข้าวมันไก่ทอด|700;ข้าวมันส้มตำ|600;ข้าวคลุกกะปิ (ร้าน)|600;ข้าวราดแกงเขียวหวานไก่|600;ข้าวราดพะแนง|600;ข้าวราดแกงมัสมั่น|700;ข้าวราดแกงกะหรี่ไก่|650;ข้าวราดผัดพริกขิง|550;ข้าวราดไข่พะโล้|520;ข้าวราดผัดผักรวม|450;ข้าวราดผัดถั่วงอก|420;ข้าวราดหมูผัดพริกเผา|560;ข้าวราดไก่ผัดเม็ดมะม่วง|650;ข้าวราดปลาทอดราดพริก|650;ข้าวราดฉู่ฉี่ปลา|600;ข้าวราดผัดเผ็ดหมูป่า|550;ข้าวราดห่อหมก|500;ข้าวราดแกงส้ม|400;ข้าวราดต้มจับฉ่าย|400;ข้าวราดแกงจืด|380;ข้าวไก่ย่าง|550;ข้าวหมูย่าง|550;ข้าวหน้าไก่ (ร้าน)|520;ข้าวเหนียวไก่ทอด|600;ข้าวเหนียวหมูทอด|550;ข้าวหน้าเนื้อญี่ปุ่น (กิวด้ง)|650;ข้าวหน้าหมูทอด (คัตสึด้ง)|850;ข้าวแกงกะหรี่หมูทอด|900;ข้าวหน้าไก่เทอริยากิ (ร้าน)|650;ข้าวหน้าปลาไหล|700;ข้าวยำปักษ์ใต้|350;ข้าวหมกไก่ (ร้าน)|600;ข้าวซอยไก่ (ปกติ)|600;ข้าวซอยเนื้อ|650;ข้าวต้มเปล่า 1 ถ้วย|150;ข้าวต้มกุ๊ย + กับ 2 อย่าง|450;โจ๊กหมูใส่ไข่ (ถ้วยใหญ่)|400;ข้าวกล่องอกไก่ (ร้านคลีน)|450;ข้าวผัดกระเทียม|450`,
+'🍜 เส้น / ก๋วยเตี๋ยว (ปกติ)':`ก๋วยเตี๋ยวต้มยำหมู (ปกติ)|400;ก๋วยเตี๋ยวเรือ 1 ถ้วยเล็ก|200;ก๋วยเตี๋ยวเนื้อตุ๋น|450;ก๋วยเตี๋ยวไก่มะระ|350;ก๋วยเตี๋ยวแห้งหมู|450;ก๋วยเตี๋ยวต้มยำแห้ง|480;บะหมี่แห้งหมูแดง|450;บะหมี่เกี๊ยวกุ้ง|400;บะหมี่ต้มยำ|450;บะหมี่ผัด|550;ราดหน้าเส้นใหญ่หมู|500;ราดหน้าหมี่กรอบ|600;ผัดซีอิ๊วหมู|680;ผัดไทยกุ้งสด (ร้าน)|600;ผัดไทยห่อไข่|750;ผัดขี้เมาเส้นใหญ่|600;ผัดขี้เมาสปาเกตตี|600;ก๋วยเตี๋ยวคั่วไก่|550;หมี่กรอบ 1 จาน|500;กวยจั๊บน้ำใส|400;กวยจั๊บน้ำข้น|450;กวยจั๊บญวน|350;ขนมจีนน้ำยากะทิ|500;ขนมจีนแกงเขียวหวานไก่|550;ขนมจีนน้ำพริก|500;ขนมจีนซาวน้ำ|450;ขนมจีนแกงไตปลา|450;สุกี้แห้ง|450;ก๋วยเตี๋ยวหลอด|350;เย็นตาโฟแห้ง|450;เส้นหมี่น้ำใสเนื้อ|400;ก๋วยเตี๋ยวลุยสวน|250;ก๋วยจั๊บหมูกรอบ|550;มาม่าต้มยำใส่ไข่|400;มาม่าผัด|500;ยำมาม่า|380;วุ้นเส้นผัดไข่ (ร้าน)|400;ผัดหมี่ซั่ว|450;ก๋วยเตี๋ยวผัดฮ่องกง|550;บะหมี่หยก หมูแดง|400`,
+'🥘 กับข้าว (ต่อจาน/ถ้วย ไม่รวมข้าว)':`แกงเขียวหวานไก่ 1 ถ้วย|300;แกงมัสมั่นไก่ 1 ถ้วย|450;พะแนงหมู 1 จาน|400;แกงเผ็ดเป็ดย่าง 1 ถ้วย|450;แกงส้มชะอมกุ้ง 1 ถ้วย|250;แกงส้มผักรวม 1 ถ้วย|150;แกงจืดเต้าหู้ 1 ถ้วย|120;แกงจืดวุ้นเส้น 1 ถ้วย|130;ต้มยำกุ้งน้ำข้น 1 ถ้วย|300;ต้มยำกุ้งน้ำใส 1 ถ้วย|150;ต้มข่าไก่ 1 ถ้วย|350;ต้มแซ่บกระดูกอ่อน 1 ถ้วย|180;ต้มเลือดหมู 1 ถ้วย|200;ต้มจับฉ่าย 1 ถ้วย|200;ต้มโคล้งปลา 1 ถ้วย|150;ต้มจืดมะระ 1 ถ้วย|180;ไข่พะโล้ 1 ถ้วย|300;ผัดผักบุ้งไฟแดง 1 จาน|150;ผัดคะน้าหมูกรอบ 1 จาน|350;ผัดผักรวม 1 จาน|180;ผัดถั่วงอก 1 จาน|120;ผัดกะหล่ำปลีน้ำปลา 1 จาน|150;ผัดพริกขิงหมู 1 จาน|300;ไก่ผัดเม็ดมะม่วง 1 จาน|400;หมูผัดพริกเผา 1 จาน|320;ปลาราดพริก 1 จาน|450;ปลาทูทอด 1 ตัว|220;ปลานิลทอด 1 ตัว|450;ปลานิลเผา 1 ตัว|350;ปลานึ่งมะนาว 1 จาน|300;ปลาหมึกผัดไข่เค็ม 1 จาน|400;กุ้งผัดพริกเกลือ 1 จาน|450;กุ้งทอดกระเทียม 1 จาน|400;ทอดมันปลา 5 ชิ้น|400;ห่อหมกปลา 1 กระทง|200;ไข่เจียวหมูสับ 1 จาน|300;ไข่ลูกเขย 2 ฟอง|350;ไข่ตุ๋น 1 ถ้วย|100;ไก่ทอดหาดใหญ่ 1 ชิ้น|300;หมูทอด 100 ก.|330;คอหมูย่าง 100 ก.|330;ไก่ย่าง 1 น่อง|220;ไก่ย่าง ½ ตัว|500;หมูย่าง 1 ไม้|100;ลาบหมู 1 จาน|250;ลาบไก่ 1 จาน|200;ลาบเป็ด 1 จาน|300;ลาบเนื้อ 1 จาน|250;น้ำตกหมู 1 จาน|280;น้ำตกเนื้อ 1 จาน|260;ส้มตำไทย 1 จาน|120;ส้มตำปู 1 จาน|90;ตำซั่ว 1 จาน|350;ตำข้าวโพด 1 จาน|150;ตำผลไม้ 1 จาน|150;ตำถาด 1 ชุด|700;ซุปหน่อไม้ 1 จาน|70;ยำวุ้นเส้น 1 จาน|250;ยำรวมมิตร 1 จาน|250;ยำหมูยอ 1 จาน|250;ยำไข่ดาว 1 จาน|350;ยำปลาดุกฟู 1 จาน|600;ยำทะเล 1 จาน|200;ยำมะม่วงปลากรอบ 1 จาน|300;ยำถั่วพู 1 จาน|300;พล่ากุ้ง 1 จาน|180;หมูมะนาว 1 จาน|250;กุ้งแช่น้ำปลา 1 จาน|150;ไส้กรอกอีสาน 5 ลูก|250;แหนม 1 ห่อ|120;หมูยอ 100 ก.|170;น้ำพริกหนุ่ม 2 ช้อน|40;น้ำพริกอ่อง 2 ช้อน|70;น้ำพริกกะปิ 2 ช้อน|40;แคบหมู 1 ถุงเล็ก|300;ไส้อั่ว 1 ชิ้น|150;แกงฮังเล 1 ถ้วย|450;ลาบเมือง 1 จาน|300;ข้าวกั๊นจิ๊น 1 ห่อ|350;แกงโฮ๊ะ 1 จาน|350;แกงไตปลา 1 ถ้วย|200;แกงเหลือง 1 ถ้วย|150;คั่วกลิ้งหมู 1 จาน|350;ผัดสะตอกุ้ง 1 จาน|350;ผักลวก 1 จาน|40;ผักสด 1 จาน|25`,
+'🍢 สตรีทฟู้ด / ของทอด / ของปิ้ง':`ลูกชิ้นปิ้ง 1 ไม้|60;ไก่ปิ้ง 1 ไม้|120;ไส้กรอกปิ้ง 1 ไม้|120;ตับปิ้ง 1 ไม้|80;หมูสะเต๊ะ 5 ไม้ + น้ำจิ้ม|350;ปลาหมึกย่าง 1 ไม้|100;กุ้งเผา 100 ก.|100;เกี๊ยวซ่า 5 ชิ้น|250;ขนมจีบ 4 ลูก|200;ซาลาเปาหมูแดง 1 ลูก|230;ซาลาเปาครีม 1 ลูก|200;ข้าวเกรียบปากหม้อ 5 ชิ้น|200;ขนมครก 5 คู่|250;ทอดมันกุ้ง 3 ชิ้น|300;ไก่ทอด น่อง 1 ชิ้น|230;ปีกไก่ทอด 1 ชิ้น|160;หมูแดดเดียว 100 ก.|350;ไข่นกกระทาทอด 5 ฟอง|150;มันทอด 1 ถุง|300;เผือกทอด 1 ถุง|300;ข้าวโพดคั่วเนย 1 ถุง|300;ไก่ทอดเกาหลี 4 ชิ้น|500;ทาโกะยากิ 6 ลูก|300;ขนมโตเกียว 1 ชิ้น|120;ข้าวเหนียวปิ้ง 1 ชิ้น|150;ขนมเบื้อง 5 ชิ้น|250;ข้าวหลาม 1 กระบอกเล็ก|350;ถั่วต้ม 1 ถุง|150;ข้าวโพดต้ม 1 ฝัก|160;โรตี 1 แผ่น|250;โรตีกล้วยไข่|500;โรตีนมข้นน้ำตาล|400;มะตะบะ 1 ชิ้น|300;ปอเปี๊ยะทอด 3 ชิ้น|250;ปอเปี๊ยะสด 2 ชิ้น|150;หอยทอด 1 จาน|600;ออส่วน 1 จาน|450;ผัดหอยลาย 1 จาน|300;ไข่ปิ้ง 1 ไม้|100;ข้าวไข่ทอด (ไข่ข้าว) 1 ชิ้น|200;ไก่ทอดชิ้นเล็ก 1 ถุง|350;ปลาหมึกทอด 1 ถุง|350;ลูกชิ้นทอด 5 ลูก|200`,
+'🍔 ฟาสต์ฟู้ด / ต่างชาติ':`เบอร์เกอร์ไก่|450;ชีสเบอร์เกอร์|300;ดับเบิลชีสเบอร์เกอร์|450;เบอร์เกอร์เนื้อชิ้นใหญ่|550;ไก่ทอดฟาสต์ฟู้ด 1 ชิ้น|300;นักเก็ต 6 ชิ้น|280;เฟรนช์ฟรายส์ขนาดเล็ก|230;เฟรนช์ฟรายส์ขนาดใหญ่|450;พิซซ่าแป้งหนา 1 ชิ้น|350;พิซซ่าแป้งบาง 1 ชิ้น|220;ฮอตดอก 1 ชิ้น|300;แซนด์วิชแฮมชีส (ร้าน)|350;สปาเกตตีคาโบนาร่า|750;สปาเกตตีโบโลเนส|600;มักกะโรนีอบชีส|500;สลัดซีซาร์|400;สเต็กหมู + มันบด|650;สเต็กไก่ + เฟรนช์ฟรายส์|700;สเต็กเนื้อ 200 ก.|500;ซูชิ 1 คำ|50;ซาชิมิแซลมอน 5 ชิ้น|150;ราเมงทงคตสึ|700;ราเมงโชยุ|500;อุด้งน้ำ (ร้าน)|400;ทงคัตสึ (ไม่รวมข้าว)|450;ไก่คาราเกะ 5 ชิ้น|350;ยากิโซบะ|500;โอโคโนมิยากิ|550;เทมปุระกุ้ง 3 ชิ้น|250;กิมจิ 1 ถ้วยเล็ก|20;บิบิมบับ|600;ต๊อกบกกี 1 จาน|400;รามยอน 1 ห่อ|500;ซุปกิมจิ 1 ถ้วย|250;หมูสามชั้นย่างเกาหลี 100 ก.|520;จาจังมยอน|650;ชาบูหมูสไลซ์ 100 ก.|250;ฮะเก๋า 3 ชิ้น|130;ซาลาเปาลาวา 1 ลูก|200;เฝอเนื้อ|450;แหนมเนือง 1 ชุด|500;แกงกะหรี่อินเดียไก่ 1 ถ้วย|400;นาน 1 แผ่น|300;ไก่ทันดูรี 1 ชิ้น|250;ข้าวบริยานี|600;ทาโก้ 1 ชิ้น|200;เบอร์ริโต|600;เคบับ 1 ชิ้น|500;ข้าวผัดกิมจิ|550;ไข่ม้วนเกาหลี 1 จาน|250`,
+'🏪 ร้านสะดวกซื้อ / สำเร็จรูป':`ข้าวกล่องกะเพราไก่ไข่ดาว|450;ข้าวกล่องผัดปู|400;ข้าวกล่องไข่ข้นปู|400;ข้าวกล่องหมูกระเทียม|450;ข้าวกล่องแกงเขียวหวาน|450;ข้าวกล่องผัดพริกแกง|420;สปาเกตตีกล่อง|450;ข้าวต้มคัพ|150;บะหมี่ถ้วย 1 ถ้วย|250;แซนด์วิชแฮมชีส|280;แซนด์วิชปูอัด|250;แซนด์วิชไข่|250;ขนมปังไส้หมูหยอง|300;ขนมปังไส้ครีม|300;ขนมปังไส้สังขยา|300;ขนมปังเนยน้ำตาล|280;โอนิกิริทูน่ามายองเนส|200;ไส้กรอกจัมโบ้ 1 ชิ้น|200;ซาลาเปาหมูสับไข่เค็ม|250;ขนมจีบกุ้ง 1 แพ็ก|200;ไก่ทอดกรอบ (ตู้อุ่น) 1 ชิ้น|280;ปีกไก่ทอด (ตู้อุ่น) 1 ชิ้น|180;ไข่ต้ม 1 แพ็ก (2 ฟอง)|150;อกไก่นุ่ม 1 ซอง|100;นมจืด UHT 200 มล.|130;นมรสหวาน 200 มล.|160;นมช็อกโกแลต 200 มล.|180;นมเปรี้ยว 1 ขวดเล็ก|70;นมเปรี้ยวรสผลไม้ 180 มล.|120;โยเกิร์ตผลไม้ 1 ถ้วย|150;นมถั่วเหลืองหวาน 1 กล่อง|140;นมอัลมอนด์ไม่หวาน 1 กล่อง|40;นมโอ๊ต 1 กล่อง|120;กาแฟกระป๋อง|120;ชาเขียวขวดหวานน้อย|80;น้ำเปล่า|0;โซดา|0;สปอร์ตดริงก์ 1 ขวด|100;น้ำผึ้งมะนาว 1 ขวด|150;เครื่องดื่มวิตามินซี 1 ขวด|70;เยลลี่ดื่ม 1 ซอง|100;โปรตีนเชค 1 ขวด|160;คอร์นเฟลก + นม 1 ถ้วย|300;แครกเกอร์ 1 ห่อเล็ก|130;บิสกิต 1 ห่อ|200;เวเฟอร์ 1 ห่อ|250;สาหร่ายทอด 1 ซอง|50;สาหร่ายอบ 1 ซองเล็ก|30;ถั่วลิสงอบ 1 ถุงเล็ก|200;เมล็ดทานตะวัน 1 ถุง|200;ปลาเส้น 1 ซอง|80;หมูแผ่น 1 ซอง|150;ปูอัด 5 แท่ง|80;ลูกอม 1 เม็ด|20;ไอศกรีมโคน|250;ไอศกรีมถ้วย|200;ขนมปังแซนด์วิช 2 แผ่น|160;ไส้กรอกค็อกเทล 5 ชิ้น|150`,
+'🍮 ขนม / ของหวาน / เบเกอรี่':`ทองหยิบ 1 ดอก|70;ฝอยทอง 1 แพ|150;ขนมชั้น 1 ชิ้น|120;ขนมถ้วย 1 คู่|100;ตะโก้ 1 กระทง|150;ลอดช่องน้ำกะทิ|300;กล้วยบวชชี 1 ถ้วย|250;ฟักทองแกงบวด 1 ถ้วย|300;ข้าวเหนียวเปียกลำไย|300;ถั่วเขียวต้มน้ำตาล 1 ถ้วย|200;ขนมปังปิ้งเนยนม 1 แผ่น|200;ปังเย็น 1 จาน|500;บราวนี่ 1 ชิ้น|250;ชีสเค้ก 1 ชิ้น|400;ทาร์ตไข่ 1 ชิ้น|200;พาย 1 ชิ้น|300;มัฟฟิน 1 ชิ้น|350;วาฟเฟิล 1 ชิ้น|300;แพนเค้ก 2 แผ่น + ไซรัป|350;ฮันนี่โทสต์|900;โรตีสายไหม 1 ชุด|250;ขนมเปี๊ยะ 1 ลูก|350;ไอศกรีมกะทิ 1 ถ้วย|250;ข้าวต้มมัด 1 คู่|300;ขนมกล้วย 1 ชิ้น|100;ขนมตาล 3 ชิ้น|150;สังขยาฟักทอง 1 ชิ้น|250;วุ้นกะทิ 1 ชิ้น|100;ลูกชุบ 5 ลูก|100;เค้กกล้วยหอม 1 ชิ้น|300;มาการอง 1 ชิ้น|90;โดนัทเคลือบช็อกโกแลต|300;ดังโงะ 1 ไม้|120;โมจิ 1 ลูก|100;บัวลอยไข่หวาน|350;สาคูถั่วดำ|250;เต้าส่วน 1 ถ้วย|250;ขนมหม้อแกง 1 ชิ้น|200;ข้าวเหนียวสังขยา|400;ทับทิมกรอบ (ร้าน)|300;น้ำแข็งใสรวมมิตร|350;ครองแครงกะทิ|250;ขนมปังกรอบเนยน้ำตาล 1 ห่อ|300;คุกกี้เนย 3 ชิ้น|150`,
+'🥤 เครื่องดื่ม (ร้าน)':`ชามะนาวเย็น|150;ชาดำเย็น|150;นมสดเย็น|250;กาแฟโบราณเย็น|200;เอสเพรสโซ่เย็น|250;คาปูชิโน่ร้อน|120;มอคค่าเย็น|350;คาราเมลมัคคิอาโต้เย็น|300;มัทฉะลาเต้เย็น|250;ชาไทยปั่น|450;ชาเขียวปั่น|450;โกโก้ปั่น|450;สมูทตี้ผลไม้ (ร้าน)|250;น้ำส้มคั้น 1 แก้ว|120;น้ำมะพร้าว 1 ลูก|120;น้ำแตงโมปั่น|150;น้ำอ้อย 1 แก้ว|250;น้ำลำไย 1 แก้ว|200;น้ำกระเจี๊ยบ 1 แก้ว|150;น้ำเก๊กฮวย 1 แก้ว|150;น้ำใบเตย 1 แก้ว|150;น้ำแดงโซดา|200;อิตาเลียนโซดา|200;โยเกิร์ตปั่น|300;เหล้าขาว 1 เป๊ก|100;ค็อกเทล 1 แก้ว|250;เหล้าผสมน้ำอัดลม 1 แก้ว|200;ไซเดอร์ 1 ขวด|200;ชาร้อนไม่หวาน|0;กาแฟดำร้อน|5;กาแฟ 3in1 1 ซอง|100;โอวัลตินร้อน|180;ชานมร้อน|150`,
+'🥩 วัตถุดิบ: เนื้อสัตว์ / ไข่ (ดิบ)':`อกไก่ 100 ก.|120;สะโพกไก่ไม่หนัง 100 ก.|140;น่องไก่มีหนัง 1 น่อง|210;ปีกไก่ 1 ชิ้น|100;หมูสันใน 100 ก.|120;หมูสันนอก 100 ก.|150;หมูสับ 100 ก.|220;หมูสามชั้น 100 ก.|520;คอหมู 100 ก.|300;ซี่โครงหมู 100 ก.|280;เนื้อวัวสันใน 100 ก.|150;เนื้อวัวติดมัน 100 ก.|250;ตับหมู 100 ก.|130;กุ้ง 100 ก.|90;ปลาหมึก 100 ก.|80;หอยแมลงภู่ 100 ก.|85;ปู 100 ก.|90;ปลาทู 1 ตัว|150;ปลาดอลลี่ 100 ก.|70;ปลานิล 100 ก.|100;ปลากะพง 100 ก.|100;ปลาแซลมอน 100 ก.|200;ปลาซาบะ 100 ก.|250;ปลาทูน่ากระป๋องในน้ำแร่ 1 กระป๋อง|100;ปลาทูน่ากระป๋องในน้ำมัน 1 กระป๋อง|200;ปลากระป๋องซอสมะเขือเทศ 1 กระป๋อง|200;ไข่ไก่ 1 ฟอง|75;ไข่ขาว 1 ฟอง|17;ไข่แดง 1 ฟอง|55;ไข่เป็ด 1 ฟอง|130;ไข่เค็ม 1 ฟอง|180;ไข่นกกระทา 5 ฟอง|70;ลูกชิ้นหมู 5 ลูก|100;ลูกชิ้นปลา 5 ลูก|60;ไส้กรอกไก่ 1 ชิ้น|90;แฮม 2 แผ่น|60;เบคอน 2 แผ่น|90;กุนเชียง 1 แท่ง|180;ปูอัด 2 แท่ง|30;หมูหยอง 1 ช้อน|50;กุ้งแห้ง 1 ช้อน|30`,
+'🍚 วัตถุดิบ: ข้าว / แป้ง':`ข้าวสวย 100 ก.|130;ข้าวกล้องสุก 100 ก.|112;ข้าวไรซ์เบอร์รี่ 1 ทัพพี|85;ข้าวเหนียวนึ่ง 100 ก.|230;เส้นเล็กลวก 100 ก.|110;เส้นใหญ่ 100 ก.|190;เส้นหมี่ลวก 100 ก.|110;วุ้นเส้นลวก 100 ก.|85;บะหมี่ไข่ 1 ก้อน|150;เส้นสปาเกตตีสุก 100 ก.|160;เส้นอุด้ง 1 ก้อน|210;ขนมจีน 100 ก.|110;ขนมปังโฮลวีท 1 แผ่น|70;ขนมปังขาว 2 แผ่น|160;ข้าวโอ๊ต 3 ช้อนโต๊ะ|115;แผ่นเกี๊ยว 10 แผ่น|90;แผ่นตอร์ติญา 1 แผ่น|140;มันฝรั่ง 100 ก.|77;มันหวาน 100 ก.|86;มันม่วง 100 ก.|120;เผือก 100 ก.|110;ฟักทอง 100 ก.|30;ข้าวโพด 1 ฝัก|160;แป้งทอดกรอบ 2 ช้อน|70`,
+'🥦 วัตถุดิบ: ผัก (100 ก. ≈ 1 ทัพพีใหญ่)':`ผักบุ้ง 100 ก.|20;คะน้า 100 ก.|25;บรอกโคลี 100 ก.|35;กะหล่ำปลี 100 ก.|25;ผักกาดขาว 100 ก.|15;แตงกวา 100 ก.|15;แครอท 100 ก.|40;ถั่วฝักยาว 100 ก.|45;ถั่วลันเตา 100 ก.|80;มะเขือยาว 100 ก.|25;มะเขือเปราะ 100 ก.|25;ข้าวโพดอ่อน 100 ก.|30;เห็ด 100 ก.|25;หอมใหญ่ 100 ก.|40;พริกหวาน 100 ก.|30;ผักสลัด 100 ก.|15;ตำลึง 100 ก.|35;ถั่วงอก 100 ก.|30;หน่อไม้ฝรั่ง 100 ก.|20;ดอกกะหล่ำ 100 ก.|25;บวบ 100 ก.|20;ฟักเขียว 100 ก.|15;มะละกอดิบ 100 ก.|30;อะโวคาโด ½ ลูก|160;ถั่วแดงต้ม ½ ถ้วย|110;ถั่วดำต้ม ½ ถ้วย|110`,
+'🧈 วัตถุดิบ: น้ำมัน / ซอส / เครื่องปรุง':`เนย 1 ช้อนชา|35;เนยถั่ว 1 ช้อนโต๊ะ|95;น้ำมันพืช 1 ช้อนชา|40;น้ำมันมะกอก 1 ช้อนโต๊ะ|120;กะทิ 1 ถ้วย|450;นมข้นหวาน 1 ช้อนโต๊ะ|60;นมข้นจืด 1 ช้อนโต๊ะ|20;ครีมเทียม 1 ช้อน|30;วิปครีม 2 ช้อน|50;น้ำผึ้ง 1 ช้อนโต๊ะ|60;น้ำตาลทราย 1 ช้อนโต๊ะ|50;น้ำตาลปี๊บ 1 ช้อนโต๊ะ|50;ไซรัป 1 ช็อต|60;ซอสมะเขือเทศ 1 ช้อน|15;ซอสพริก 1 ช้อน|15;น้ำมันหอย 1 ช้อน|15;น้ำปลา 1 ช้อน|5;น้ำจิ้มแจ่ว 2 ช้อน|25;น้ำจิ้มบ๊วย 2 ช้อน|70;น้ำจิ้มหวาน 2 ช้อน|70;น้ำสลัดใส 1 ช้อน|40;น้ำสลัดงา 1 ช้อน|60;น้ำสลัดพันเกาะ 1 ช้อน|60;ถั่วลิสงคั่ว 1 ช้อน|50;กระเทียมเจียว 1 ช้อน|60;น้ำพริกเผา 1 ช้อน|60;พริกแกง 1 ช้อน|20;ปลาร้า 1 ช้อน|15;ชีสมอสซาเรลลา 30 ก.|90;ชีสพาร์เมซาน 1 ช้อน|20`,
+'🍎 ผลไม้':`ฝรั่ง 1 ลูก|100;มะละกอสุก 6 ชิ้นคำ|60;สับปะรด 6 ชิ้นคำ|60;ส้มเขียวหวาน 1 ลูก|40;ส้มโอ 2 กลีบ|60;ชมพู่ 4 ลูก|60;มังคุด 4 ลูก|60;ลิ้นจี่ 5 ลูก|60;ลองกอง 10 ลูก|70;มะม่วงดิบ ½ ลูก|60;กล้วยไข่ 2 ลูก|120;แก้วมังกร ½ ลูก|60;แคนตาลูป 1 จาน|60;สตรอว์เบอร์รี 10 ลูก|50;กีวี 1 ลูก|60;ลูกพลับ 1 ลูก|100;อินทผลัม 3 ผล|70;ลูกเกด 1 ช้อน|30;มะขามหวาน 3 ฝัก|80;ขนุน 5 ยวง|100;น้อยหน่า 1 ลูก|120;ละมุด 1 ลูก|70;เนื้อมะพร้าวอ่อน ½ ถ้วย|100;ลูกตาล 3 ลูก|70;แอปเปิ้ลเขียว 1 ลูก|80;สาลี่ 1 ลูก|100;ส้มสายน้ำผึ้ง 1 ลูก|60;บลูเบอร์รี ½ ถ้วย|40;เชอร์รี 10 ลูก|50;ทุเรียน 1 พู (ใหญ่)|350`
+};
+const FOODDB={};
+Object.entries(FOODDB_RAW).forEach(([cat,s])=>{FOODDB[cat]=s.split(';').map(x=>{const [n,k]=x.split('|');return {n:n.trim(),k:+k,s:'x'};});});
+
+const QUICK=['ชาเย็นหวานน้อย','กาแฟเย็น (หวานปกติ)','ชานมไข่มุก','น้ำอัดลม 1 กระป๋อง','ข้าวสวย 1 ทัพพี','ข้าวเหนียว 1 ห่อเล็ก','ไข่ดาว (ทอด) 1 ฟอง','หมูปิ้ง 1 ไม้','ไก่ทอด 1 ชิ้น','น้ำจิ้มไก่ 2 ช้อน','ขนมกรุบกรอบ 1 ซองเล็ก','เบียร์ 1 กระป๋อง'];
+let FOODS=null;
+function foods(){
+  if(FOODS)return FOODS;
+  const m=new Map();
+  [...EXTRA,...Object.values(FOODDB).flat(),...BANK.B,...BANK.L,...BANK.D,...BANK.S,...BANK.ADD.map(a=>({n:a.n.replace(/^\+ /,''),k:a.k}))].forEach(x=>{if(!m.has(x.n))m.set(x.n,x);});
+  FOODS=m; $('lgList').innerHTML=[...m.values()].map(x=>`<option value="${x.n.replace(/"/g,'&quot;')}">${x.k} kcal</option>`).join('');
+  return m;
+}
+const MEALN={B:'เช้า',L:'เที่ยง',D:'เย็น',S:'ของว่าง'}, MEALP={B:.25,L:.35,D:.30,S:.10};
+const ymd=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+function weekIdxOf(t){const st=new Date(S.start+'T00:00:00');const diff=Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-st)/86400000);return {wk:Math.min(11,Math.max(0,Math.floor(diff/7))),d:((diff%7)+7)%7};}
+function targetOf(C,ds){return C.weeks[weekIdxOf(new Date(ds+'T00:00:00')).wk].target;}
+function addLog(m,n,k,q){const ds=$('lgDate').value;S.log=S.log||{};(S.log[ds]=S.log[ds]||[]).push({m,n,k:+k,q:+q});save();renderLog(calc());}
+function renderLog(C){
+  foods();
+  if(!$('lgDate').value){$('lgDate').value=ymd(new Date());const h=new Date().getHours();$('lgMeal').value=h<10?'B':h<14?'L':h<17?'S':'D';}
+  const ds=$('lgDate').value, T=targetOf(C,ds), L=(S.log&&S.log[ds])||[];
+  const eaten=L.reduce((a,x)=>a+x.k*x.q,0), left=T-eaten, pct=Math.min(100,eaten/T*100);
+  $('lgStats').innerHTML=`<div class="stat b"><div class="k">เป้าวันนี้</div><div class="v">${fmt(T)}</div><div class="s">kcal (สัปดาห์ ${weekIdxOf(new Date(ds+'T00:00:00')).wk+1})</div></div>
+   <div class="stat o"><div class="k">กินไปแล้ว</div><div class="v">${fmt(eaten)}</div><div class="s">${L.length} รายการ</div></div>
+   <div class="stat ${left<0?'r':''}"><div class="k">${left<0?'เกินเป้า':'เหลือกินได้อีก'}</div><div class="v">${fmt(Math.abs(left))}</div><div class="s">kcal</div></div>
+   <div class="stat"><div class="k">สถานะ</div><div class="v" style="font-size:18px">${left<-T*.1?'😅 เกินไปหน่อย':left<0?'🙂 เกินนิดเดียว':left<=T*.1?'🎯 พอดีเป้า':'👍 ยังเหลือ'}</div><div class="s">±10% ถือว่าตามแผน</div></div>`;
+  $('lgBar').style.width=pct+'%'; $('lgBar').style.background=left<-T*.1?'var(--r)':left<0?'var(--o)':'var(--g)';
+  $('lgMeals').innerHTML=Object.keys(MEALN).map(m=>{const e=L.filter(x=>x.m===m).reduce((a,x)=>a+x.k*x.q,0),t=r10(T*MEALP[m]);return `${MEALN[m]} <b style="color:${e>t*1.15?'var(--r)':'var(--ink)'}">${fmt(e)}</b>/${t}`;}).join(' · ');
+  // plan chips for that date
+  const {wk,d}=weekIdxOf(new Date(ds+'T00:00:00')), D=buildWeek(C,wk)[d];
+  const chips=[['B',D.b],['L',D.l],['D',D.dn],['S',D.s]].flatMap(([m,x])=>(x.items||[]).map(it=>({m,...it})));
+  $('lgPlan').innerHTML=chips.map((c,i)=>`<button data-i="${i}">${MEALN[c.m]}: ${c.n} <small class="muted">${c.k}</small></button>`).join('')+(D.free?'<span class="muted" style="align-self:center">· เย็นนี้มื้อตามใจ: เพิ่มของที่กินจริงด้านบน</span>':'');
+  $('lgPlan').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=chips[+b.dataset.i];addLog(c.m,c.n,c.k,1);});
+  $('lgQuick').innerHTML=QUICK.map(n=>`<button data-n="${n}">${n} <small class="muted">${foods().get(n).k}</small></button>`).join('');
+  $('lgQuick').querySelectorAll('button').forEach(b=>b.onclick=()=>addLog($('lgMeal').value,b.dataset.n,foods().get(b.dataset.n).k,1));
+  // list
+  $('lgTbl').innerHTML='<tr><th>มื้อ</th><th>รายการ</th><th class="n">ปริมาณ</th><th class="n">kcal</th><th></th></tr>'+
+    (L.length?L.map((x,i)=>{const bl=blocked(x);return `<tr><td>${MEALN[x.m]}</td><td>${x.n}${bl?` <span class="src" style="background:var(--r2);color:var(--r)">⚠️ ${bl}</span>`:''}</td><td class="n">${x.q==1?'1':x.q==.5?'½':x.q}</td><td class="n">${fmt(x.k*x.q)}</td><td class="noprint"><button class="btn ghost" style="padding:2px 8px" data-i="${i}">✕</button></td></tr>`;}).join('')
+     +`<tr><td></td><td><b>รวม</b></td><td></td><td class="n"><b>${fmt(eaten)}</b></td><td></td></tr>`:'<tr><td colspan="5" class="muted">ยังไม่มีรายการ — เพิ่มจากด้านบน หรือกดเมนูตามแผน</td></tr>');
+  $('lgTbl').querySelectorAll('button').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.i,1);save();renderLog(calc());});
+  // suggestions
+  const h=new Date().getHours(), isToday=ds===ymd(new Date());
+  const done=new Set(L.map(x=>x.m));
+  const nextM=['B','L','D'].find(m=>!done.has(m)&&(!isToday||(m==='B'?h<11:m==='L'?h<16:true)))||'S';
+  const ban=new Set(S.ban||[]);
+  let sug='';
+  if(left<0){
+    const walkMin=Math.round(-left/(4*(+$('wt').value||70)/60));
+    sug=`<div class="note">เกินมา ${fmt(-left)} kcal — ไม่ต้องอดมื้อถัดไป ✋<br>• เดินเร็วเพิ่ม ~${walkMin} นาที ช่วยได้<br>• พรุ่งนี้กลับมาตามแผนปกติ (ไม่ต้องชดเชยหนัก)<br>• ถ้าหิวอีก เลือกผักลวก ไข่ต้ม แตงกวา น้ำเปล่า</div>`;
+  }else{
+    const remMain=['B','L','D'].filter(m=>!done.has(m)&&(!isToday||(m==='B'?h<11:m==='L'?h<16:true))).length;
+    const budget=left<200||!remMain?left:Math.min(r10(T*MEALP[nextM]*1.2),Math.max(200,(left-r10(T*.08))/remMain));
+    const useS=left<200||!remMain;
+    const pool=(useS?BANK.S:nextM==='B'?BANK.B:[...BANK.L,...BANK.D]).filter(x=>!blocked(x)&&!ban.has(x.n)&&x.k<=budget*1.05&&x.k>=(useS?0:budget*.6));
+    const seed=(eaten+L.length*7)|0, pick6=[];
+    for(let i=0;i<pool.length&&pick6.length<6;i++){const x=pool[(seed+i*37)%pool.length];if(!pick6.includes(x))pick6.push(x);}
+    sug=`<div class="muted" style="margin-bottom:6px">เหลือ <b>${fmt(left)}</b> kcal${!useS&&remMain>1?` สำหรับ ${remMain} มื้อ (มื้อละ ~${fmt(budget)})`:''} · แนะนำสำหรับ${useS?'ของว่าง':'มื้อ'+MEALN[nextM]} (กดเพื่อเพิ่ม)</div>`+
+      (pick6.length?`<div class="wkpick" id="lgSugBtns">${pick6.map((x,i)=>`<button data-i="${i}">${x.n} <small class="muted">${x.k}</small></button>`).join('')}</div>`:'<div class="muted">ไม่มีเมนูที่พอดี — ผลไม้ ผักลวก หรือน้ำเปล่า</div>');
+    setTimeout(()=>{const box=document.getElementById('lgSugBtns');if(box)box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=pick6[+b.dataset.i];addLog(useS?'S':nextM,x.n,x.k,1);});});
+  }
+  $('lgSug').innerHTML=sug;
+  // 7-day history
+  let hrow='<tr><th>วัน</th><th class="n">เป้า</th><th class="n">กินจริง</th><th class="n">ต่าง</th><th>ผล</th></tr>';
+  for(let i=6;i>=0;i--){const t=new Date(ds+'T00:00:00');t.setDate(t.getDate()-i);const k=ymd(t),LL=(S.log&&S.log[k])||[],e=LL.reduce((a,x)=>a+x.k*x.q,0),TT=targetOf(C,k);
+    hrow+=`<tr><td>${dayName(t)} ${dfmt(t)}</td><td class="n">${fmt(TT)}</td><td class="n">${LL.length?fmt(e):'–'}</td><td class="n">${LL.length?((e-TT>=0?'+':'')+fmt(e-TT)):''}</td><td>${!LL.length?'<span class="muted">ไม่ได้บันทึก</span>':Math.abs(e-TT)<=TT*.1?'<span class="ok">✓ ตามแผน</span>':e<TT?'<span class="warn">กินน้อยไป</span>':'<span class="warn">เกิน</span>'}</td></tr>`;}
+  $('lgHist').innerHTML=hrow;
+}
+$('lgName').addEventListener('input',()=>{const f=foods().get($('lgName').value.trim());if(f){$('lgK').value=f.k;$('lgHint').textContent=`${f.n} = ${f.k} kcal ต่อ 1 ส่วน`+(blocked(f)?` · ⚠️ ${blocked(f)}`:'');}});
+$('lgAdd').onclick=()=>{const n=$('lgName').value.trim(),k=+$('lgK').value;
+  if(!n){$('lgName').focus();return;} if(!k&&k!==0||$('lgK').value===''){$('lgHint').textContent='⚠️ ไม่มีในรายการ — กรุณาใส่ kcal เอง (ดูจากฉลากหรือแอป)';$('lgK').focus();return;}
+  addLog($('lgMeal').value,n,k,$('lgQty').value);$('lgName').value='';$('lgK').value='';$('lgQty').value='1';};
+$('lgName').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgAdd').click();});
+$('lgDate').addEventListener('change',()=>renderLog(calc()));
+/* category browser */
+const CATS={'⭐ ของที่มักลืมนับ (เดิม)':EXTRA,...FOODDB,'🥗 เมนูในแผน: เช้า':BANK.B,'🥗 เมนูในแผน: เที่ยง':BANK.L,'🥗 เมนูในแผน: เย็น':BANK.D,'🥗 เมนูในแผน: ของว่าง':BANK.S};
+$('lgCat').innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
+$('lgCat').value=Object.keys(FOODDB)[0];
+function renderCat(){
+  const q=$('lgCatQ').value.trim(), list=CATS[$('lgCat').value].filter(x=>!q||x.n.includes(q));
+  $('lgCatList').innerHTML=list.map((x,i)=>`<button data-i="${i}" title="กดเพื่อเลือก">${x.n} <small class="muted">${x.k}</small></button>`).join('')||'<span class="muted">ไม่พบ</span>';
+  $('lgCatList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.i];$('lgName').value=x.n;$('lgK').value=x.k;$('lgHint').textContent=`${x.n} = ${x.k} kcal ต่อ 1 ส่วน · เลือกปริมาณแล้วกด "เพิ่ม"`+(blocked(x)?` · ⚠️ ${blocked(x)}`:'');$('lgName').scrollIntoView({block:'center'});});
+  $('lgCount').textContent=`(ทั้งหมด ${foods().size.toLocaleString()} รายการ)`;
+}
+$('lgCat').addEventListener('change',renderCat);$('lgCatQ').addEventListener('input',renderCat);
+renderCat();
+function syncStart(){
+  $('start').value=S.start; $('start2').value=S.start;
+  $('startInfo').textContent=`สัปดาห์ 1: ${dayName(dateOf(0))} ${dfmt(dateOf(0))} → จบสัปดาห์ 12: ${dayName(dateOf(11,6))} ${dfmt(dateOf(11,6))}`;
+}
+['start','start2'].forEach(id=>$(id).addEventListener('change',()=>{if(!$(id).value)return;S.start=$(id).value;save();syncStart();render();}));
+syncStart();
+render();
+if(S.name)document.title='แผนลดน้ำหนัก · '+S.name;
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

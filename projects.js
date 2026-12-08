@@ -45,5 +45,22 @@ window.PROJECTS = [
       desc: "A cutting-tool company website with a one-click A4 brochure PDF export.",
       open: "Open"
     }
+  },
+  {
+    url: "weight-plan/",
+    preview: "web",
+    theme: "light",
+    th: {
+      eyebrow: "เว็บแอป · ใช้บนมือถือได้",
+      title: "แผนลดน้ำหนัก 3 เดือน",
+      desc: "เมนู 1,000+ แบบ นับแคล ตารางออกกำลังกาย ฟอร์มมิชชั่นปริ้นได้ ใช้ได้ 2 คน — กด \"เพิ่มไปยังหน้าจอโฮม\" เพื่อใช้เป็นแอป",
+      open: "เปิดแอป"
+    },
+    en: {
+      eyebrow: "Web app · mobile ready",
+      title: "3-Month Weight Plan",
+      desc: "1,000+ Thai menus, calorie counter, workouts and printable daily missions for two people. Add it to your home screen.",
+      open: "Open app"
+    }
   }
 ];

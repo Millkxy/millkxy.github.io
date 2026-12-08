@@ -1,0 +1,17 @@
+{
+  "name": "แผนลดน้ำหนัก 3 เดือน",
+  "short_name": "ลดน้ำหนัก",
+  "description": "แผนกิน ออกกำลังกาย นับแคล และมิชชั่นรายวัน สำหรับ 2 คน",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f5",
+  "theme_color": "#2e8b57",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
