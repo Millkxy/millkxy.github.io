@@ -55,6 +55,28 @@ input,select,button,textarea{font-family:inherit}
 .glass{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
 .glass button{border:0;background:#eef2ef;border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;filter:grayscale(1);opacity:.45;padding:0}
 .glass button.f{filter:none;opacity:1;background:#e3f0fb}
+.mfnav{display:flex;gap:6px;margin:10px 0 6px}
+.mfnav select{flex:1;min-width:0}
+.mfnav button{border:1.5px solid #cfdcd4;background:#fff;border-radius:10px;width:42px;font-size:22px;line-height:1;cursor:pointer;color:#22694a}
+.mfnav button:disabled{opacity:.35}
+.ph{padding:1px 8px;border-radius:9px;font-weight:700;font-size:12px}.p1{background:#e6f4ec;color:#22694a}.p2{background:#fff3db;color:#9a5b00}.p3{background:#fde4e4;color:#a12a2a}
+.mfwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.mf{width:100%;border-collapse:collapse;table-layout:fixed}
+table.mf th,table.mf td{border-bottom:1px solid #eef2ef;padding:3px 1px;text-align:center;font-size:12px}
+table.mf th{font-weight:600;color:#5b6b63}
+table.mf th small{display:block;font-weight:400;font-size:11px}
+table.mf th.td{color:#fff;background:#2e8b57;border-radius:8px 8px 0 0}
+table.mf .lb{text-align:left;width:36%;font-size:12.5px;line-height:1.3;padding:5px 4px 5px 0}
+table.mf td.rest{color:#a5b2ab;font-size:10.5px;background:#f6f8f7}
+table.mf tr.tot td{font-family:"Prompt",sans-serif;font-weight:600;color:#5b6b63}
+table.mf tr.tot td.good{color:#22694a}
+.mc{width:100%;max-width:34px;height:auto;aspect-ratio:1;border-radius:9px;border:2px solid #9fcdb2;background:#fff;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.mc.ok{background:#2e8b57;border-color:#2e8b57}
+.mc.part{color:#2b6cb0;border-color:#90c2ee;font-size:12px}
+.mc.fr{border-color:#e6c27a}.mc.fr.ok{background:#d69e2e;border-color:#d69e2e}
+.mffoot{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed #cfdcd4}
+.mffoot input{width:100px}
+@media (max-width:420px){table.mf .lb{font-size:11.5px;width:33%}table.mf th,table.mf td{padding:3px 1.5px}}
 #pv{position:fixed;inset:0;z-index:60;background:#5d6b64;display:none;flex-direction:column}
 #pv.on{display:flex}
 #pv .pvbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#1f2d27;color:#fff}
@@ -198,7 +220,7 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
   <button data-s="s-food">② การกิน & เมนู</button>
   <button data-s="s-ex">③ ออกกำลังกาย</button>
   <button data-s="s-tips">④ คำแนะนำเพิ่มเติม</button>
-  <button data-s="s-track">⑤ บันทึกความคืบหน้า</button>
+  <button data-s="s-track">⑤ ฟอร์มมิชชั่น &amp; น้ำหนัก</button>
 </nav>
 <main>
 
@@ -450,13 +472,22 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
   <div id="pvWrap"><div id="pvBox"><iframe id="pvFrame" title="ฟอร์มมิชชั่น"></iframe></div></div></div>
 <!-- ============ 5 TRACK ============ -->
 <section id="s-track">
-  <div class="card">
-    <h2>🖨 ฟอร์มมิชชั่น (ปริ้นติ๊กทุกวัน)</h2>
-    <p class="muted">A4 แนวตั้ง 1 แผ่น = 2 สัปดาห์ (รวม 6 แผ่น) ใช้ตัวเลขจากข้อมูลที่กรอกไว้ · หน้าพิมพ์เปิดขึ้นมาแล้ว เลือกเครื่องพิมพ์ หรือเลือก "บันทึกเป็น PDF" ก็ได้</p>
+  <div class="card" id="mfCard">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 style="margin:0">📋 ฟอร์มมิชชั่น — ติ๊กได้เลย</h2><span class="mscore" id="mfScore"></span>
+    </div>
+    <div class="mfnav"><button id="mfPrev" aria-label="สัปดาห์ก่อน">‹</button><select id="mfWk"></select><button id="mfNext" aria-label="สัปดาห์ถัดไป">›</button></div>
+    <div id="mfHead" class="muted" style="font-size:13px;margin-bottom:6px"></div>
+    <div class="mfwrap"><table id="mfTbl" class="mf"></table></div>
+    <div id="mfFoot" class="mffoot"></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">แตะช่องเพื่อติ๊ก / เอาออก · 💧 แตะ = ครบทุกแก้ว (นับทีละแก้วได้ที่การ์ด "มิชชั่นวันนี้" ในแท็บนับแคล) · บันทึกอัตโนมัติ<span id="mfSync"></span></div>
+    <details class="fold"><summary>🖨 ปริ้น / บันทึก PDF (ถ้าต้องการ)</summary>
+    <p class="muted">A4 แนวตั้ง 1 แผ่น = 2 สัปดาห์ (รวม 6 แผ่น) ใช้ตัวเลขจากข้อมูลที่กรอกไว้</p>
     <div class="row noprint" style="margin-bottom:8px"><label style="margin:0">📅 วันเริ่มแผน (เปลี่ยนแล้ววันที่ในฟอร์ม/เมนู/ตารางเปลี่ยนตามทั้งหมด)</label><input type="date" id="start2" style="width:auto"><span class="muted" id="startInfo"></span></div>
     <div class="row noprint"><button class="btn" id="missionBtn">🖨 พิมพ์ฟอร์มมิชชั่น / บันทึก PDF</button>
       <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="missionAll" checked style="width:auto"> ครบ 12 สัปดาห์</label>
       <span class="muted">หรือเริ่มจากสัปดาห์</span><select id="missionFrom" style="width:auto"></select></div>
+    </details>
   </div>
   <div class="card">
     <h2>บันทึกน้ำหนักรายสัปดาห์</h2>
@@ -899,7 +930,7 @@ const KEY='wl3m_p'+ACT;
 if(ACT==='2')document.body.classList.add('p2');
 function profName(p){try{return (JSON.parse(localStorage.getItem('wl3m_p'+p)||'{}').name)||('คนที่ '+p);}catch(e){return 'คนที่ '+p;}}
 function renderPbar(){
-  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button><button class="ren" id="pvTop" title="พิมพ์ฟอร์มมิชชั่น / บันทึก PDF">🖨 ฟอร์มมิชชั่น</button><button class="ren" id="syncBtn" title="ซิงก์ข้อมูลข้ามเครื่อง">'+(window.wpSyncLabel||'☁️ ซิงก์ข้ามเครื่อง')+'</button>';
+  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button><button class="ren" id="pvTop" title="เปิดฟอร์มมิชชั่น (ติ๊กได้)">📋 ฟอร์มมิชชั่น</button><button class="ren" id="syncBtn" title="ซิงก์ข้อมูลข้ามเครื่อง">'+(window.wpSyncLabel||'☁️ ซิงก์ข้ามเครื่อง')+'</button>';
   document.getElementById('syncBtn').onclick=()=>window.wpSyncOpen?window.wpSyncOpen():alert('ระบบซิงก์ยังโหลดไม่เสร็จ หรือไม่มีอินเทอร์เน็ต');
   document.querySelectorAll('#pbar button[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p===ACT)return;localStorage.setItem('wl3m_active',b.dataset.p);location.reload();});
   document.getElementById('renBtn').onclick=()=>{const n=prompt('ชื่อของคนนี้',profName(ACT));if(n&&n.trim()){S.name=n.trim().slice(0,20);save();renderPbar();document.title='แผนลดน้ำหนัก · '+S.name;}};
@@ -1307,7 +1338,7 @@ $('pvPdf').onclick=async()=>{
 function closePrint(){$('pv').classList.remove('on');document.body.style.overflow='';$('pvFrame').srcdoc='';PDF=null;}
 $('pvClose').onclick=closePrint;
 $('pvPrint').onclick=()=>{try{const w=$('pvFrame').contentWindow;w.focus();w.print();}catch(e){alert('พิมพ์ไม่ได้: '+e.message);}};
-document.addEventListener('click',e=>{if(e.target.closest('#pvTop'))printMissions();});
+document.addEventListener('click',e=>{if(e.target.closest('#pvTop')){document.querySelector('#nav button[data-s="s-track"]').click();setTimeout(()=>$('mfCard').scrollIntoView({behavior:'smooth',block:'start'}),50);}});
 /* ---------- มิชชั่นในแอป (ติ๊กแล้วบันทึกเลย ไม่ต้องปริ้น) — ข้อเดียวกับฟอร์มกระดาษ ---------- */
 function missionsOf(C,ds){
   const d=new Date(ds+'T00:00:00'), st=new Date(S.start+'T00:00:00'), diff=Math.round((d-st)/86400000);
@@ -1348,10 +1379,48 @@ function renderMission(C){
     const hint=it.id==='eat'&&eaten?`<small>นับแคลวันนี้ได้ ${fmt(eaten)} kcal${eaten<=o.X.target*1.05?' — อยู่ในเป้า 👍':''}</small>`:'';
     return `<button class="msi${m[it.id]?' ok':''}" data-id="${it.id}"><span class="cb">${m[it.id]?'✓':''}</span><span>${it.ic} ${it.t}${hint}</span></button>`;
   }).join('')+(o.free?`<button class="msi free${m.free?' ok':''}" data-id="free"><span class="cb">${m.free?'✓':''}</span><span>🎉 มื้อตามใจวันนี้ (ไม่ต้องรู้สึกผิด)<small>ไม่นับคะแนน — ติ๊กไว้ดูว่าใช้แล้ว</small></span></button>`:'');
-  const setM=f=>{S.ms=S.ms||{};S.ms[ds]=Object.assign({},S.ms[ds]);f(S.ms[ds]);save();renderMission(calc());};
+  const setM=f=>{S.ms=S.ms||{};S.ms[ds]=Object.assign({},S.ms[ds]);f(S.ms[ds]);save();const C2=calc();renderMission(C2);renderMF(C2);};
   $('msList').querySelectorAll('button.msi').forEach(b=>b.onclick=()=>setM(x=>{x[b.dataset.id]=!x[b.dataset.id];}));
   $('msList').querySelectorAll('.glass button').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=+b.dataset.w;setM(x=>{x.water=(x.water===n?n-1:n);});});
 }
+/* ---------- ฟอร์มมิชชั่นแบบติ๊กได้ (ตารางรายสัปดาห์ เหมือนฟอร์มกระดาษ) ---------- */
+let MFW=null; // สัปดาห์ที่กำลังดู
+function curWeek(){const diff=Math.floor((new Date(ymd(new Date())+'T00:00:00')-new Date(S.start+'T00:00:00'))/86400000);return Math.min(11,Math.max(0,Math.floor(diff/7)));}
+function renderMF(C){
+  if(MFW===null)MFW=curWeek();
+  const wk=MFW, X=C.weeks[wk], today=ymd(new Date());
+  $('mfWk').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}"${i===wk?' selected':''}>สัปดาห์ ${i+1} · ${dfmt(dateOf(i))}–${dfmt(dateOf(i,6))}</option>`).join('');
+  $('mfPrev').disabled=wk===0;$('mfNext').disabled=wk===11;
+  $('mfHead').innerHTML=`<span class="ph p${phaseOf(wk)}">${['เดือน 1 · ปรับตัว','เดือน 2 · เข้าที่','เดือน 3 · เต็มแผน'][phaseOf(wk)-1]}</span> เป้ากิน <b>${fmt(X.target)}</b> kcal/วัน · โปรตีน ~${X.prot} ก.`;
+  const days=Array.from({length:7},(_,k)=>{const t=dateOf(wk,k),dk=ymd(t),o=missionsOf(C,dk);return {t,dk,o,m:(S.ms&&S.ms[dk])||{}};});
+  const items=days[0].o.items;
+  let h=`<tr><th class="lb">มิชชั่น</th>${days.map(d=>`<th class="${d.dk===today?'td':''}">${dayAbbr(d.t)}<small>${d.t.getDate()}</small></th>`).join('')}</tr>`;
+  items.forEach((it0,r)=>{
+    h+=`<tr><td class="lb">${it0.ic} ${it0.t}</td>`+days.map(d=>{
+      const it=d.o.items[r];
+      if(it.rest)return `<td class="rest">พัก</td>`;
+      if(it.n){const w=d.m.water||0;return `<td><button class="mc${w>=it.n?' ok':w?' part':''}" data-d="${d.dk}" data-id="water" data-n="${it.n}">${w>=it.n?'✓':w?w:''}</button></td>`;}
+      return `<td><button class="mc${d.m[it.id]?' ok':''}" data-d="${d.dk}" data-id="${it.id}">${d.m[it.id]?'✓':''}</button></td>`;
+    }).join('')+'</tr>';
+  });
+  h+=`<tr><td class="lb">🎉 มื้อตามใจ</td>${days.map(d=>d.o.free?`<td><button class="mc fr${d.m.free?' ok':''}" data-d="${d.dk}" data-id="free">${d.m.free?'✓':''}</button></td>`:'<td class="rest"></td>').join('')}</tr>`;
+  let tot=0,all=0;
+  h+=`<tr class="tot"><td class="lb">✅ รวม</td>${days.map(d=>{const s=msScore(C,d.dk);const has=Object.values(d.m).some(Boolean);tot+=has?s.done:0;all+=s.all;return `<td class="${has&&s.done>=Math.ceil(s.all*.7)?'good':''}">${has?s.done:'·'}</td>`;}).join('')}</tr>`;
+  $('mfTbl').innerHTML=h;
+  $('mfScore').textContent=`${tot}/${all}`;$('mfScore').className='mscore'+(tot>=all?' full':tot>=Math.ceil(all*.7)?' good':'');
+  const wv=S.actual[wk+1];
+  $('mfFoot').innerHTML=`<label>⚖️ ชั่ง${dayName(dateOf(wk+1))} ${dfmt(dateOf(wk+1))} <small class="muted">(แผน ${X.end.toFixed(1)})</small></label><input type="number" step="0.1" inputmode="decimal" id="mfW" value="${wv!==undefined?wv:''}" placeholder="กก."><span class="muted">ติ๊กได้ 70% ก็เก่งแล้ว (กฎ 80/20)</span>`;
+  $('mfW').onchange=()=>{S.actual[wk+1]=$('mfW').value;save();const C2=calc();renderTrack(C2);drawChart(C2);};
+  $('mfTbl').querySelectorAll('button.mc').forEach(b=>b.onclick=()=>{
+    const dk=b.dataset.d,id=b.dataset.id;S.ms=S.ms||{};const x=S.ms[dk]=Object.assign({},S.ms[dk]);
+    if(id==='water'){const n=+b.dataset.n;x.water=(x.water||0)>=n?0:n;}else x[id]=!x[id];
+    save();const C2=calc();renderMF(C2);if($('lgDate').value===dk)renderMission(C2);
+  });
+  $('mfSync').textContent=window.wpSyncLabel&&/ซิงก์แล้ว|กำลัง|รอ/.test(window.wpSyncLabel)?' · ☁️ ซิงก์ข้ามเครื่องอยู่':' · ⚠️ ยังไม่ได้ล็อกอินซิงก์ — ข้อมูลอยู่ในเครื่องนี้เท่านั้น';
+}
+$('mfWk').onchange=()=>{MFW=+$('mfWk').value;renderMF(calc());};
+$('mfPrev').onclick=()=>{if(MFW>0){MFW--;renderMF(calc());}};
+$('mfNext').onclick=()=>{if(MFW<11){MFW++;renderMF(calc());}};
 /* ---------- calorie log ---------- */
 const EXTRA=[ // ของนอกแผน/ที่มักลืมนับ [ชื่อ, kcal]
  ['ชาเย็น (หวานปกติ)',300],['ชาเย็นหวานน้อย',180],['ชานมไข่มุก',400],['ชาเขียวนมเย็น',300],['กาแฟเย็น (หวานปกติ)',250],['กาแฟเย็นหวานน้อย',150],
@@ -1452,7 +1521,7 @@ function renderLog(C){
   for(let i=6;i>=0;i--){const t=new Date(ds+'T00:00:00');t.setDate(t.getDate()-i);const k=ymd(t),LL=(S.log&&S.log[k])||[],e=LL.reduce((a,x)=>a+x.k*x.q,0),TT=targetOf(C,k);
     hrow+=`<tr><td>${dayName(t)} ${dfmt(t)}</td><td class="n">${fmt(TT)}</td><td class="n">${LL.length?fmt(e):'–'}</td><td class="n">${LL.length?((e-TT>=0?'+':'')+fmt(e-TT)):''}</td><td>${!LL.length?'<span class="muted">ไม่ได้บันทึก</span>':Math.abs(e-TT)<=TT*.1?'<span class="ok">✓ ตามแผน</span>':e<TT?'<span class="warn">กินน้อยไป</span>':'<span class="warn">เกิน</span>'}</td></tr>`;}
   $('lgHist').innerHTML=hrow;
-  renderMission(C);
+  renderMission(C);renderMF(C);
 }
 $('lgName').addEventListener('input',()=>{const f=foods().get($('lgName').value.trim());if(f){$('lgK').value=f.k;$('lgHint').textContent=`${f.n} = ${f.k} kcal ต่อ 1 ส่วน`+(blocked(f)?` · ⚠️ ${blocked(f)}`:'');}});
 $('lgAdd').onclick=()=>{const n=$('lgName').value.trim(),k=+$('lgK').value;
@@ -1547,7 +1616,7 @@ const DEV=localStorage.getItem('wl3m_dev')||(()=>{const d=Math.random().toString
 const ACT=localStorage.getItem('wl3m_active')==='2'?'2':'1';
 const readLocal=p=>{try{return JSON.parse(localStorage.getItem(LK(p))||'null');}catch(e){return null;}};
 const hm=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-function label(t){window.wpSyncLabel=t;const b=$('syncBtn');if(b)b.textContent=t;}
+function label(t){window.wpSyncLabel=t;const b=$('syncBtn');if(b)b.textContent=t;const m=$('mfSync');if(m)m.textContent=user?' · ☁️ ซิงก์ข้ามเครื่องอยู่':' · ⚠️ ยังไม่ได้ล็อกอินซิงก์ — ข้อมูลอยู่ในเครื่องนี้เท่านั้น';}
 function state(t){$('syState').textContent=t;}
 const modal=$('syncModal');
 modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal.classList.remove('on'));
