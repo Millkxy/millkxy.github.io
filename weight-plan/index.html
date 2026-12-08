@@ -147,9 +147,9 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
   <div class="pbar" id="pbar"></div>
 </header>
 <nav id="nav">
-  <button data-s="s-info" class="on">① ข้อมูล & ผลคำนวณ</button>
+  <button data-s="s-log" class="on">🧮 นับแคลวันนี้</button>
+  <button data-s="s-info">① ข้อมูล & ผลคำนวณ</button>
   <button data-s="s-food">② การกิน & เมนู</button>
-  <button data-s="s-log">🧮 นับแคลวันนี้</button>
   <button data-s="s-ex">③ ออกกำลังกาย</button>
   <button data-s="s-tips">④ คำแนะนำเพิ่มเติม</button>
   <button data-s="s-track">⑤ บันทึกความคืบหน้า</button>
@@ -157,7 +157,7 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
 <main>
 
 <!-- ============ 1 INFO ============ -->
-<section id="s-info" class="on">
+<section id="s-info">
   <div class="card">
     <h2>ข้อมูลร่างกาย</h2>
     <div class="grid g4">
@@ -259,7 +259,7 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
 </section>
 
 <!-- ============ CALORIE LOG ============ -->
-<section id="s-log">
+<section id="s-log" class="on">
   <div class="card">
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">🧮 นับแคลวันนี้ — กินไปเท่าไหร่ เหลือเท่าไหร่</h2>
@@ -1328,6 +1328,8 @@ function syncStart(){
 syncStart();
 render();
 if(S.name)document.title='แผนลดน้ำหนัก · '+S.name;
+// คนที่ยังไม่เคยกรอกน้ำหนัก → เปิดหน้า "ข้อมูล" ก่อน ที่เหลือเปิด "นับแคลวันนี้"
+if(S.wt===undefined)document.querySelector('#nav button[data-s="s-info"]').click();
 BOOTED=true;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

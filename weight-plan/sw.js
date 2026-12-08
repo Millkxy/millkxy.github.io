@@ -1,5 +1,5 @@
 /* Offline cache for the weight-plan app. Bump VERSION when files change. */
-const VERSION = 'wp-v3';
+const VERSION = 'wp-v4';
 const FONTS = 'wp-fonts-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
