@@ -41,7 +41,7 @@ input,select,button,textarea{font-family:inherit}
 #pv .pvbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#1f2d27;color:#fff}
 #pv .pvbar b{font-family:"Prompt",sans-serif;font-size:16px;flex:1;min-width:0;white-space:nowrap}
 #pv .pvbar button{border:0;border-radius:99px;padding:10px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
-#pvPrint{background:#2e8b57;color:#fff}#pvPrint:disabled{opacity:.5}
+#pvPdf{background:#2e8b57;color:#fff}#pvPrint{background:#3d5248;color:#fff}#pvPdf:disabled,#pvPrint:disabled{opacity:.5}
 #pvClose{background:#fff;color:#1f2d27}
 #pvMsg{width:100%;font-size:12.5px;color:#cfe0d6}
 #pvWrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
@@ -418,7 +418,7 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
   </div>
 </section>
 
-<div id="pv" class="noprint"><div class="pvbar"><b>🖨 ฟอร์มมิชชั่น</b><button id="pvPrint" disabled>พิมพ์ / บันทึก PDF</button><button id="pvClose">✕ ปิด</button><div id="pvMsg"></div></div>
+<div id="pv" class="noprint"><div class="pvbar"><b>🖨 ฟอร์มมิชชั่น</b><button id="pvPdf" disabled>📄 สร้าง PDF</button><button id="pvPrint" disabled>🖨 พิมพ์</button><button id="pvClose">✕ ปิด</button><div id="pvMsg"></div></div>
   <div id="pvWrap"><div id="pvBox"><iframe id="pvFrame" title="ฟอร์มมิชชั่น"></iframe></div></div></div>
 <!-- ============ 5 TRACK ============ -->
 <section id="s-track">
@@ -1230,20 +1230,53 @@ function printMissions(){
 /* หน้าตัวอย่างในแอป (ไม่เปิดหน้าต่างใหม่ — ใช้ได้ในแอปบนหน้าจอโฮมของ iPhone/Android) */
 function showPrint(html){
   const pv=$('pv'),fr=$('pvFrame'),wrap=$('pvWrap');
-  $('pvMsg').textContent='กำลังเตรียมฟอร์ม…';$('pvPrint').disabled=true;
+  $('pvMsg').textContent='กำลังเตรียมฟอร์ม…';$('pvPrint').disabled=true;$('pvPdf').disabled=true;
+  PDF=null;$('pvPdf').textContent='📄 สร้าง PDF';
   pv.classList.add('on');document.body.style.overflow='hidden';
   fr.onload=()=>{
     const d=fr.contentDocument;
-    const fit=()=>{const W=794,s=Math.min(1,(wrap.clientWidth-16)/W),h=d.documentElement.scrollHeight;
+    // 733px = 194 มม. (A4 210 มม. ลบขอบ 8 มม. สองข้าง) → หน้าตาเหมือนตอนพิมพ์
+    const fit=()=>{const W=733,s=Math.min(1,(wrap.clientWidth-16)/W),h=d.documentElement.scrollHeight;
       fr.style.width=W+'px';fr.style.height=h+'px';fr.style.transform=`scale(${s})`;
       $('pvBox').style.width=W*s+'px';$('pvBox').style.height=h*s+'px';};
-    const ready=()=>{fit();$('pvPrint').disabled=false;$('pvMsg').textContent='A4 · 1 แผ่น = 2 สัปดาห์ · กดปุ่มเขียวเพื่อพิมพ์หรือบันทึก PDF';};
+    const ready=()=>{fit();$('pvPrint').disabled=false;$('pvPdf').disabled=false;$('pvMsg').textContent='มือถือ: กด "สร้าง PDF" → "แชร์ / บันทึก" แล้วเลือก พิมพ์ / บันทึกไปยังไฟล์ / LINE';};
     (d.fonts&&d.fonts.ready?d.fonts.ready:Promise.resolve()).then(()=>setTimeout(ready,100));setTimeout(ready,2500);
     window.addEventListener('resize',fit);
   };
   fr.srcdoc=html;
 }
-function closePrint(){$('pv').classList.remove('on');document.body.style.overflow='';$('pvFrame').srcdoc='';}
+/* สร้างไฟล์ PDF จริงในเครื่อง (html2canvas + jsPDF โหลดตอนกดครั้งแรก) แล้วส่งเข้าเมนูแชร์ของมือถือ */
+let PDF=null;
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('โหลดไม่ได้ — ต้องต่ออินเทอร์เน็ต'));document.head.appendChild(s);});
+async function makePdf(){
+  if(!window.html2canvas)await loadJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+  if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  const d=$('pvFrame').contentDocument, pgs=[...d.querySelectorAll('.pg')];
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  for(let i=0;i<pgs.length;i++){
+    $('pvMsg').textContent=`กำลังสร้าง PDF… หน้า ${i+1}/${pgs.length}`;
+    const c=await html2canvas(pgs[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:733});
+    if(i)pdf.addPage();
+    const h=Math.min(281,194*c.height/c.width);
+    pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',8,8,194,h);
+  }
+  const s=S.start||'';return new File([pdf.output('blob')],`ฟอร์มมิชชั่น-${(S.name||profName(ACT)||'').replace(/[\\/:*?"<>|]/g,'')}-${s}.pdf`,{type:'application/pdf'});
+}
+function savePdf(f){
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f],title:'ฟอร์มมิชชั่นลดน้ำหนัก'}).catch(e=>{if(e.name!=='AbortError')dlPdf(f);});
+  }else dlPdf(f);
+}
+function dlPdf(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+$('pvPdf').onclick=async()=>{
+  const b=$('pvPdf');
+  if(PDF){savePdf(PDF);return;}           // กดครั้งที่ 2 = แชร์ทันที (iPhone ต้องให้กดเองถึงจะเปิดเมนูแชร์ได้)
+  b.disabled=true;b.textContent='⏳ กำลังสร้าง…';
+  try{PDF=await makePdf();b.textContent='📤 แชร์ / บันทึก PDF';$('pvMsg').textContent='✅ PDF พร้อมแล้ว — กด "แชร์ / บันทึก PDF" แล้วเลือก พิมพ์ หรือ บันทึกไปยังไฟล์';}
+  catch(e){b.textContent='📄 สร้าง PDF';$('pvMsg').textContent='❌ สร้าง PDF ไม่ได้: '+e.message;}
+  b.disabled=false;
+};
+function closePrint(){$('pv').classList.remove('on');document.body.style.overflow='';$('pvFrame').srcdoc='';PDF=null;}
 $('pvClose').onclick=closePrint;
 $('pvPrint').onclick=()=>{try{const w=$('pvFrame').contentWindow;w.focus();w.print();}catch(e){alert('พิมพ์ไม่ได้: '+e.message);}};
 document.addEventListener('click',e=>{if(e.target.closest('#pvTop'))printMissions();});
