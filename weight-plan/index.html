@@ -36,6 +36,17 @@ input,select,button,textarea{font-family:inherit}
 .acl button:active,.acl button.hi{background:#e8f3ec}
 .acl button small{color:#6b7a72;white-space:nowrap;font-variant-numeric:tabular-nums}
 .acl .acx{padding:10px 12px;color:#6b7a72;font-size:13px}
+#pv{position:fixed;inset:0;z-index:60;background:#5d6b64;display:none;flex-direction:column}
+#pv.on{display:flex}
+#pv .pvbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#1f2d27;color:#fff}
+#pv .pvbar b{font-family:"Prompt",sans-serif;font-size:16px;flex:1;min-width:0;white-space:nowrap}
+#pv .pvbar button{border:0;border-radius:99px;padding:10px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+#pvPrint{background:#2e8b57;color:#fff}#pvPrint:disabled{opacity:.5}
+#pvClose{background:#fff;color:#1f2d27}
+#pvMsg{width:100%;font-size:12.5px;color:#cfe0d6}
+#pvWrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#pvBox{margin:0 auto;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#pvFrame{border:0;transform-origin:0 0;display:block;background:#fff}
 .fold{border-top:1px solid #e3e9e5;margin-top:10px}
 .fold>summary{list-style:none;cursor:pointer;font-family:"Prompt","IBM Plex Sans Thai",sans-serif;font-weight:600;font-size:16px;padding:12px 28px 10px 0;position:relative;-webkit-tap-highlight-color:transparent}
 .fold>summary::-webkit-details-marker{display:none}
@@ -407,6 +418,8 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
   </div>
 </section>
 
+<div id="pv" class="noprint"><div class="pvbar"><b>🖨 ฟอร์มมิชชั่น</b><button id="pvPrint" disabled>พิมพ์ / บันทึก PDF</button><button id="pvClose">✕ ปิด</button><div id="pvMsg"></div></div>
+  <div id="pvWrap"><div id="pvBox"><iframe id="pvFrame" title="ฟอร์มมิชชั่น"></iframe></div></div></div>
 <!-- ============ 5 TRACK ============ -->
 <section id="s-track">
   <div class="card">
@@ -858,7 +871,7 @@ const KEY='wl3m_p'+ACT;
 if(ACT==='2')document.body.classList.add('p2');
 function profName(p){try{return (JSON.parse(localStorage.getItem('wl3m_p'+p)||'{}').name)||('คนที่ '+p);}catch(e){return 'คนที่ '+p;}}
 function renderPbar(){
-  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button><button class="ren" id="syncBtn" title="ซิงก์ข้อมูลข้ามเครื่อง">'+(window.wpSyncLabel||'☁️ ซิงก์ข้ามเครื่อง')+'</button>';
+  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button><button class="ren" id="pvTop" title="พิมพ์ฟอร์มมิชชั่น / บันทึก PDF">🖨 ฟอร์มมิชชั่น</button><button class="ren" id="syncBtn" title="ซิงก์ข้อมูลข้ามเครื่อง">'+(window.wpSyncLabel||'☁️ ซิงก์ข้ามเครื่อง')+'</button>';
   document.getElementById('syncBtn').onclick=()=>window.wpSyncOpen?window.wpSyncOpen():alert('ระบบซิงก์ยังโหลดไม่เสร็จ หรือไม่มีอินเทอร์เน็ต');
   document.querySelectorAll('#pbar button[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p===ACT)return;localStorage.setItem('wl3m_active',b.dataset.p);location.reload();});
   document.getElementById('renBtn').onclick=()=>{const n=prompt('ชื่อของคนนี้',profName(ACT));if(n&&n.trim()){S.name=n.trim().slice(0,20);save();renderPbar();document.title='แผนลดน้ำหนัก · '+S.name;}};
@@ -1212,13 +1225,28 @@ function printMissions(){
   tr.tot td{background:#fafcfb}td.sc{color:#9aa8a1;font-size:9px}
   .wf{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:10.5px;border-top:1px dashed #b9cbc1;padding-top:1.5mm}.wf small{color:#5f6f68}
   .ft{font-size:9.5px;color:#5f6f68;text-align:center}`;
-  const w=window.open('','_blank');
-  if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างใหม่ — กรุณาอนุญาต pop-up แล้วกดอีกครั้ง');return;}
-  w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ฟอร์มมิชชั่นลดน้ำหนัก</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet"><style>${css}.top b,.wh>b{font-family:"Prompt","IBM Plex Sans Thai",sans-serif}</style></head><body>${pages}</body></html>`);
-  w.document.close(); w.focus();
-  let printed=false; const go=()=>{if(!printed){printed=true;w.print();}};
-  (w.document.fonts&&w.document.fonts.ready?w.document.fonts.ready.then(()=>setTimeout(go,150)):Promise.resolve(setTimeout(go,400))); setTimeout(go,2500);
+  showPrint(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ฟอร์มมิชชั่นลดน้ำหนัก</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet"><style>${css}.top b,.wh>b{font-family:"Prompt","IBM Plex Sans Thai",sans-serif}</style></head><body>${pages}</body></html>`);
 }
+/* หน้าตัวอย่างในแอป (ไม่เปิดหน้าต่างใหม่ — ใช้ได้ในแอปบนหน้าจอโฮมของ iPhone/Android) */
+function showPrint(html){
+  const pv=$('pv'),fr=$('pvFrame'),wrap=$('pvWrap');
+  $('pvMsg').textContent='กำลังเตรียมฟอร์ม…';$('pvPrint').disabled=true;
+  pv.classList.add('on');document.body.style.overflow='hidden';
+  fr.onload=()=>{
+    const d=fr.contentDocument;
+    const fit=()=>{const W=794,s=Math.min(1,(wrap.clientWidth-16)/W),h=d.documentElement.scrollHeight;
+      fr.style.width=W+'px';fr.style.height=h+'px';fr.style.transform=`scale(${s})`;
+      $('pvBox').style.width=W*s+'px';$('pvBox').style.height=h*s+'px';};
+    const ready=()=>{fit();$('pvPrint').disabled=false;$('pvMsg').textContent='A4 · 1 แผ่น = 2 สัปดาห์ · กดปุ่มเขียวเพื่อพิมพ์หรือบันทึก PDF';};
+    (d.fonts&&d.fonts.ready?d.fonts.ready:Promise.resolve()).then(()=>setTimeout(ready,100));setTimeout(ready,2500);
+    window.addEventListener('resize',fit);
+  };
+  fr.srcdoc=html;
+}
+function closePrint(){$('pv').classList.remove('on');document.body.style.overflow='';$('pvFrame').srcdoc='';}
+$('pvClose').onclick=closePrint;
+$('pvPrint').onclick=()=>{try{const w=$('pvFrame').contentWindow;w.focus();w.print();}catch(e){alert('พิมพ์ไม่ได้: '+e.message);}};
+document.addEventListener('click',e=>{if(e.target.closest('#pvTop'))printMissions();});
 /* ---------- calorie log ---------- */
 const EXTRA=[ // ของนอกแผน/ที่มักลืมนับ [ชื่อ, kcal]
  ['ชาเย็น (หวานปกติ)',300],['ชาเย็นหวานน้อย',180],['ชานมไข่มุก',400],['ชาเขียวนมเย็น',300],['กาแฟเย็น (หวานปกติ)',250],['กาแฟเย็นหวานน้อย',150],
