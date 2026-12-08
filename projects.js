@@ -9,6 +9,8 @@
              "none": no preview, just text
   theme    — "light" or "dark" tile
   wide     — true = full-width tile
+  kind     — "app" = show in the Apps section (with icon) instead of Work
+  icon     — app icon image (square PNG), used when kind is "app"
 */
 window.PROJECTS = [
   {
@@ -47,6 +49,8 @@ window.PROJECTS = [
     }
   },
   {
+    kind: "app",              // แสดงในหมวด "แอป" (ไม่ใช่ "ผลงาน")
+    icon: "weight-plan/icon-192.png",
     url: "weight-plan/",
     preview: "web",
     theme: "light",

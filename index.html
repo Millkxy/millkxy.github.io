@@ -83,6 +83,28 @@ html[data-lang=th] .lang [data-set=th], html[data-lang=en] .lang [data-set=en]{b
   .shot,.tile.wide .shot{width:min(78%,420px)}
 }
 
+/* ---------- apps ---------- */
+.apps{background:var(--bg2);padding:88px 16px 96px;text-align:center}
+.apps h2.sec{font-size:clamp(32px,4.5vw,48px);font-weight:700;letter-spacing:-.025em;margin:0}
+.apps p.sub{font-size:clamp(17px,1.8vw,21px);line-height:1.5;color:var(--ink2);max-width:640px;margin:14px auto 0}
+.appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;max-width:1000px;margin:44px auto 0;text-align:left}
+.appcard{background:#fff;border-radius:22px;padding:22px;display:flex;gap:18px;align-items:flex-start;box-shadow:0 2px 14px rgba(0,0,0,.05);transition:transform .3s,box-shadow .3s}
+.appcard:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.09)}
+.appcard img{width:84px;height:84px;border-radius:20px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.appcard .eb{font-size:12px;font-weight:600;color:var(--ink2);text-transform:none;margin:0 0 2px}
+.appcard h3{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0}
+.appcard p{font-size:14.5px;line-height:1.45;color:var(--ink2);margin:6px 0 12px}
+.appcard .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.appcard .btn{padding:8px 18px;font-size:14px}
+.appcard.soon{background:transparent;box-shadow:inset 0 0 0 2px #e0e0e5;align-items:center}
+.appcard.soon .ph{width:84px;height:84px;border-radius:20px;display:grid;place-items:center;background:#e8e8ed;color:#86868b;font-size:38px;font-weight:300;flex:none}
+.install{max-width:1000px;margin:28px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left}
+.install div{background:#fff;border-radius:18px;padding:18px 22px;font-size:14.5px;line-height:1.6;color:var(--ink2)}
+.install b{color:var(--ink);font-size:16px;display:block;margin-bottom:4px}
+.install ol{margin:0;padding-left:20px}
+.install .me{box-shadow:inset 0 0 0 2px var(--blue)}
+@media (max-width:640px){ .install{grid-template-columns:1fr} .appcard{padding:18px} .appcard img,.appcard.soon .ph{width:68px;height:68px;border-radius:16px} }
+
 /* ---------- about / footer ---------- */
 .about{background:var(--bg);text-align:center;padding:88px 16px 96px}
 .about h2{font-size:clamp(32px,4.5vw,48px);font-weight:700;letter-spacing:-.025em;margin:0}
@@ -107,6 +129,7 @@ footer a{color:#424245}
   <nav class="gnav-in">
     <a class="logo" href="#top"><span class="th">ณิชานาฏ</span><span class="en">Nichanat</span></a>
     <a href="#work"><span class="th">ผลงาน</span><span class="en">Work</span></a>
+    <a href="#apps"><span class="th">แอป</span><span class="en">Apps</span></a>
     <a class="hide-sm" href="resume/"><span class="th">เรซูเม่</span><span class="en">Résumé</span></a>
     <a href="#about"><span class="th">เกี่ยวกับ</span><span class="en">About</span></a>
     <div class="lang" role="group" aria-label="Language"><button type="button" data-set="th">TH</button><button type="button" data-set="en">EN</button></div>
@@ -131,6 +154,22 @@ footer a{color:#424245}
   </section>
 
   <section id="work" class="tiles" aria-label="Projects"></section>
+
+  <section id="apps" class="apps" aria-label="Apps">
+    <h2 class="sec reveal"><span class="th">แอป</span><span class="en">Apps.</span></h2>
+    <p class="sub reveal"><span class="th">เว็บแอปที่ใช้บนมือถือได้เหมือนแอปจริง — เปิดแล้วกด "เพิ่มไปยังหน้าจอโฮม" ไม่ต้องโหลดจาก App Store</span><span class="en">Web apps that work like real phone apps — open one and add it to your home screen. No app store needed.</span></p>
+    <div class="appgrid" id="appgrid"></div>
+    <div class="install reveal">
+      <div id="ins-ios"><b>📱 iPhone / iPad</b><ol>
+        <li><span class="th">เปิดแอปด้วย <b style="display:inline;font-size:inherit">Safari</b></span><span class="en">Open the app in <b style="display:inline;font-size:inherit">Safari</b></span></li>
+        <li><span class="th">กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)</span><span class="en">Tap the Share button (square with an arrow)</span></li>
+        <li><span class="th">เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วกด "เพิ่ม"</span><span class="en">Choose "Add to Home Screen", then "Add"</span></li></ol></div>
+      <div id="ins-and"><b>🤖 Android</b><ol>
+        <li><span class="th">เปิดแอปด้วย <b style="display:inline;font-size:inherit">Chrome</b></span><span class="en">Open the app in <b style="display:inline;font-size:inherit">Chrome</b></span></li>
+        <li><span class="th">กดเมนู ⋮ มุมขวาบน</span><span class="en">Tap the ⋮ menu (top right)</span></li>
+        <li><span class="th">เลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"</span><span class="en">Choose "Install app" or "Add to Home screen"</span></li></ol></div>
+    </div>
+  </section>
 
   <section id="about" class="about">
     <h2 class="reveal"><span class="th">เกี่ยวกับฉัน</span><span class="en">About me.</span></h2>
@@ -166,7 +205,23 @@ footer a{color:#424245}
   var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
   var both=function(p,k){ return '<span class="th">'+esc((p.th||{})[k])+'</span><span class="en">'+esc((p.en||p.th||{})[k])+'</span>'; };
   var wrap=document.getElementById('work'), html='';
-  (window.PROJECTS||[]).forEach(function(p){
+  var ALL=window.PROJECTS||[];
+  var WORK=ALL.filter(function(p){return p.kind!=='app';}), APPS=ALL.filter(function(p){return p.kind==='app';});
+
+  // apps section: icon cards
+  var ah='';
+  APPS.forEach(function(p){
+    var ext=/^https?:/.test(p.url), tgt=ext?' target="_blank" rel="noopener"':'';
+    ah+='<article class="appcard reveal"><a href="'+esc(p.url)+'"'+tgt+'><img src="'+esc(p.icon||'')+'" alt=""></a><div>'+
+      '<p class="eb">'+both(p,'eyebrow')+'</p><h3>'+both(p,'title')+'</h3><p>'+both(p,'desc')+'</p>'+
+      '<div class="acts"><a class="btn" href="'+esc(p.url)+'"'+tgt+'>'+both(p,'open')+'</a><a class="more" href="#ins-'+(/Android/i.test(navigator.userAgent)?'and':'ios')+'"><span class="th">วิธีติดตั้ง</span><span class="en">How to install</span></a></div></div></article>';
+  });
+  ah+='<article class="appcard soon reveal"><div class="ph">+</div><div><h3><span class="th">แอปต่อไป</span><span class="en">More apps soon.</span></h3><p style="margin-bottom:0"><span class="th">แอปใหม่จะเพิ่มเข้ามาที่นี่</span><span class="en">New apps will appear here.</span></p></div></article>';
+  document.getElementById('appgrid').innerHTML=ah;
+  var isAnd=/Android/i.test(navigator.userAgent), isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(isAnd) document.getElementById('ins-and').classList.add('me'); else if(isIOS) document.getElementById('ins-ios').classList.add('me');
+
+  WORK.forEach(function(p){
     var ext=/^https?:/.test(p.url), tgt=ext?' target="_blank" rel="noopener"':'';
     var prev='';
     if(p.preview==='a4'||p.preview==='web'){
@@ -181,7 +236,7 @@ footer a{color:#424245}
       '<div class="ctas"><a class="btn" href="'+esc(p.url)+'"'+tgt+'>'+both(p,'open')+'</a></div>'+
       prev+'</article>';
   });
-  html+='<article class="tile soon reveal'+((window.PROJECTS||[]).length%2?'':' wide')+'"><div class="plus">+</div>'+
+  html+='<article class="tile soon reveal'+(WORK.length%2?'':' wide')+'"><div class="plus">+</div>'+
     '<h2><span class="th">ผลงานต่อไป</span><span class="en">More on the way.</span></h2>'+
     '<p><span class="th">โปรเจคใหม่ ๆ จะเพิ่มเข้ามาที่นี่เรื่อย ๆ</span><span class="en">New projects will land here as they ship.</span></p></article>';
   wrap.innerHTML=html;
