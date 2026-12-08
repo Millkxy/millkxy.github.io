@@ -55,6 +55,7 @@ input,select,button,textarea{font-family:inherit}
 .glass{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
 .glass button{border:0;background:#eef2ef;border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;filter:grayscale(1);opacity:.45;padding:0}
 .glass button.f{filter:none;opacity:1;background:#e3f0fb}
+.nsalt{display:block;font-size:11.5px;color:#6b7a72;font-weight:400}
 .mfnav{display:flex;gap:6px;margin:10px 0 6px}
 .mfnav select{flex:1;min-width:0}
 .mfnav button{border:1.5px solid #cfdcd4;background:#fff;border-radius:10px;width:42px;font-size:22px;line-height:1;cursor:pointer;color:#22694a}
@@ -390,6 +391,25 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
     <div class="wkpick noprint" id="focusPick"></div>
     <div class="grid g2" id="exToday" style="margin-top:12px"></div>
     <p class="muted">ลิงก์ YouTube จะเปิดหน้าค้นหาคลิปที่ตรงกับส่วนและระดับนั้น เลือกคลิปที่ความยาวและครูสอนที่ชอบ (ดูให้ตรงระดับ: มือใหม่ / low impact / ไม่กระโดด) · ทำครบได้สบายๆ 2 ครั้งติด ค่อยขยับไประดับถัดไป</p>
+  </div>
+  <div class="card" id="nsCard">
+    <h2>🎮 Nintendo Switch Sports — ออกกำลังกายที่บ้านแบบสนุก</h2>
+    <p class="muted" style="margin-top:0">ใช้แทน "เดิน" ในวันที่ฝนตก/ขี้เกียจออกนอกบ้านได้เลย · <b>เล่นแบบยืน แกว่งแขนเต็มวงเหมือนเล่นจริง</b> ถึงจะเผาผลาญได้ตามตาราง (แค่สะบัดข้อมือจะได้แค่ครึ่งเดียว)</p>
+    <div id="nsPlan"></div>
+    <div class="tblwrap"><table id="nsTbl"></table></div>
+    <h3>🧮 เล่นไปแล้วเผาผลาญเท่าไหร่</h3>
+    <div class="row" style="align-items:flex-end">
+      <div><label>กีฬา</label><select id="nsGame" style="width:auto"></select></div>
+      <div><label>กี่นาที</label><input id="nsMin" type="number" inputmode="numeric" value="20" min="1" style="width:90px"></div>
+      <div style="padding-bottom:8px"><b id="nsOut"></b></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="nsTick">✅ นับเป็นมิชชั่นคาร์ดิโอ/เดินของวันนี้</button><span class="muted" id="nsMsg"></span></div>
+    <ul class="tick" style="margin-top:12px">
+      <li>เปิดเกมแล้วเลือกเล่นกับ CPU หรือเล่น 2 คนในบ้านก็ได้ — สลับกีฬาทุก 5–10 นาที จะไม่เบื่อและได้ใช้กล้ามเนื้อหลายส่วน</li>
+      <li>⚽ ฟุตบอลโหมด <b>Shoot-Out ใส่สายรัดขา (Leg Strap)</b> ได้ใช้ขาจริง เผาผลาญมากสุด</li>
+      <li>วอร์มอัพ/ยืดเหยียด 3–5 นาทีก่อนเล่น · ถอดถุงเท้าลื่นออก · เว้นที่รอบตัวให้พอ ใส่สายคล้องข้อมือทุกครั้ง</li>
+      <li>ค่าเผาผลาญเป็น <b>ค่าประมาณ</b> (MET ของเกมแบบออกท่าทาง) × น้ำหนัก × เวลา — ใช้ดูคร่าวๆ ไม่ต้องกินชดเชยเพิ่ม</li>
+    </ul>
   </div>
   <div class="card">
     <h2>ออกกำลังกาย — เริ่มจากศูนย์ ที่บ้าน + เดิน</h2>
@@ -1055,7 +1075,7 @@ function render(){
   // habits
   $('habitTbl').innerHTML='<tr><th>สัปดาห์</th><th>นิสัยใหม่ที่เพิ่ม</th><th>เป้ากิน kcal/วัน</th></tr>'+HABITS.map((h,i)=>`<tr><td>${i+1}</td><td>${h}</td><td>${fmt(C.weeks[i].target)}</td></tr>`).join('');
 
-  renderMenu(C); renderTrack(C); renderToday(C); renderLog(C);
+  renderMenu(C); renderTrack(C); renderToday(C); renderLog(C); renderNS(C);
 }
 
 /* ---------- today / tomorrow workout ---------- */
@@ -1350,7 +1370,7 @@ function missionsOf(C,ds){
     {id:'veg',ic:'🥗',t:'ผักครึ่งจาน + โปรตีนทุกมื้อ'},
     {id:'nod',ic:'🧋',t:'ไม่มีน้ำหวาน/ชานม/น้ำอัดลม'},
     {id:'water',ic:'💧',t:`น้ำเปล่า ${water} แก้ว`,n:water},
-    {id:'walk',ic:'🚶',t:`${E[2]} ${E[0]} นาที`,rest:!WALKD[wk].includes(dow)},
+    {id:'walk',ic:'🚶',t:`${E[2]} ${E[0]} นาที <span class="nsalt">หรือ 🎮 Switch Sports ${nsMinOf(wk)} นาที</span>`,rest:!WALKD[wk].includes(dow)},
     {id:'str',ic:'💪',t:E[4]?`บอดี้เวท ระดับ ${lv} · ${STR_MIN[wk]} นาที`:'ยืดเหยียด 5 นาที',rest:E[4]?!STRD[wk].includes(dow):false},
     {id:'steps',ic:'👣',t:`เดิน ≥ ${E[5].toLocaleString()} ก้าว`},
     {id:'night',ic:'🌙',t:'เย็นเสร็จก่อน 2 ทุ่ม · นอน 7 ชม.'},
@@ -1421,6 +1441,34 @@ function renderMF(C){
 $('mfWk').onchange=()=>{MFW=+$('mfWk').value;renderMF(calc());};
 $('mfPrev').onclick=()=>{if(MFW>0){MFW--;renderMF(calc());}};
 $('mfNext').onclick=()=>{if(MFW<11){MFW++;renderMF(calc());}};
+/* ---------- Nintendo Switch Sports (ค่า MET ประมาณการของเกมออกท่าทาง เล่นแบบยืนแกว่งเต็มแขน) ---------- */
+const NS=[
+  {n:'⚽ ฟุตบอล (Shoot-Out + สายรัดขา)',met:5.0,p:'ขา ก้น คาร์ดิโอ',lv:3},
+  {n:'⚔️ ดาบ (Chambara)',met:4.5,p:'แขน ไหล่ แกนกลาง',lv:2},
+  {n:'🏸 แบดมินตัน',met:4.0,p:'แขน ไหล่ คาร์ดิโอ',lv:1},
+  {n:'🎾 เทนนิส',met:4.0,p:'แขน ไหล่ บิดลำตัว',lv:1},
+  {n:'⚽ ฟุตบอล (แข่งปกติ)',met:4.0,p:'แขน คาร์ดิโอ',lv:2},
+  {n:'🏐 วอลเลย์บอล',met:3.5,p:'แขน ไหล่ กระโดดเบาๆ',lv:2},
+  {n:'🎳 โบว์ลิ่ง',met:2.5,p:'ยืดเหยียด ทรงตัว',lv:1},
+  {n:'⛳ กอล์ฟ',met:2.0,p:'บิดลำตัว (เบา)',lv:1}];
+function nsMinOf(wk){return wk<4?15:wk<8?20:30;}
+const nsKg=C=>{const ks=Object.keys(S.actual||{}).filter(k=>S.actual[k]!==''&&!isNaN(+S.actual[k])).map(Number).sort((a,b)=>a-b);return ks.length?+S.actual[ks[ks.length-1]]:C.w0;};
+const nsKcal=(met,kg,min)=>Math.round(met*3.5*kg/200*min);
+function renderNS(C){
+  const kg=nsKg(C), wk=curWeek(), lv=wk<4?1:wk<8?2:3, mins=nsMinOf(wk);
+  const sets={1:['🏸 แบดมินตัน','🎾 เทนนิส','🎳 โบว์ลิ่ง'],2:['🎾 เทนนิส','⚔️ ดาบ (Chambara)','🏐 วอลเลย์บอล'],3:['⚽ ฟุตบอล (Shoot-Out + สายรัดขา)','⚔️ ดาบ (Chambara)','🏸 แบดมินตัน']}[lv];
+  const per=Math.round(mins/sets.length);
+  const tot=sets.reduce((a,n)=>a+nsKcal(NS.find(x=>x.n===n).met,kg,per),0);
+  $('nsPlan').innerHTML=`<div class="phase"><span class="pill p${lv}">สัปดาห์นี้ (สัปดาห์ ${wk+1}) · ระดับ ${lv}</span>
+    <p style="margin:6px 0 0">เล่น <b>${mins} นาที</b>: ${sets.map(n=>`${n} ${per} นาที`).join(' → ')} ≈ <b>${tot} kcal</b> <span class="muted">(น้ำหนัก ${kg} กก.)</span></p></div>`;
+  $('nsTbl').innerHTML='<tr><th>กีฬา</th><th>ได้ส่วนไหน</th><th class="n">MET</th><th class="n">10 นาที</th><th class="n">30 นาที</th></tr>'+
+    NS.map(x=>`<tr><td>${x.n}</td><td>${x.p}</td><td class="n">${x.met.toFixed(1)}</td><td class="n">${nsKcal(x.met,kg,10)}</td><td class="n">${nsKcal(x.met,kg,30)}</td></tr>`).join('');
+  if(!$('nsGame').options.length)$('nsGame').innerHTML=NS.map((x,i)=>`<option value="${i}">${x.n}</option>`).join('');
+  const out=()=>{const x=NS[+$('nsGame').value],m=+$('nsMin').value||0;$('nsOut').textContent=`≈ ${nsKcal(x.met,kg,m)} kcal`;};
+  $('nsGame').onchange=out;$('nsMin').oninput=out;out();
+  $('nsTick').onclick=()=>{const dk=ymd(new Date());S.ms=S.ms||{};S.ms[dk]=Object.assign({},S.ms[dk],{walk:true});save();const C2=calc();renderMission(C2);renderMF(C2);
+    $('nsMsg').textContent=`✓ ติ๊ก "คาร์ดิโอ/เดิน" ของวันนี้ (${dfmt(new Date())}) แล้ว`;};
+}
 /* ---------- calorie log ---------- */
 const EXTRA=[ // ของนอกแผน/ที่มักลืมนับ [ชื่อ, kcal]
  ['ชาเย็น (หวานปกติ)',300],['ชาเย็นหวานน้อย',180],['ชานมไข่มุก',400],['ชาเขียวนมเย็น',300],['กาแฟเย็น (หวานปกติ)',250],['กาแฟเย็นหวานน้อย',150],
