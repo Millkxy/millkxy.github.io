@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ลดน้ำหนัก">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>แผนลดน้ำหนัก 3 เดือน (ค่อยๆ ปรับ)</title>
@@ -18,7 +21,12 @@
   --g:#2e8b57; --g2:#e6f4ec; --o:#e07b24; --o2:#fdf0e3; --b:#2b6cb0; --b2:#e8f0fb; --r:#c53030; --r2:#fdecec;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:15px;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3,h4,.stat .v,.pill,.wh>b,.tot,.kc,.btn,.pbar button,nav button.on{font-family:"Prompt","IBM Plex Sans Thai","Leelawadee UI",sans-serif}
+h1,h2,h3{letter-spacing:-.01em;font-weight:600}
+.stat .v{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+td.n,.kc,.tot{font-variant-numeric:tabular-nums}
+input,select,button,textarea{font-family:inherit}
 header{background:linear-gradient(120deg,#22694a,#2e8b57 60%,#48a874);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 24px 14px}
 body.p2 header{background:linear-gradient(120deg,#1f4f86,#2b6cb0 60%,#4a8fd6)}
 body.p2{--g:#2b6cb0;--g2:#e8f0fb}
@@ -1171,7 +1179,7 @@ function printMissions(){
       <div class="ft">ติ๊กได้ 7/10 ก็เก่งแล้ว (กฎ 80/20) · หลุด 1 มื้อไม่ใช่หลุดทั้งวัน · ○ = 1 แก้วน้ำ ระบายเมื่อดื่ม · ช่อง "พัก" = วันพักตามแผน</div></section>`;
   }
   const css=`@page{size:A4 portrait;margin:8mm}
-  *{box-sizing:border-box}body{margin:0;font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;color:#1f2d27;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  *{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;color:#1f2d27;font-size:10.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pg{height:280mm;display:flex;flex-direction:column;gap:3mm;page-break-after:always}.pg:last-child{page-break-after:auto}
   .top{display:flex;gap:10px;align-items:center;border-bottom:2px solid #2e8b57;padding-bottom:2mm;font-size:12px}.top b{font-size:15px;color:#22694a}
   .av{color:#c53030;font-weight:700}.pn{margin-left:auto;color:#5f6f68}
@@ -1188,8 +1196,10 @@ function printMissions(){
   .ft{font-size:9.5px;color:#5f6f68;text-align:center}`;
   const w=window.open('','_blank');
   if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างใหม่ — กรุณาอนุญาต pop-up แล้วกดอีกครั้ง');return;}
-  w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ฟอร์มมิชชั่นลดน้ำหนัก</title><style>${css}</style></head><body>${pages}</body></html>`);
-  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+  w.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ฟอร์มมิชชั่นลดน้ำหนัก</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet"><style>${css}.top b,.wh>b{font-family:"Prompt","IBM Plex Sans Thai",sans-serif}</style></head><body>${pages}</body></html>`);
+  w.document.close(); w.focus();
+  let printed=false; const go=()=>{if(!printed){printed=true;w.print();}};
+  (w.document.fonts&&w.document.fonts.ready?w.document.fonts.ready.then(()=>setTimeout(go,150)):Promise.resolve(setTimeout(go,400))); setTimeout(go,2500);
 }
 /* ---------- calorie log ---------- */
 const EXTRA=[ // ของนอกแผน/ที่มักลืมนับ [ชื่อ, kcal]
