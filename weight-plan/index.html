@@ -26,6 +26,14 @@ body.p2{--g:#2b6cb0;--g2:#e8f0fb}
 .pbar button{border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
 .pbar button.on{background:#fff;color:var(--g);border-color:#fff}
 .pbar .ren{padding:6px 10px;font-weight:400}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:16px;padding:20px;width:min(380px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 6px}
+.modal input{margin-bottom:8px}
+.sbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2d27;color:#fff;border-radius:99px;padding:10px 16px;z-index:40;display:none;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px}
+.sbar.on{display:flex}
+.sbar button{border:0;background:#fff;color:#1f2d27;border-radius:99px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
 header h1{margin:0;font-size:26px}
 header p{margin:4px 0 0;opacity:.9}
 nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:6px 12px;overflow-x:auto}
@@ -824,7 +832,8 @@ const KEY='wl3m_p'+ACT;
 if(ACT==='2')document.body.classList.add('p2');
 function profName(p){try{return (JSON.parse(localStorage.getItem('wl3m_p'+p)||'{}').name)||('คนที่ '+p);}catch(e){return 'คนที่ '+p;}}
 function renderPbar(){
-  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button>';
+  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button><button class="ren" id="syncBtn" title="ซิงก์ข้อมูลข้ามเครื่อง">'+(window.wpSyncLabel||'☁️ ซิงก์ข้ามเครื่อง')+'</button>';
+  document.getElementById('syncBtn').onclick=()=>window.wpSyncOpen?window.wpSyncOpen():alert('ระบบซิงก์ยังโหลดไม่เสร็จ หรือไม่มีอินเทอร์เน็ต');
   document.querySelectorAll('#pbar button[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p===ACT)return;localStorage.setItem('wl3m_active',b.dataset.p);location.reload();});
   document.getElementById('renBtn').onclick=()=>{const n=prompt('ชื่อของคนนี้',profName(ACT));if(n&&n.trim()){S.name=n.trim().slice(0,20);save();renderPbar();document.title='แผนลดน้ำหนัก · '+S.name;}};
 }
@@ -836,7 +845,8 @@ const fields=['sex','age','wt','ht','waist','act','pace'];
 if(!S.start){const d=new Date();const off=(8-d.getDay())%7;d.setDate(d.getDate()+off);S.start=d.toISOString().slice(0,10);}
 fields.forEach(f=>{if(S[f]!==undefined&&S[f]!=='')$(f).value=S[f]; $(f).addEventListener('input',()=>{S[f]=$(f).value;save();render();});});
 document.querySelectorAll('.srcck').forEach(c=>{if(S.src)c.checked=S.src.includes(c.value);c.addEventListener('change',()=>{S.src=[...document.querySelectorAll('.srcck:checked')].map(x=>x.value);save();render();});});
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+let BOOTED=false; // ไม่นับการเขียนตอนเปิดหน้า ว่าเป็นการแก้ไข (กันข้อมูลเก่าทับของใหม่ตอนซิงก์)
+function save(){if(BOOTED)S._t=Date.now();localStorage.setItem(KEY,JSON.stringify(S));if(BOOTED&&window.wpPush)window.wpPush();}
 
 /* ---------- allergy / dislikes ---------- */
 S.al=S.al||(ACT==='1'?{soy:true,tofu:true,tom:true,other:''}:{soy:false,tofu:false,tom:false,other:''});
@@ -1308,7 +1318,90 @@ function syncStart(){
 syncStart();
 render();
 if(S.name)document.title='แผนลดน้ำหนัก · '+S.name;
+BOOTED=true;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+
+<!-- ============ cross-device sync (Firebase, same account as jod_money) ============ -->
+<div class="modal" id="syncModal"><div class="box">
+  <h3>☁️ ซิงก์ข้อมูลข้ามเครื่อง</h3>
+  <div id="syncIn">
+    <p class="muted" style="margin:0 0 10px">ล็อกอินด้วยบัญชีเดียวกับแอป jod_money แล้วข้อมูลของทั้ง 2 คนจะตรงกันทุกเครื่องที่ล็อกอิน</p>
+    <input id="syEmail" type="email" autocomplete="username" placeholder="อีเมล">
+    <input id="syPw" type="password" autocomplete="current-password" placeholder="รหัสผ่าน">
+    <div class="row"><button class="btn" id="syLogin">ล็อกอิน</button><button class="btn ghost" data-close>ยกเลิก</button></div>
+  </div>
+  <div id="syncOut" style="display:none">
+    <p style="margin:0 0 6px">ล็อกอินอยู่: <b id="syWho"></b></p>
+    <p class="muted" id="syState" style="margin:0 0 12px"></p>
+    <div class="row"><button class="btn" id="syNow">🔄 ซิงก์ตอนนี้</button><button class="btn ghost" id="syLogout">ออกจากระบบ</button><button class="btn ghost" data-close>ปิด</button></div>
+  </div>
+  <div id="syErr" style="color:var(--r);font-size:13px;margin-top:8px"></div>
+</div></div>
+<div class="sbar" id="syncBar"><span>มีข้อมูลใหม่จากอีกเครื่อง</span><button id="syReload">โหลด</button></div>
+<script type="module">
+const V='11.0.2', B=`https://www.gstatic.com/firebasejs/${V}/`;
+const cfg={apiKey:"AIzaSyAILjsLu9Vxt36LynHIUhkx5ARRELZHt3c",authDomain:"jod-money-2e38e.firebaseapp.com",projectId:"jod-money-2e38e",storageBucket:"jod-money-2e38e.firebasestorage.app",messagingSenderId:"125489309822",appId:"1:125489309822:web:7e2d8f3fb32cf61738102f"};
+const $=id=>document.getElementById(id), P=['1','2'], LK=p=>'wl3m_p'+p;
+const DEV=localStorage.getItem('wl3m_dev')||(()=>{const d=Math.random().toString(36).slice(2,10);localStorage.setItem('wl3m_dev',d);return d;})();
+const ACT=localStorage.getItem('wl3m_active')==='2'?'2':'1';
+const readLocal=p=>{try{return JSON.parse(localStorage.getItem(LK(p))||'null');}catch(e){return null;}};
+const hm=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+function label(t){window.wpSyncLabel=t;const b=$('syncBtn');if(b)b.textContent=t;}
+function state(t){$('syState').textContent=t;}
+const modal=$('syncModal');
+modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal.classList.remove('on'));
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove('on');};
+$('syReload').onclick=()=>location.reload();
+let fa,ff,auth,db,user=null,timer=null,lastSync='';
+try{
+  const [app,a,f]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  fa=a;ff=f;const fb=app.initializeApp(cfg,'weightplan');auth=a.getAuth(fb);db=f.getFirestore(fb);
+}catch(e){label('☁️ ออฟไลน์');window.wpSyncOpen=()=>alert('ตอนนี้ไม่มีอินเทอร์เน็ต — ข้อมูลยังบันทึกในเครื่องนี้ตามปกติ และจะซิงก์เมื่อออนไลน์');}
+const ref=p=>ff.doc(db,'users',user.uid,'weightplan','p'+p);
+async function push(p){
+  const loc=readLocal(p);if(!loc||!user)return;
+  label('☁️ กำลังซิงก์…');
+  try{await ff.setDoc(ref(p),{data:JSON.stringify(loc),t:loc._t||1,dev:DEV});lastSync=hm();label('☁️ ซิงก์แล้ว');state('ซิงก์ล่าสุด '+lastSync);}
+  catch(e){label('☁️ ซิงก์ไม่สำเร็จ');state('ผิดพลาด: '+(e.code||e.message));}
+}
+window.wpPush=()=>{if(!user)return;clearTimeout(timer);timer=setTimeout(()=>push(ACT),1200);label('☁️ รอซิงก์…');};
+function applyRemote(p,d){
+  localStorage.setItem(LK(p),d.data);
+  if(p!==ACT){window.renderPbar&&renderPbar();return;}
+  const a=document.activeElement;
+  if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&!document.hidden)$('syncBar').classList.add('on');else location.reload();
+}
+async function fullSync(){
+  let reload=false;
+  for(const p of P){
+    const snap=await ff.getDoc(ref(p)), loc=readLocal(p);
+    const rt=snap.exists()?snap.data().t||0:0, lt=loc?(loc._t||1):0;
+    if(rt>lt){localStorage.setItem(LK(p),snap.data().data);if(p===ACT)reload=true;}
+    else if(lt>rt)await push(p);
+  }
+  lastSync=hm();label('☁️ ซิงก์แล้ว');state('ซิงก์ล่าสุด '+lastSync+' · ทั้ง 2 คน');
+  if(reload)location.reload();else window.renderPbar&&renderPbar();
+}
+if(auth){
+  window.wpSyncOpen=()=>{$('syErr').textContent='';$('syncIn').style.display=user?'none':'';$('syncOut').style.display=user?'':'none';if(user){$('syWho').textContent=user.email;state(lastSync?'ซิงก์ล่าสุด '+lastSync:'');}modal.classList.add('on');};
+  $('syLogin').onclick=async()=>{$('syErr').textContent='';try{await fa.signInWithEmailAndPassword(auth,$('syEmail').value.trim(),$('syPw').value);$('syPw').value='';modal.classList.remove('on');}
+    catch(e){$('syErr').textContent=e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':e.code==='auth/network-request-failed'?'ไม่มีอินเทอร์เน็ต':'ล็อกอินไม่ได้: '+(e.code||e.message);}};
+  $('syPw').addEventListener('keydown',e=>{if(e.key==='Enter')$('syLogin').click();});
+  $('syLogout').onclick=async()=>{await fa.signOut(auth);modal.classList.remove('on');};
+  $('syNow').onclick=()=>fullSync().catch(e=>state('ผิดพลาด: '+(e.code||e.message)));
+  let unsub=[];
+  fa.onAuthStateChanged(auth,async u=>{
+    unsub.forEach(f=>f());unsub=[];user=u;
+    if(!u){label('☁️ ซิงก์ข้ามเครื่อง');return;}
+    label('☁️ กำลังซิงก์…');
+    try{await fullSync();}catch(e){label('☁️ ซิงก์ไม่สำเร็จ');state('ผิดพลาด: '+(e.code||e.message));return;}
+    P.forEach(p=>unsub.push(ff.onSnapshot(ref(p),s=>{
+      if(!s.exists()||s.metadata.hasPendingWrites)return;const d=s.data(), loc=readLocal(p);
+      if(d.dev!==DEV&&(d.t||0)>((loc&&loc._t)||0)){applyRemote(p,d);lastSync=hm();label('☁️ ซิงก์แล้ว');}
+    },e=>label('☁️ ซิงก์ไม่สำเร็จ'))));
+  });
+}
 </script>
 </body>
 </html>
