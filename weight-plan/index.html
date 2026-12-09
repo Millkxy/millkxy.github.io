@@ -46,6 +46,16 @@ input,select,button,textarea{font-family:inherit}
 .msweek i{width:70%;height:6px;border-radius:3px;background:linear-gradient(90deg,#2e8b57 var(--p),#dfe7e2 var(--p))}
 .msi{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;border-bottom:1px solid #eef2ef;background:none;padding:11px 2px;font:inherit;font-size:15px;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .msi>span:last-child{flex:1;min-width:0}
+.xx{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--g2,#e6f4ec);border:1px dashed var(--g,#2e8b57)}
+.xxh{font-weight:700;margin-bottom:6px}.xxh small{font-weight:400;font-size:12px}
+.xxf{display:flex;gap:6px}.xxf select{flex:1;min-width:0}.xxf input{width:72px}
+.xx select,.xx input{font:inherit;font-size:16px;padding:7px 8px;border:1px solid #c9d6ce;border-radius:9px;background:#fff}
+#xxOther{width:100%;margin-top:6px}
+.xxb{border:0;border-radius:9px;background:var(--g,#2e8b57);color:#fff;font:inherit;font-weight:700;padding:0 14px;cursor:pointer}
+.xxr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:14.5px}.xxr span{flex:1}
+.xxr button{border:0;background:none;font-size:16px;cursor:pointer;padding:2px 6px}
+.xxt{margin-top:6px;font-size:13.5px}
+.mf td.xm{font-size:11.5px;color:var(--g,#2e8b57);font-weight:700}
 .msi small{display:block;color:#6b7a72;font-size:12.5px;margin-top:1px}
 .msi .cb{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #2e8b57;display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;transition:background .15s}
 .msi.ok .cb{background:#2e8b57}
@@ -368,7 +378,13 @@ details.rc[open]{background:var(--b2);border-radius:6px;padding:4px 8px}
     </div>
     <div class="msweek" id="msWeek"></div>
     <div id="msList"></div>
-    <div class="muted" id="msFoot" style="margin-top:6px;font-size:13px">แตะเพื่อติ๊ก · บันทึกอัตโนมัติ (ซิงก์ข้ามเครื่องถ้าล็อกอิน) · ติ๊กได้ 7/10 ก็เก่งแล้ว</div>
+    <div class="xx" id="xxBox">
+      <div class="xxh">➕ ออกกำลังกายเพิ่มวันนี้ <small class="muted">นอกจากที่แผนกำหนด · ไม่บังคับ เป็นโบนัส</small></div>
+      <div class="xxf"><select id="xxAct" aria-label="ชนิดการออกกำลังกาย"></select><input id="xxMin" type="number" inputmode="numeric" min="1" max="600" placeholder="นาที" aria-label="กี่นาที"><button id="xxAdd" class="xxb">บันทึก</button></div>
+      <input id="xxOther" type="text" maxlength="30" placeholder="ชื่อกิจกรรม (ถ้าเลือก อื่นๆ)" style="display:none">
+      <div id="xxList"></div>
+    </div>
+    <div class="muted" id="msFoot" style="margin-top:6px;font-size:13px">แตะเพื่อติ๊ก · บันทึกอัตโนมัติ (ซิงก์ข้ามเครื่องถ้าล็อกอิน) · ติ๊กได้ 70% ก็เก่งแล้ว</div>
   </div>
   <div class="grid g2">
     <div class="card"><h2>📝 รายการวันนี้</h2><div class="tblwrap"><table id="lgTbl"></table></div></div>
@@ -1289,7 +1305,6 @@ function printMissions(){
     const sched=arr=>DAYN.map((_,k)=>arr.includes(k)?box:off('พัก')).join('');
     let rows='';
     rows+=row('🍽','กินตามเป้า ~'+fmt(X.target)+' kcal',all());
-    rows+=row('🥗','ผักครึ่งจาน + โปรตีนทุกมื้อ',all());
     rows+=row('🧋','ไม่มีน้ำหวาน/ชานม/น้ำอัดลม',all());
     rows+=row('💧',`น้ำเปล่า ${water} แก้ว`,DAYN.map(()=>'<td class="wt">'+'○'.repeat(Math.min(water,12))+'</td>').join(''));
     rows+=row('🚶',`${E[2]} ${E[0]} นาที`,sched(WALKD[i]));
@@ -1298,7 +1313,8 @@ function printMissions(){
     rows+=row('🌙','เย็นเสร็จก่อน 2 ทุ่ม · นอน 7 ชม.',all());
     rows+=row('⭐','นิสัยใหม่: '+HABITS[i],all(),'hb');
     rows+=row('🎉','มื้อตามใจ (ไม่ต้องรู้สึกผิด)',DAYN.map((_,k)=>free.includes(k)?'<td><span class="bx"></span><small> ได้</small></td>':off('')).join(''));
-    rows+=row('✅','รวมติ๊กได้วันนี้',DAYN.map(()=>'<td class="sc">___/10</td>').join(''),'tot');
+    rows+=row('➕','ออกกำลังกายเพิ่ม (อะไร / กี่นาที)',DAYN.map(()=>'<td class="sc">______</td>').join(''));
+    rows+=row('✅','รวมติ๊กได้วันนี้',DAYN.map(()=>'<td class="sc">___/8</td>').join(''),'tot');
     return `<div class="wk">
       <div class="wh"><b>สัปดาห์ ${i+1}</b> <span class="ph p${p}">${['เดือน 1 · ปรับตัว','เดือน 2 · เข้าที่','เดือน 3 · เต็มแผน'][p-1]}</span>
         <span>${dfmt(dateOf(i))} – ${dfmt(dateOf(i,6))}</span>
@@ -1392,7 +1408,6 @@ function missionsOf(C,ds){
   const water=Math.round(C.w0*33/250), free=(phaseOf(wk)===1?[2,5]:[5]).includes(dow);
   const items=[
     {id:'eat',ic:'🍽',t:'กินตามเป้า ~'+fmt(X.target)+' kcal'},
-    {id:'veg',ic:'🥗',t:'ผักครึ่งจาน + โปรตีนทุกมื้อ'},
     {id:'nod',ic:'🧋',t:'ไม่มีน้ำหวาน/ชานม/น้ำอัดลม'},
     {id:'water',ic:'💧',t:`น้ำเปล่า ${water} แก้ว`,n:water},
     {id:'walk',ic:'🚶',t:`${E[2]} ${E[0]} นาที <span class="nsalt">หรือ 🎮 Switch Sports ${nsMinOf(wk)} นาที</span>`,rest:!WALKD[wk].includes(dow)},
@@ -1404,8 +1419,28 @@ function missionsOf(C,ds){
 }
 const msOk=(it,m)=>it.rest||(it.n?(m.water||0)>=it.n:!!m[it.id]);
 function msScore(C,ds){const o=missionsOf(C,ds);if(o.out)return null;const m=(S.ms&&S.ms[ds])||{};return {done:o.items.filter(it=>msOk(it,m)).length,all:o.items.length};}
+/* ---------- ออกกำลังกายเพิ่ม (โบนัส ไม่นับคะแนน) : S.ms[date].xx=[{a,min,k}] ---------- */
+const XEX=[['🚶 เดินเร็ว',4.3],['🏃 วิ่งเหยาะ',7.0],['🚴 ปั่นจักรยาน',6.0],['🏊 ว่ายน้ำ',6.0],['💃 เต้น / แอโรบิก',6.5],['🪢 กระโดดเชือก',10.0],['🪜 ขึ้นลงบันได',8.0],
+  ['🏋️ เวท / บอดี้เวท',3.5],['🧘 โยคะ / ยืดเหยียด',2.5],['🎮 Switch Sports',4.0],['🏸 แบด / ฟุตบอล / กีฬาอื่น',6.0],['🧹 ทำงานบ้าน / ทำสวน',3.3],['✏️ อื่นๆ',4.0]];
+const xxMin=m=>(m&&m.xx||[]).reduce((a,x)=>a+(+x.min||0),0), xxKcal=m=>(m&&m.xx||[]).reduce((a,x)=>a+(+x.k||0),0);
+function renderXX(C,ds){
+  const m=(S.ms&&S.ms[ds])||{}, L=m.xx||[];
+  if(!$('xxAct').options.length){$('xxAct').innerHTML=XEX.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+    $('xxAct').onchange=()=>{$('xxOther').style.display=+$('xxAct').value===XEX.length-1?'':'none';};}
+  $('xxList').innerHTML=L.map((x,i)=>`<div class="xxr"><span>${esc(x.a)} · <b>${x.min} นาที</b> <small class="muted">≈ ${x.k} kcal</small></span><button data-i="${i}" aria-label="ลบ">✕</button></div>`).join('')+
+    (L.length?`<div class="xxt">รวมวันนี้ <b>${xxMin(m)} นาที</b> · เผาเพิ่ม ≈ <b>${xxKcal(m)} kcal</b> 👏</div>`:'<div class="muted xxt">ยังไม่มี — ถ้าวันนี้ได้ขยับเพิ่ม เลือกชนิด ใส่นาที แล้วกดบันทึก</div>');
+  const setX=f=>{S.ms=S.ms||{};const x=S.ms[ds]=Object.assign({},S.ms[ds]);x.xx=(x.xx||[]).slice();f(x.xx);if(!x.xx.length)delete x.xx;save();const C2=calc();renderMission(C2);renderMF(C2);};
+  $('xxList').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>setX(a=>a.splice(+b.dataset.i,1)));
+  $('xxAdd').onclick=()=>{
+    const min=Math.round(+$('xxMin').value||0);if(min<=0||min>600){$('xxMin').focus();return;}
+    const i=+$('xxAct').value, e=XEX[i], oth=$('xxOther').value.trim();
+    const a=i===XEX.length-1&&oth?'✏️ '+oth.slice(0,30):e[0];
+    setX(arr=>arr.push({a,min,k:nsKcal(e[1],nsKg(C),min)}));$('xxMin').value='';$('xxOther').value='';
+  };
+}
 function renderMission(C){
   const ds=$('lgDate').value, o=missionsOf(C,ds), m=(S.ms&&S.ms[ds])||{};
+  renderXX(C,ds);
   const d=new Date(ds+'T00:00:00');
   $('msDay').textContent=`· ${dayName(d)} ${dfmt(d)}`+(o.out?'':` · สัปดาห์ ${o.wk+1}`);
   if(o.out){$('msScore').textContent='';$('msWeek').innerHTML='';
@@ -1448,6 +1483,7 @@ function renderMF(C){
       return `<td><button class="mc${d.m[it.id]?' ok':''}" data-d="${d.dk}" data-id="${it.id}">${d.m[it.id]?'✓':''}</button></td>`;
     }).join('')+'</tr>';
   });
+  h+=`<tr><td class="lb">➕ ออกกำลังเพิ่ม (นาที)</td>${days.map(d=>{const n=xxMin(d.m);return `<td class="xm" title="${(d.m.xx||[]).map(x=>esc(x.a)+' '+x.min+' นาที').join(', ')}">${n?n:''}</td>`;}).join('')}</tr>`;
   h+=`<tr><td class="lb">🎉 มื้อตามใจ</td>${days.map(d=>d.o.free?`<td><button class="mc fr${d.m.free?' ok':''}" data-d="${d.dk}" data-id="free">${d.m.free?'✓':''}</button></td>`:'<td class="rest"></td>').join('')}</tr>`;
   let tot=0,all=0;
   h+=`<tr class="tot"><td class="lb">✅ รวม</td>${days.map(d=>{const s=msScore(C,d.dk);const has=Object.values(d.m).some(Boolean);tot+=has?s.done:0;all+=s.all;return `<td class="${has&&s.done>=Math.ceil(s.all*.7)?'good':''}">${has?s.done:'·'}</td>`;}).join('')}</tr>`;
