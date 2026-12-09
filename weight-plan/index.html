@@ -943,19 +943,44 @@ const DAYN=['จันทร์','อังคาร','พุธ','พฤหั�
 const SRCN={shop:'ร้าน',['711']:'7-11',home:'ทำเอง'};
 
 /* ---------------- state ---------------- */
-/* ---------- 2 profiles (each person keeps own data) ---------- */
+/* ---------- profiles: add / remove people (each person keeps own data) ---------- */
 if(!localStorage.getItem('wl3m_p1')&&localStorage.getItem('wl3m_v1'))localStorage.setItem('wl3m_p1',localStorage.getItem('wl3m_v1'));
-const ACT=localStorage.getItem('wl3m_active')==='2'?'2':'1';
+/* รายชื่อคน: wl3m_list = {ids:['1','2',...], t} (t = เวลาแก้ล่าสุด ใช้ตอนซิงก์) */
+function wpList(){try{const l=JSON.parse(localStorage.getItem('wl3m_list')||'null');if(l&&Array.isArray(l.ids)&&l.ids.length)return l;}catch(e){}return {ids:['1','2'],t:0};}
+function wpSetList(ids){const l={ids:ids.map(String),t:Date.now()};localStorage.setItem('wl3m_list',JSON.stringify(l));return l;}
+window.wpList=wpList;
+const PCOL=[['🟢','#2e8b57','#e6f4ec','#1f5e3d,#2e8b57 60%,#47a873'],['🔵','#2b6cb0','#e8f0fb','#1f4f86,#2b6cb0 60%,#4a8fd6'],['🟣','#7b4bb7','#f1eafb','#4f2c80,#7b4bb7 60%,#9b6fd3'],['🟠','#d0691a','#fdf0e4','#97470d,#d0691a 60%,#e98d45'],['🔴','#c0394b','#fbe8eb','#8a2434,#c0394b 60%,#d9606f'],['🟤','#8a5a3b','#f5ece5','#5e3b25,#8a5a3b 60%,#a97a5a'],['⚫','#3d4a5c','#e9edf2','#232c38,#3d4a5c 60%,#5d6b80']];
+const pcol=p=>PCOL[(parseInt(p,10)-1)%PCOL.length];
+const ACT=(()=>{const ids=wpList().ids,a=localStorage.getItem('wl3m_active');return ids.includes(a)?a:ids[0];})();
+window.WP_ACT=ACT;
 const KEY='wl3m_p'+ACT;
 if(ACT==='2')document.body.classList.add('p2');
+else if(ACT!=='1'){const c=pcol(ACT),st=document.createElement('style');st.textContent=`body{--g:${c[1]};--g2:${c[2]}}body header{background:linear-gradient(120deg,${c[3]})}`;document.head.appendChild(st);}
 function profName(p){try{return (JSON.parse(localStorage.getItem('wl3m_p'+p)||'{}').name)||('คนที่ '+p);}catch(e){return 'คนที่ '+p;}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+async function wpListChanged(job){try{await Promise.race([Promise.all([job&&job(),window.wpPushList&&window.wpPushList()]),new Promise(r=>setTimeout(r,4000))]);}catch(e){}location.reload();}
 function renderPbar(){
-  document.getElementById('pbar').innerHTML=['1','2'].map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${p==='1'?'🟢':'🔵'} ${profName(p)}</button>`).join('')+'<button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button><button class="ren" id="pvTop" title="เปิดฟอร์มมิชชั่น (ติ๊กได้)">📋 ฟอร์มมิชชั่น</button><button class="ren" id="syncBtn" title="ซิงก์ข้อมูลข้ามเครื่อง">'+(window.wpSyncLabel||'☁️ ซิงก์ข้ามเครื่อง')+'</button>';
+  const ids=wpList().ids;
+  document.getElementById('pbar').innerHTML=ids.map(p=>`<button data-p="${p}" class="${p===ACT?'on':''}">${pcol(p)[0]} ${esc(profName(p))}</button>`).join('')+'<button class="ren" id="addBtn" title="เพิ่มคนใหม่">➕ เพิ่มคน</button><button class="ren" id="renBtn" title="เปลี่ยนชื่อ">✏️ เปลี่ยนชื่อ</button>'+(ids.length>1?'<button class="ren" id="delBtn" title="ลบคนนี้ออกจากรายชื่อ">🗑️ ลบคนนี้</button>':'')+'<button class="ren" id="pvTop" title="เปิดฟอร์มมิชชั่น (ติ๊กได้)">📋 ฟอร์มมิชชั่น</button><button class="ren" id="syncBtn" title="ซิงก์ข้อมูลข้ามเครื่อง">'+(window.wpSyncLabel||'☁️ ซิงก์ข้ามเครื่อง')+'</button>';
   document.getElementById('syncBtn').onclick=()=>window.wpSyncOpen?window.wpSyncOpen():alert('ระบบซิงก์ยังโหลดไม่เสร็จ หรือไม่มีอินเทอร์เน็ต');
   document.querySelectorAll('#pbar button[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p===ACT)return;localStorage.setItem('wl3m_active',b.dataset.p);location.reload();});
   document.getElementById('renBtn').onclick=()=>{const n=prompt('ชื่อของคนนี้',profName(ACT));if(n&&n.trim()){S.name=n.trim().slice(0,20);save();renderPbar();document.title='แผนลดน้ำหนัก · '+S.name;}};
+  document.getElementById('addBtn').onclick=()=>{
+    const n=prompt('ชื่อคนที่จะเพิ่ม');if(!n||!n.trim())return;
+    const cur=wpList().ids, id=String(Math.max(0,...cur.map(x=>parseInt(x,10)||0))+1);
+    localStorage.setItem('wl3m_p'+id,JSON.stringify({name:n.trim().slice(0,20),_t:Date.now()}));
+    wpSetList([...cur,id]);localStorage.setItem('wl3m_active',id);
+    wpListChanged(()=>window.wpPushP&&window.wpPushP(id));
+  };
+  const del=document.getElementById('delBtn');
+  if(del)del.onclick=()=>{
+    if(!confirm(`ลบ "${profName(ACT)}" และข้อมูลทั้งหมดของคนนี้?\n(ลบแล้วกู้คืนไม่ได้)`))return;
+    const rest=wpList().ids.filter(x=>x!==ACT);
+    wpSetList(rest);localStorage.removeItem(KEY);localStorage.setItem('wl3m_active',rest[0]);
+    wpListChanged(()=>window.wpDelP&&window.wpDelP(ACT));
+  };
 }
-document.querySelector('meta[name="theme-color"]').content=ACT==='2'?'#2b6cb0':'#2e8b57';
+document.querySelector('meta[name="theme-color"]').content=ACT==='1'?'#2e8b57':pcol(ACT)[1];
 let S=JSON.parse(localStorage.getItem(KEY)||'{}');
 S.actual=S.actual||{}; S.seed=S.seed||0; S.week=S.week||1;
 const $=id=>document.getElementById(id);
@@ -1643,7 +1668,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <div class="modal" id="syncModal"><div class="box">
   <h3>☁️ ซิงก์ข้อมูลข้ามเครื่อง</h3>
   <div id="syncIn">
-    <p class="muted" style="margin:0 0 10px">ล็อกอินด้วยบัญชีเดียวกับแอป jod_money แล้วข้อมูลของทั้ง 2 คนจะตรงกันทุกเครื่องที่ล็อกอิน</p>
+    <p class="muted" style="margin:0 0 10px">ล็อกอินด้วยบัญชีเดียวกับแอป jod_money แล้วข้อมูลของทุกคนในรายชื่อจะตรงกันทุกเครื่องที่ล็อกอิน</p>
     <input id="syEmail" type="email" autocomplete="username" placeholder="อีเมล">
     <input id="syPw" type="password" autocomplete="current-password" placeholder="รหัสผ่าน">
     <div class="row"><button class="btn" id="syLogin">ล็อกอิน</button><button class="btn ghost" data-close>ยกเลิก</button></div>
@@ -1659,9 +1684,10 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 <script type="module">
 const V='11.0.2', B=`https://www.gstatic.com/firebasejs/${V}/`;
 const cfg={apiKey:"AIzaSyAILjsLu9Vxt36LynHIUhkx5ARRELZHt3c",authDomain:"jod-money-2e38e.firebaseapp.com",projectId:"jod-money-2e38e",storageBucket:"jod-money-2e38e.firebasestorage.app",messagingSenderId:"125489309822",appId:"1:125489309822:web:7e2d8f3fb32cf61738102f"};
-const $=id=>document.getElementById(id), P=['1','2'], LK=p=>'wl3m_p'+p;
+const $=id=>document.getElementById(id), LK=p=>'wl3m_p'+p;
+let P=window.wpList().ids;
 const DEV=localStorage.getItem('wl3m_dev')||(()=>{const d=Math.random().toString(36).slice(2,10);localStorage.setItem('wl3m_dev',d);return d;})();
-const ACT=localStorage.getItem('wl3m_active')==='2'?'2':'1';
+const ACT=window.WP_ACT;
 const readLocal=p=>{try{return JSON.parse(localStorage.getItem(LK(p))||'null');}catch(e){return null;}};
 const hm=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
 function label(t){window.wpSyncLabel=t;const b=$('syncBtn');if(b)b.textContent=t;const m=$('mfSync');if(m)m.textContent=user?' · ☁️ ซิงก์ข้ามเครื่องอยู่':' · ⚠️ ยังไม่ได้ล็อกอินซิงก์ — ข้อมูลอยู่ในเครื่องนี้เท่านั้น';}
@@ -1691,15 +1717,24 @@ function applyRemote(p,d){
 }
 async function fullSync(){
   let reload=false;
+  /* รายชื่อคน: ใครแก้ล่าสุดชนะ */
+  const ls=await ff.getDoc(LREF()), loc0=window.wpList(), rlt=ls.exists()?ls.data().t||0:0;
+  if(rlt>(loc0.t||0)){const ids=JSON.parse(ls.data().ids);localStorage.setItem('wl3m_list',JSON.stringify({ids,t:rlt}));if(ids.join()!==P.join())reload=true;P=ids;}
+  else if((loc0.t||0)>rlt)await pushList();
   for(const p of P){
     const snap=await ff.getDoc(ref(p)), loc=readLocal(p);
     const rt=snap.exists()?snap.data().t||0:0, lt=loc?(loc._t||1):0;
     if(rt>lt){localStorage.setItem(LK(p),snap.data().data);if(p===ACT)reload=true;}
     else if(lt>rt)await push(p);
   }
-  lastSync=hm();label('☁️ ซิงก์แล้ว');state('ซิงก์ล่าสุด '+lastSync+' · ทั้ง 2 คน');
+  lastSync=hm();label('☁️ ซิงก์แล้ว');state('ซิงก์ล่าสุด '+lastSync+' · ทั้ง '+P.length+' คน');
   if(reload)location.reload();else window.renderPbar&&renderPbar();
 }
+const LREF=()=>ff.doc(db,'users',user.uid,'weightplan','list');
+async function pushList(){if(!user)return;const l=window.wpList();await ff.setDoc(LREF(),{ids:JSON.stringify(l.ids),t:l.t||1,dev:DEV});}
+window.wpPushList=pushList;
+window.wpPushP=p=>push(p);
+window.wpDelP=async p=>{if(user)try{await ff.deleteDoc(ref(p));}catch(e){}};
 if(auth){
   window.wpSyncOpen=()=>{$('syErr').textContent='';$('syncIn').style.display=user?'none':'';$('syncOut').style.display=user?'':'none';if(user){$('syWho').textContent=user.email;state(lastSync?'ซิงก์ล่าสุด '+lastSync:'');}modal.classList.add('on');};
   $('syLogin').onclick=async()=>{$('syErr').textContent='';try{await fa.signInWithEmailAndPassword(auth,$('syEmail').value.trim(),$('syPw').value);$('syPw').value='';modal.classList.remove('on');}
@@ -1713,6 +1748,10 @@ if(auth){
     if(!u){label('☁️ ซิงก์ข้ามเครื่อง');return;}
     label('☁️ กำลังซิงก์…');
     try{await fullSync();}catch(e){label('☁️ ซิงก์ไม่สำเร็จ');state('ผิดพลาด: '+(e.code||e.message));return;}
+    unsub.push(ff.onSnapshot(LREF(),s=>{
+      if(!s.exists()||s.metadata.hasPendingWrites)return;const d=s.data();
+      if(d.dev!==DEV&&(d.t||0)>(window.wpList().t||0)){localStorage.setItem('wl3m_list',JSON.stringify({ids:JSON.parse(d.ids),t:d.t}));location.reload();}
+    },e=>label('☁️ ซิงก์ไม่สำเร็จ')));
     P.forEach(p=>unsub.push(ff.onSnapshot(ref(p),s=>{
       if(!s.exists()||s.metadata.hasPendingWrites)return;const d=s.data(), loc=readLocal(p);
       if(d.dev!==DEV&&(d.t||0)>((loc&&loc._t)||0)){applyRemote(p,d);lastSync=hm();label('☁️ ซิงก์แล้ว');}
