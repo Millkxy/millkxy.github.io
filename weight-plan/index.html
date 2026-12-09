@@ -65,6 +65,9 @@ input,select,button,textarea{font-family:inherit}
 .glass{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
 .glass button{border:0;background:#eef2ef;border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;filter:grayscale(1);opacity:.45;padding:0}
 .glass button.f{filter:none;opacity:1;background:#e3f0fb}
+.glass .gl{display:flex;flex-direction:column;align-items:center;width:40px}
+.glass .gt{font-size:10px;color:#3a6f9e;cursor:pointer;line-height:1.3;text-decoration:underline dotted;font-variant-numeric:tabular-nums}
+.wlast{display:block;font-size:12px;color:#3a6f9e;margin-top:4px}
 .nsalt{display:block;font-size:11.5px;color:#6b7a72;font-weight:400}
 .mfnav{display:flex;gap:6px;margin:10px 0 6px}
 .mfnav select{flex:1;min-width:0}
@@ -1417,6 +1420,13 @@ function missionsOf(C,ds){
     {id:'habit',ic:'⭐',t:'นิสัยใหม่: '+HABITS[wk]}];
   return {wk,dow,items,free,X};
 }
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+// น้ำ: x.water = จำนวนแก้ว, x.wt = เวลาที่กดแต่ละแก้ว ["HH:MM",...] ('' = ไม่ทราบเวลา)
+function setWater(x,n,stamp){const w=x.water||0,t=(x.wt||[]).slice(0,n);for(let j=t.length;j<n;j++)t.push(stamp&&j>=w?nowHM():'');x.water=n;if(n&&t.some(Boolean))x.wt=t;else delete x.wt;}
+function wLast(m,ds){const t=(m.wt||[]).filter(Boolean);if(!t.length)return '';const last=t.slice().sort().pop();
+  let ago='';if(ds===ymd(new Date())){const [h,mi]=last.split(':').map(Number),d=new Date(),min=d.getHours()*60+d.getMinutes()-(h*60+mi);
+    if(min>=0)ago=min<60?` · ผ่านมา ${min} นาที`:` · ผ่านมา ${Math.floor(min/60)} ชม. ${min%60} นาที`+(min>=120?' — ได้เวลาดื่มอีกแก้วแล้ว 💧':'');}
+  return `<span class="wlast">🕒 ดื่มล่าสุด ${last} น.${ago}</span>`;}
 const msOk=(it,m)=>it.rest||(it.n?(m.water||0)>=it.n:!!m[it.id]);
 function msScore(C,ds){const o=missionsOf(C,ds);if(o.out)return null;const m=(S.ms&&S.ms[ds])||{};return {done:o.items.filter(it=>msOk(it,m)).length,all:o.items.length};}
 /* ---------- ออกกำลังกายเพิ่ม (โบนัส ไม่นับคะแนน) : S.ms[date].xx=[{a,min,k}] ---------- */
@@ -1455,13 +1465,17 @@ function renderMission(C){
   const L=(S.log&&S.log[ds])||[], eaten=L.reduce((a,x)=>a+x.k*x.q,0);
   $('msList').innerHTML=o.items.map(it=>{
     if(it.rest)return `<div class="msi rest"><span class="cb">😴</span><span>${it.ic} ${it.t}<small>วันพักตามแผน — นับว่าผ่าน</small></span></div>`;
-    if(it.n){const w=m.water||0;return `<div class="msi${w>=it.n?' ok':''}"><span class="cb">${w>=it.n?'✓':''}</span><span>${it.ic} ${it.t} <b>${w}/${it.n}</b><span class="glass">${Array.from({length:it.n},(_,j)=>`<button data-w="${j+1}" class="${j<w?'f':''}" aria-label="แก้วที่ ${j+1}">💧</button>`).join('')}</span></span></div>`;}
+    if(it.n){const w=m.water||0;return `<div class="msi${w>=it.n?' ok':''}"><span class="cb">${w>=it.n?'✓':''}</span><span>${it.ic} ${it.t} <b>${w}/${it.n}</b><span class="glass">${Array.from({length:it.n},(_,j)=>`<button data-w="${j+1}" class="${j<w?'f':''}" aria-label="แก้วที่ ${j+1}">💧</button>`).map((s,j)=>`<span class="gl">${s}${j<w?`<small class="gt" data-j="${j}" title="แตะเพื่อแก้เวลา">${(m.wt||[])[j]||'--:--'}</small>`:''}</span>`).join('')}</span>${wLast(m,ds)}</span></div>`;}
     const hint=it.id==='eat'&&eaten?`<small>นับแคลวันนี้ได้ ${fmt(eaten)} kcal${eaten<=o.X.target*1.05?' — อยู่ในเป้า 👍':''}</small>`:'';
     return `<button class="msi${m[it.id]?' ok':''}" data-id="${it.id}"><span class="cb">${m[it.id]?'✓':''}</span><span>${it.ic} ${it.t}${hint}</span></button>`;
   }).join('')+(o.free?`<button class="msi free${m.free?' ok':''}" data-id="free"><span class="cb">${m.free?'✓':''}</span><span>🎉 มื้อตามใจวันนี้ (ไม่ต้องรู้สึกผิด)<small>ไม่นับคะแนน — ติ๊กไว้ดูว่าใช้แล้ว</small></span></button>`:'');
   const setM=f=>{S.ms=S.ms||{};S.ms[ds]=Object.assign({},S.ms[ds]);f(S.ms[ds]);save();const C2=calc();renderMission(C2);renderMF(C2);};
   $('msList').querySelectorAll('button.msi').forEach(b=>b.onclick=()=>setM(x=>{x[b.dataset.id]=!x[b.dataset.id];}));
-  $('msList').querySelectorAll('.glass button').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=+b.dataset.w;setM(x=>{x.water=(x.water===n?n-1:n);});});
+  $('msList').querySelectorAll('.glass button').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=+b.dataset.w;setM(x=>setWater(x,x.water===n?n-1:n,true));});
+  $('msList').querySelectorAll('.glass .gt').forEach(g=>g.onclick=e=>{e.stopPropagation();const j=+g.dataset.j,cur=((m.wt||[])[j])||nowHM();
+    const v=prompt(`เวลาที่ดื่มแก้วที่ ${j+1} (ชม:นาที)`,cur);if(v===null)return;const mt=v.trim().match(/^(\d{1,2})[:.](\d{2})$/);
+    if(!mt||+mt[1]>23||+mt[2]>59){alert('รูปแบบเวลา เช่น 08:30');return;}
+    setM(x=>{const t=(x.wt||[]).slice();while(t.length<(x.water||0))t.push('');t[j]=mt[1].padStart(2,'0')+':'+mt[2];x.wt=t;});});
 }
 /* ---------- ฟอร์มมิชชั่นแบบติ๊กได้ (ตารางรายสัปดาห์ เหมือนฟอร์มกระดาษ) ---------- */
 let MFW=null; // สัปดาห์ที่กำลังดู
@@ -1494,7 +1508,7 @@ function renderMF(C){
   $('mfW').onchange=()=>{S.actual[wk+1]=$('mfW').value;save();const C2=calc();renderTrack(C2);drawChart(C2);};
   $('mfTbl').querySelectorAll('button.mc').forEach(b=>b.onclick=()=>{
     const dk=b.dataset.d,id=b.dataset.id;S.ms=S.ms||{};const x=S.ms[dk]=Object.assign({},S.ms[dk]);
-    if(id==='water'){const n=+b.dataset.n;x.water=(x.water||0)>=n?0:n;}else x[id]=!x[id];
+    if(id==='water'){const n=+b.dataset.n;setWater(x,(x.water||0)>=n?0:n,false);}else x[id]=!x[id];
     save();const C2=calc();renderMF(C2);if($('lgDate').value===dk)renderMission(C2);
   });
   $('mfSync').textContent=window.wpSyncLabel&&/ซิงก์แล้ว|กำลัง|รอ/.test(window.wpSyncLabel)?' · ☁️ ซิงก์ข้ามเครื่องอยู่':' · ⚠️ ยังไม่ได้ล็อกอินซิงก์ — ข้อมูลอยู่ในเครื่องนี้เท่านั้น';
