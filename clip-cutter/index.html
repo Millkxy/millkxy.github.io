@@ -63,6 +63,11 @@
   .emo{display:flex;gap:3px;flex-wrap:wrap}
   .emo button{background:#fff5fa;border:1px solid var(--line);padding:2px 6px;font-size:15px;border-radius:8px;color:inherit}
   .sticky{position:sticky;top:12px}
+  .cg{display:grid;grid-template-columns:78px 1fr 34px;gap:4px 8px;align-items:center}
+  .cg>span{color:var(--muted);font-size:12px}
+  .cg input[type=range]{width:100%;accent-color:var(--pink)}
+  .cg b{font-size:12px;text-align:right;font-weight:500;color:var(--ink)}
+  .cg .sep{grid-column:1/-1;border-top:1px dashed var(--line);margin:3px 0}
   @media (max-width:1100px){main{grid-template-columns:1fr}.sticky{position:static}}
 </style>
 </head>
@@ -113,7 +118,7 @@
   </section>
 
   <section class="card sticky">
-    <h2>3. ตัวหนังสือหน้าแรก + ส่งออก</h2>
+    <h2>3. สีวิดีโอ + ตัวหนังสือหน้าแรก + ส่งออก</h2>
     <div class="editor">
       <div>
         <canvas id="pv" width="540" height="960"></canvas>
@@ -129,6 +134,14 @@
         <div class="msg" id="exMsg"></div>
       </div>
       <div>
+        <fieldset>
+          <legend>🎨 สีวิดีโอ (ทั้งคลิป)</legend>
+          <div class="cg" id="colorBox"></div>
+          <div class="row" style="margin-top:6px;justify-content:space-between">
+            <span class="hint">ดูผลได้ที่ภาพตัวอย่างทางซ้าย</span>
+            <button class="ghost small" id="btnColorReset">↺ สีเดิม</button>
+          </div>
+        </fieldset>
         <fieldset>
           <legend>ตั้งค่า</legend>
           <div class="grid2">
@@ -188,6 +201,7 @@ const OUT_W = 1080, OUT_H = 1920, FPS = 30;
 const SHOT_PATTERN = [1.5, 1.1, 1.8, 1.3, 2.0, 1.2, 1.6, 1.0, 1.9, 1.4];
 const S = {
   srcs: [], plan: [], bans: [], drops: [], mode: 'cover', busy: false, analyzed: false,
+  color: { b:0, c:0, s:0, w:0, sm:0, gl:0 },   // brightness, contrast, saturation, warm(+)/cool(-), skin smooth, skin glow
   text: { textDur: 4, lines: [
     {text:'Brand', emoji:'', font:'Great Vibes', size:180, fill:'#FFF4D6', stroke:'#4A2A1A', strokeW:9, shadow:true, x:0.5, y:0.20},
     {text:'ชื่อสินค้า', emoji:'💦', font:'Mitr', size:110, fill:'#F2B3EA', stroke:'#FFFFFF', strokeW:11, shadow:true, x:0.5, y:0.31},
@@ -225,10 +239,37 @@ function drawCover(ctx, src, W, H){
   const s = Math.max(W/sw, H/sh), w = sw*s, h = sh*s;
   ctx.drawImage(src, (W-w)/2, (H-h)/2, w, h);
 }
+/* colour grade (whole clip): CSS filter for brightness/contrast/saturation, then
+   skin smoothing = blurred copy blended 'lighten' (fills small dark spots, keeps highlights),
+   skin glow = soft warm-white 'screen' (lifts shadows more than highlights),
+   warm/cool = orange or blue 'soft-light' tint */
+function gradeFilter(){
+  const C = S.color, f = [];
+  if (C.b) f.push(`brightness(${1 + C.b/100})`);
+  if (C.c) f.push(`contrast(${1 + C.c/100})`);
+  if (C.s) f.push(`saturate(${1 + C.s/100})`);
+  return f.join(' ');
+}
 function drawVideo(ctx, src, W, H){
   const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   if (!sw || !sh) return;
+  const C = S.color, g = gradeFilter();
+  ctx.save();
+  if (g) ctx.filter = g;
+  const main = drawVideoRaw(ctx, src, W, H, sw, sh);
+  if (C.sm > 0){
+    ctx.filter = (g ? g + ' ' : '') + `blur(${(W*0.0065*C.sm/100).toFixed(2)}px)`;
+    ctx.globalCompositeOperation = 'lighten'; ctx.globalAlpha = 0.7*C.sm/100;
+    main();
+  }
+  ctx.filter = 'none'; ctx.globalAlpha = 1;
+  if (C.gl > 0){ ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,238,232,${(0.3*C.gl/100).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+  if (C.w){ ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = C.w > 0 ? `rgba(255,150,60,${(0.7*C.w/100).toFixed(3)})` : `rgba(60,140,255,${(-0.7*C.w/100).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+}
+// draws the frame (no grade); returns a function that redraws just the main picture (for smoothing)
+function drawVideoRaw(ctx, src, W, H, sw, sh){
   if (S.mode === 'blur' && sw/sh > W/H + 0.02){
     let tiny = tinyMap.get(ctx);
     if (!tiny){ tiny = document.createElement('canvas'); tiny.width = 54; tiny.height = 96; tinyMap.set(ctx, tiny); }
@@ -236,8 +277,11 @@ function drawVideo(ctx, src, W, H){
     tc.filter = 'blur(2px)'; drawCover(tc, src, 54, 96); tc.filter = 'none';
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = 0.85; ctx.drawImage(tiny, 0, 0, W, H); ctx.globalAlpha = 1;
-    const s = W/sw, h = sh*s; ctx.drawImage(src, 0, (H-h)/2, W, h);
-  } else drawCover(ctx, src, W, H);
+    const s = W/sw, h = sh*s, pic = () => ctx.drawImage(src, 0, (H-h)/2, W, h);
+    pic(); return pic;
+  }
+  const pic = () => drawCover(ctx, src, W, H);
+  pic(); return pic;
 }
 const easeOutBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
 function drawText(ctx, T, W, H, tRel, boxes){
@@ -467,6 +511,34 @@ async function renderShots(){
   drawPreview();
 }
 $('btnReset').onclick = () => { S.bans = []; S.drops = []; buildPlan(); };
+
+/* ---------- colour controls ---------- */
+const COLOR_CTL = [
+  ['b', 'ความสว่าง', -50, 50], ['c', 'คอนทราสต์', -50, 50], ['s', 'ความสดของสี', -100, 100],
+  ['w', 'โทน เย็น↔อุ่น', -50, 50], null, ['sm', 'ผิวเนียน', 0, 100], ['gl', 'ผิวใส สว่าง', 0, 100],
+];
+try { Object.assign(S.color, JSON.parse(localStorage.getItem('cc.color') || '{}')); } catch(e){}
+function colorChanged(final){
+  try { localStorage.setItem('cc.color', JSON.stringify(S.color)); } catch(e){}
+  if (!playing) drawPreview();
+  if (final && !playing && !S.busy && S.plan.length) renderShots();   // refresh thumbnails when the slider is released
+}
+function fillColorBox(){
+  const box = $('colorBox'); box.innerHTML = '';
+  COLOR_CTL.forEach(c => {
+    if (!c){ box.insertAdjacentHTML('beforeend', '<div class="sep"></div>'); return; }
+    const [k, label, lo, hi] = c, v = S.color[k];
+    box.insertAdjacentHTML('beforeend', `<span>${label}</span><input type="range" min="${lo}" max="${hi}" step="1" value="${v}" data-ck="${k}"><b>${v > 0 && lo < 0 ? '+' : ''}${v}</b>`);
+  });
+  box.querySelectorAll('input').forEach(inp => {
+    const out = inp.nextElementSibling;
+    inp.oninput = () => { const v = +inp.value; S.color[inp.dataset.ck] = v; out.textContent = (v > 0 && +inp.min < 0 ? '+' : '') + v; colorChanged(false); };
+    inp.onchange = () => colorChanged(true);
+    inp.ondblclick = () => { inp.value = 0; inp.oninput(); colorChanged(true); };   // double-click = back to 0
+  });
+}
+fillColorBox();
+$('btnColorReset').onclick = () => { Object.keys(S.color).forEach(k => S.color[k] = 0); fillColorBox(); colorChanged(true); };
 
 /* ---------- text editor ---------- */
 $('preset').innerHTML = '<option value="">— เลือกชุดสี —</option>' + PRESETS.map((p, i) => `<option value="${i}">${p.n}</option>`).join('');
