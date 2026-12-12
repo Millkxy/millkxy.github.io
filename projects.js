@@ -49,6 +49,23 @@ window.PROJECTS = [
     }
   },
   {
+    url: "clip-cutter/",
+    preview: "web",
+    theme: "light",
+    th: {
+      eyebrow: "เครื่องมือตัดวิดีโอ",
+      title: "ตัดคลิปรีวิวสั้นอัตโนมัติ",
+      desc: "ใส่คลิปรีวิวสินค้า แล้วเว็บจะตัดฉับๆ ให้เหลือคลิปแนวตั้ง 15–60 วิ พร้อมตัวหนังสือน่ารักๆ หน้าแรก ส่งออกเป็น MP4 ประมวลผลในเครื่อง ใช้บนคอมด้วย Chrome หรือ Edge",
+      open: "เปิดใช้งาน"
+    },
+    en: {
+      eyebrow: "Video tool",
+      title: "Quick Review Clip Cutter",
+      desc: "Drop in product-review footage and get one snappy 15–60 s vertical clip with a cute title card, exported as MP4. Runs in your browser (Chrome or Edge on desktop).",
+      open: "Open"
+    }
+  },
+  {
     kind: "app",              // แสดงในหมวด "แอป" (ไม่ใช่ "ผลงาน")
     icon: "weight-plan/icon-192.png",
     url: "weight-plan/",
