@@ -45,7 +45,9 @@
   .shot.cur{border-color:var(--pink)}
   .shot canvas{width:100%;aspect-ratio:9/16;border-radius:8px;display:block;background:#eee}
   .shot .t{font-size:11px;line-height:1.3;margin-top:3px}
-  .shot .re{position:absolute;top:7px;right:7px;padding:2px 6px;font-size:12px;background:rgba(255,255,255,.9);color:var(--ink);border:1px solid var(--line)}
+  .shot .re,.shot .del{position:absolute;top:7px;right:7px;padding:2px 6px;font-size:12px;background:rgba(255,255,255,.9);color:var(--ink);border:1px solid var(--line)}
+  .shot .del{right:auto;left:7px;color:#d0365b;font-weight:700}
+  .shot .del:hover{background:#d0365b;color:#fff;border-color:#d0365b}
   .empty{color:var(--muted);text-align:center;padding:30px 10px}
   .editor{display:grid;grid-template-columns:270px 1fr;gap:14px}
   #pv{width:270px;aspect-ratio:9/16;border-radius:14px;background:#222;display:block;cursor:grab;touch-action:none}
@@ -105,7 +107,7 @@
         <h2 style="margin:0;flex:1">2. ช็อตที่เลือก <span id="shotInfo" class="hint"></span></h2>
         <button class="ghost small" id="btnReset" disabled>↺ กลับเป็นแบบอัตโนมัติ</button>
       </div>
-      <div class="hint">คลิกช็อตเพื่อดูตัวอย่างจากตรงนั้น · กด 🔄 เพื่อเปลี่ยนช็อตนั้นเป็นช่วงอื่น</div>
+      <div class="hint">คลิกช็อตเพื่อดูตัวอย่างจากตรงนั้น · กด 🔄 เพื่อเปลี่ยนช็อตนั้นเป็นช่วงอื่น · กด ✕ เพื่อลบช็อตที่ไม่ใช้ (คลิปจะสั้นลง)</div>
       <div id="shots"><div class="empty">กด "ตัดอัตโนมัติ" แล้วช็อตจะขึ้นตรงนี้</div></div>
     </div>
   </section>
@@ -185,7 +187,7 @@ const EMOJIS = ['💦','✨','💗','🌸','🎀','💄','🫧','⭐','🍓','�
 const OUT_W = 1080, OUT_H = 1920, FPS = 30;
 const SHOT_PATTERN = [1.5, 1.1, 1.8, 1.3, 2.0, 1.2, 1.6, 1.0, 1.9, 1.4];
 const S = {
-  srcs: [], plan: [], bans: [], mode: 'cover', busy: false, analyzed: false,
+  srcs: [], plan: [], bans: [], drops: [], mode: 'cover', busy: false, analyzed: false,
   text: { textDur: 4, lines: [
     {text:'Brand', emoji:'', font:'Great Vibes', size:180, fill:'#FFF4D6', stroke:'#4A2A1A', strokeW:9, shadow:true, x:0.5, y:0.20},
     {text:'ชื่อสินค้า', emoji:'💦', font:'Mitr', size:110, fill:'#F2B3EA', stroke:'#FFFFFF', strokeW:11, shadow:true, x:0.5, y:0.31},
@@ -309,14 +311,14 @@ function sourcesChanged(){
   });
   const tot = S.srcs.reduce((a, s) => a + s.dur, 0);
   $('btnCut').disabled = !S.srcs.length || S.busy;
-  S.plan = []; S.bans = []; renderShots();
+  S.plan = []; S.bans = []; S.drops = []; renderShots();
   if (S.srcs.length) setMsg(`${S.srcs.length} ไฟล์ · รวม ${fmt(tot)} — กด "ตัดอัตโนมัติ"`);
   else setMsg('ยังไม่ได้ใส่คลิป');
 }
 function setMsg(t, err){ const m = $('anMsg'); m.textContent = t; m.classList.toggle('err', !!err); }
 
 /* ---------- analysis ---------- */
-$('tLen').oninput = e => { $('tLenLbl').textContent = e.target.value; if (S.plan.length){ buildPlan(); } };
+$('tLen').oninput = e => { $('tLenLbl').textContent = e.target.value; if (S.analyzed){ S.drops = []; buildPlan(); } };   // slots move when the length changes
 $('mode').onchange = e => { S.mode = e.target.value; renderShots(); drawPreview(); };
 
 async function analyzeSource(s, done, total){
@@ -366,7 +368,7 @@ $('btnCut').onclick = async () => {
       if (a.br < 25) sc *= 0.3;                    // too dark
       a.score = sc;
     }));
-    S.bans = []; S.analyzed = true;
+    S.bans = []; S.drops = []; S.analyzed = true;
     $('anBar').style.width = '100%';
     await Promise.all([...new Set(S.text.lines.map(l => l.font))].map(ensureFont));
     buildPlan();
@@ -390,7 +392,8 @@ function buildPlan(){
   const plan = [];
   if (U <= T + 0.5){
     // not enough footage: use everything, in pieces
-    usable.forEach(u => { for (let t = u.a; t < u.b - 0.2; t += 2) plan.push({si:S.srcs.indexOf(u.s), a:t, b:Math.min(u.b, t + 2)}); });
+    let slot = 0;
+    usable.forEach(u => { for (let t = u.a; t < u.b - 0.2; t += 2, slot++) if (!S.drops.includes(slot)) plan.push({si:S.srcs.indexOf(u.s), a:t, b:Math.min(u.b, t + 2), slot}); });
   } else {
     const N = lens.length, slice = U / N;
     // map usable timeline position -> (source, time)
@@ -418,12 +421,15 @@ function buildPlan(){
       for (let w = 1; !best && w <= 4; w++) best = search(g0 - slice*w, g1 + slice*w, L, gMin);   // widen if nothing fits
       if (!best) best = search(0, U, L, gMin);
       if (!best) best = search(0, U, Math.max(0.6, L*0.6), gMin);
-      if (best){ plan.push(best); gMin = best.gEnd; }
+      if (best){ gMin = best.gEnd; if (!S.drops.includes(i)){ best.slot = i; plan.push(best); } }   // deleted slot: keeps its place in time, left out of the clip
     }
   }
   S.plan = plan;
   renderShots();
   const tot = plan.reduce((x, p) => x + p.b - p.a, 0);
+  const nd = S.drops.length;
+  if (!plan.length && nd) return setMsg('ลบช็อตออกหมดแล้ว — กด "↺ กลับเป็นแบบอัตโนมัติ" เพื่อเอาคืน', true);
+  if (nd) return setMsg(`✂ ลบไป ${nd} ช็อต · เหลือ ${plan.length} ช็อต รวม ${tot.toFixed(1)} วินาที`);
   setMsg(U <= T + 0.5
     ? `⚠ ฟุตเทจรวมมีแค่ ${tot.toFixed(1)} วิ ไม่ถึง ${T} วิ เลยใช้ทั้งหมด`
     : tot < T - 0.3
@@ -436,16 +442,17 @@ async function renderShots(){
   const box = $('shots');
   const tot = S.plan.reduce((x, p) => x + p.b - p.a, 0);
   $('shotInfo').textContent = S.plan.length ? `(${S.plan.length} ช็อต · ${tot.toFixed(1)} วิ)` : '';
-  $('btnReset').disabled = !S.bans.length;
+  $('btnReset').disabled = !S.bans.length && !S.drops.length;
   $('btnPlay').disabled = $('btnExport').disabled = !S.plan.length || S.busy;
-  if (!S.plan.length){ box.innerHTML = '<div class="empty">กด "ตัดอัตโนมัติ" แล้วช็อตจะขึ้นตรงนี้</div>'; drawPreview(); return; }
+  if (!S.plan.length){ box.innerHTML = '<div class="empty">' + (S.drops.length ? 'ลบช็อตออกหมดแล้ว' : 'กด "ตัดอัตโนมัติ" แล้วช็อตจะขึ้นตรงนี้') + '</div>'; drawPreview(); return; }
   box.innerHTML = '';
   S.plan.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'shot';
-    d.innerHTML = `<canvas width="108" height="192"></canvas><button class="re" title="เปลี่ยนเป็นช่วงอื่น">🔄</button>
+    d.innerHTML = `<canvas width="108" height="192"></canvas><button class="del" title="ลบช็อตนี้ (ไม่ใช้)">✕</button><button class="re" title="เปลี่ยนเป็นช่วงอื่น">🔄</button>
       <div class="t"><b>${i+1}</b> · ไฟล์ ${p.si+1} @ ${fmt(p.a)}<br><span class="hint">${(p.b-p.a).toFixed(1)} วิ</span></div>`;
     d.onclick = () => playFrom(i);
     d.querySelector('.re').onclick = e => { e.stopPropagation(); S.bans.push({si:p.si, a:p.a, b:p.b}); buildPlan(); };
+    d.querySelector('.del').onclick = e => { e.stopPropagation(); if (playing) stopPreview(); S.drops.push(p.slot); curShot = 0; buildPlan(); };
     box.appendChild(d); p.el = d;
   });
   // thumbnails (one seek per shot, sequential)
@@ -459,7 +466,7 @@ async function renderShots(){
   }
   drawPreview();
 }
-$('btnReset').onclick = () => { S.bans = []; buildPlan(); };
+$('btnReset').onclick = () => { S.bans = []; S.drops = []; buildPlan(); };
 
 /* ---------- text editor ---------- */
 $('preset').innerHTML = '<option value="">— เลือกชุดสี —</option>' + PRESETS.map((p, i) => `<option value="${i}">${p.n}</option>`).join('');
