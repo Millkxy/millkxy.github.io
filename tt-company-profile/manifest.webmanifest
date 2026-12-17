@@ -1,0 +1,22 @@
+{
+  "id": "/tt-company-profile/",
+  "name": "T.T. Tools and Parts",
+  "short_name": "T.T. Tools",
+  "description": "เครื่องมือตัดเฉือนโลหะ ทูลพิเศษตามแบบงาน และโปรแกรมคำนวณรอบ/ฟีด",
+  "lang": "th",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1c3d",
+  "theme_color": "#0e1c3d",
+  "icons": [
+    { "src": "img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "คำนวณรอบ/ฟีด", "url": "./calculator.html", "icons": [{ "src": "img/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "ขอใบเสนอราคา", "url": "./index.html#quote", "icons": [{ "src": "img/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

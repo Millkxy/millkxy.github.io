@@ -1,0 +1,14 @@
+/* Home-screen app: keep bars and buttons clear of the phone's status bar, notch and home indicator.
+   In a normal browser window these insets are 0, so nothing changes. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+@media screen{
+  .wrap{padding-left:max(20px,var(--sal));padding-right:max(20px,var(--sar))}
+  .nav{padding-top:var(--sat)}
+  .nav+main .hero{padding-top:calc(150px + var(--sat))}
+  #skip{bottom:calc(20px + var(--sab));right:calc(20px + var(--sar))}
+  .top{padding-top:var(--sat)}
+  .page-calc::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);background:#0e1c3d;z-index:45}
+  .webbar,.bar{padding-top:calc(10px + var(--sat))!important;padding-left:max(10px,var(--sal))!important;padding-right:max(10px,var(--sar))!important}
+}
+@media screen and (max-width:980px){ .nav .links{top:calc(68px + var(--sat))} }
+@media screen and (max-width:900px){ .nav+main .hero{padding-top:calc(120px + var(--sat))} }

@@ -2,7 +2,14 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1c3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="T.T. Tools">
+<link rel="apple-touch-icon" sizes="180x180" href="img/app/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>แคตตาล็อก</title>
 <link rel="icon" href="img/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,6 +28,7 @@ iframe{flex:1;width:100%;border:0}
 .big a{display:inline-block;background:#1a7fd9;color:#fff;border-radius:999px;padding:15px 26px;font-weight:500;text-decoration:none}
 @media (max-width:560px){.bar{padding:8px 10px;gap:8px}.bar b{order:3;flex-basis:100%;font-size:14px}.bar .lang{margin-left:auto}.bar a{font-size:13px;padding:9px 12px}}
 </style>
+<link rel="stylesheet" href="app.css">
 <script src="lang.js"></script>
 </head>
 <body>
@@ -47,5 +55,6 @@ iframe{flex:1;width:100%;border:0}
   var v=document.createElement('iframe'); v.src=url; v.title=c[0]; document.body.append(v);
 })();
 </script>
+<script src="app.js"></script>
 </body>
 </html>

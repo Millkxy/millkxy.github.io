@@ -2,7 +2,14 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1c3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="T.T. Tools">
+<link rel="apple-touch-icon" sizes="180x180" href="img/app/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>คำนวณรอบและฟีด — T.T. Tools and Parts</title>
 <meta name="description" content="โปรแกรมคำนวณความเร็วรอบและอัตราป้อน งานกัด เจาะ กลึง และต๊าป กรอกเงื่อนไขเองได้ โดย T.T. Tools and Parts">
 <link rel="icon" href="img/logo.png">
@@ -109,9 +116,10 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
   #sheet .n{font-size:10pt;color:#444;margin-top:14px}
 }
 </style>
+<link rel="stylesheet" href="app.css">
 <script src="lang.js"></script>
 </head>
-<body>
+<body class="page-calc">
 <header class="top">
   <div class="wrap">
     <div class="nav-in">
@@ -550,5 +558,6 @@ setMode('mill');
 addEventListener('ttlang',update);
 })();
 </script>
+<script src="app.js"></script>
 </body>
 </html>
