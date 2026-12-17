@@ -1,5 +1,6 @@
-/* Home page 3D end mill. First visit: full-screen intro (the mill cuts a slot), then it glides to the
-   right side of the hero. Later visits: only the slowly turning mill. Replay with index.html?intro=1
+/* Home page 3D end mill. On open or refresh: full-screen intro (the mill cuts a slot), then it glides
+   to the right side of the hero. Coming back from another page: only the slowly turning mill.
+   The rule for when it plays is in the <head> of index.html.
    No library, no model files: everything is generated here. Without WebGL the normal photo stays. */
 (function(){
 var root=document.documentElement, box=document.querySelector('.hero-img'), ov=document.getElementById('intro'), sk=document.getElementById('skip');
@@ -146,9 +147,9 @@ var BLEED=.14;                       /* canvas is a little larger than the old p
 function dock(){ cv.className='mill'; cv.style.cssText=''; box.appendChild(cv); dpr=Math.min(devicePixelRatio||1,2); }
 function home(){ var w=cv.clientWidth,h=cv.clientHeight; return [w/2,h/2,Math.min(w,h)*1.02]; }
 var T=99, rate=1, last=0, running=false, seen=true, intro=root.classList.contains('intro')&&ov&&!still;
-function finish(){ intro=false; T=99; try{ localStorage.setItem('tt_intro','1'); }catch(e){} ov.remove(); sk.remove(); root.classList.remove('intro'); dock(); }
+function finish(){ intro=false; T=99; ov.remove(); sk.remove(); root.classList.remove('intro'); dock(); }
 function frame(now){
-  if(dead) return; running=false; var dt=Math.min(.05,(now-last)/1000||0); last=now; sway+=dt;
+  if(dead) return; running=false; var dt=Math.max(0,Math.min(.4,(now-last)/1000||0)); last=now; sway+=dt;
   if(intro){
     T+=dt*rate; if(T>=FLY0) rate=1;
     spin+=dt*mix(12,.5,ss(CUT1,FLY1,T));
@@ -164,6 +165,8 @@ function go(){ if(!running&&!dead&&!still&&(intro||seen)&&!document.hidden){ run
 function skip(){ if(intro&&T<FLY0) rate=7; }
 
 if(intro){
+  /* slow device: never hold the visitor longer than this */
+  setTimeout(function(){ if(intro&&!dead){ root.classList.add('intro-out'); finish(); draw(99,home()); go(); } },6500);
   T=0; cv.className='mill full'; document.body.appendChild(cv); dpr=Math.min(devicePixelRatio||1,innerWidth>1600?1.25:1.75);
   ov.addEventListener('click',skip); sk.addEventListener('click',skip); ['wheel','touchmove','keydown'].forEach(function(e){ addEventListener(e,skip,{passive:true}); });
 } else { if(ov) ov.remove(); if(sk) sk.remove(); root.classList.remove('intro'); dock(); spin=.6; draw(99,home()); }

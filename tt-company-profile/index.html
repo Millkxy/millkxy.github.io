@@ -343,11 +343,13 @@ footer .logos{display:flex;gap:10px;align-items:center}
 </style>
 <script src="lang.js"></script>
 <script>
-/* Intro plays on the first visit only, never when the link points to a section. ?intro=1 replays it. */
+/* Intro plays whenever the home page is opened or refreshed. Not when coming back from another page
+   of this site, and not when the link points to a section. ?intro=1 always plays it. */
 (function(d){
   var c=d.createElement('canvas'), on=false; try{ on=!!(window.WebGLRenderingContext&&c.getContext('webgl')); }catch(e){}
   if(!on) return; d.documentElement.classList.add('gl');
-  var seen=true; try{ seen=!!localStorage.getItem('tt_intro'); }catch(e){}
+  var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+  var seen=nav.type==='back_forward'||(nav.type!=='reload'&&d.referrer.indexOf(location.origin+'/')===0);
   if(/[?&]intro=1/.test(location.search)) seen=false;
   if(!seen&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches) d.documentElement.classList.add('intro');
   /* if hero3d.js never arrives, show the normal page */
