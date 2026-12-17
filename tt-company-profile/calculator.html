@@ -46,7 +46,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#ff
 .src a{color:#0f5da6}
 .src button{font:inherit;font-weight:600;color:#0f5da6;background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
 .hint{font-size:14px;color:var(--muted);margin:10px 0 0}
-.res{position:sticky;top:16px}
+.res{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
 .res h2{margin-top:0}
 .tiers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tier{border-radius:18px;padding:18px;background:var(--mist)}
@@ -62,6 +62,7 @@ th:first-child,td:first-child{text-align:left}
 thead th{font-family:'Prompt';font-size:13px;color:var(--muted)}
 .warn{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .warn li{background:#fff6d6;border-radius:12px;padding:10px 14px;font-size:15px}
+.warn .tip{background:#e8f1fb}.warn button{font:inherit;font-weight:600;color:#0f5da6;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .empty{background:var(--mist);border-radius:18px;padding:26px 20px;margin:0;color:var(--muted)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{font-family:'Prompt';font-weight:500;font-size:15px;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;background:var(--mist);color:var(--navy)}
@@ -70,16 +71,32 @@ thead th{font-family:'Prompt';font-size:13px;color:var(--muted)}
 details{margin-top:18px;font-size:15px}
 summary{font-family:'Prompt';font-weight:500;cursor:pointer}
 details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel .head h2{margin:0}
+.head .btn{padding:8px 16px;font-size:14px}
+.res h2.sub{margin-top:22px}
+.chk{list-style:none;margin:0;padding:0;font-size:15px}
+.chk li{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk b{font-family:'Prompt';font-weight:600;display:block;width:24px;height:24px;line-height:24px;border-radius:50%;text-align:center;font-size:14px;background:var(--mist);color:var(--muted)}
+.chk .ok b{background:#d9f2e3;color:#14653a}.chk .warn2 b{background:#fdcb04;color:#1b2440}.chk .bad b{background:#b3261e;color:#fff}
+.mbar{display:none}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;font-family:'Prompt';font-size:14px;padding:12px 18px;border-radius:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
 #toast.show{opacity:1}
 #sheet{display:none}
-@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static}}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;max-height:none}
+  body{padding-bottom:84px}#toast{bottom:96px}
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:14px;background:var(--navy3);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .mbar .sw{display:grid;gap:4px}
+  .mbar .sw button{font-family:'Prompt';font-size:13px;border:0;border-radius:8px;padding:5px 10px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+  .mbar .sw button[aria-pressed=true]{background:#fff;color:var(--navy)}
+  .mbar .o{flex:1;min-width:0}.mbar .o b{display:block;font-family:'Prompt';font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}.mbar .o span{font-size:12px;color:var(--pale)}}
 @media (max-width:560px){.panel{padding:20px 16px}.brand small{display:none}.brand{font-size:13px}.top nav a{margin-left:10px;font-size:13px}.top nav a.opt{display:none}.tier{padding:14px}.acts .btn{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @page{size:A4;margin:16mm}
 @media print{
   body{background:#fff;font-size:12pt}
-  .top,.grid,#toast{display:none!important}
+  .top,.grid,.mbar,#toast{display:none!important}
+  body{padding:0}
   #sheet{display:block}
   #sheet header{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:10px}
   #sheet header img{width:48px;height:48px}
@@ -104,6 +121,7 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
 
 <main class="wrap grid">
   <form class="panel" id="form" autocomplete="off">
+    <div class="head"><h2>เลือกงาน</h2><button class="btn" type="button" id="reset">เริ่มใหม่</button></div>
     <div class="tabs" id="tabs" role="group" aria-label="ประเภทงาน">
       <button type="button" data-m="mill" aria-pressed="true">งานกัด<small>End Mill</small></button>
       <button type="button" data-m="drill" aria-pressed="false">งานเจาะ<small>Drill</small></button>
@@ -116,6 +134,9 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
       <div class="full"><label for="mat">วัสดุชิ้นงาน</label><select id="mat"></select></div>
       <div class="full" data-for="mill"><label for="op">ลักษณะการกัด</label><select id="op"><option value="side">กัดข้าง (Side milling)</option><option value="slot">กัดร่องเต็มหน้า (Slotting)</option></select></div>
       <div class="full" data-for="drill"><label for="dt">ชนิดดอกสว่าน</label><select id="dt"><option value="d88">U-Drill ใส่เม็ดมีด (Pulcut D88) ลึกไม่เกิน 5×D</option><option value="c8">Crown Drill เปลี่ยนหัว (Pulcut MD) ลึกไม่เกิน 8×D</option><option value="c12">Crown Drill เปลี่ยนหัว (Pulcut MD) ลึก 8–12×D</option><option value="own">ดอกอื่น กรอกค่าเอง</option></select></div>
+      <div class="full" data-for="mill"><label for="tip">ปลายดอก</label><select id="tip"><option value="flat">ปลายตรง (Flat)</option><option value="cr">มุมรัศมี (Corner radius)</option><option value="ball">หัวบอล (Ball nose)</option></select></div>
+      <div data-for="drill"><label for="cool">น้ำหล่อเย็น</label><select id="cool"><option value="ext">ฉีดภายนอก</option><option value="thru">ผ่านแกน</option><option value="dry">แห้ง / ลม</option></select></div>
+      <div data-for="drill"><label for="hole">ลักษณะรู</label><select id="hole"><option value="blind">รูตัน</option><option value="thru">รูทะลุ</option></select></div>
       <div class="full" data-for="tap"><label for="thr">ขนาดเกลียว</label><select id="thr"></select></div>
       <div><label for="D" id="DL">เส้นผ่านศูนย์กลาง <i>mm</i></label><input id="D" type="number" inputmode="decimal" min="0" step="any"></div>
       <div data-for="mill"><label for="z">จำนวนฟัน</label><input id="z" type="number" inputmode="numeric" min="1" step="1"></div>
@@ -129,6 +150,7 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
       <div data-for="mill drill turn"><label for="f" id="fL">ฟีด</label><input id="f" type="number" inputmode="decimal" min="0" step="any"></div>
       <div data-for="mill turn"><label for="ap">ระยะกินลึก ap <i>mm</i></label><input id="ap" type="number" inputmode="decimal" min="0" step="any"></div>
       <div data-for="mill"><label for="ae">ระยะกินกว้าง ae <i>mm</i></label><input id="ae" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="full" id="raBox"><label for="ra">ผิวที่ต้องการ Ra <i>µm ใส่แล้วคำนวณ ae ให้</i></label><input id="ra" type="number" inputmode="decimal" min="0" step="any" placeholder="เช่น 0.8"></div>
     </div>
     <div class="src" id="src" aria-live="polite"></div>
 
@@ -136,11 +158,22 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
     <div class="f">
       <div><label for="nmax">รอบสูงสุด <i>rpm</i></label><input id="nmax" type="number" inputmode="numeric" min="0" step="any" placeholder="เช่น 8000"></div>
       <div data-for="mill drill turn"><label for="kw">กำลังสปินเดิล <i>kW</i></label><input id="kw" type="number" inputmode="decimal" min="0" step="any" placeholder="เช่น 7.5"></div>
+      <div data-for="mill drill turn"><label for="tq">ทอร์กสูงสุด <i>N·m</i></label><input id="tq" type="number" inputmode="decimal" min="0" step="any" placeholder="ถ้ามีในสเปก"></div>
       <div data-for="mill drill turn"><label for="eff">ประสิทธิภาพเครื่อง <i>%</i></label><input id="eff" type="number" inputmode="numeric" min="1" max="100" step="any" value="80"></div>
       <div data-for="mill drill turn"><label for="kc">แรงตัดจำเพาะ kc <i>N/mm²</i></label><input id="kc" type="number" inputmode="numeric" min="0" step="any"></div>
       <div><label for="safe">ค่าปลอดภัย คิดเป็น <i>% ของค่าเต็ม</i></label><input id="safe" type="number" inputmode="numeric" min="10" max="100" step="any" value="80"></div>
     </div>
-    <p class="hint" data-for="mill drill turn">เว้นรอบสูงสุดหรือกำลังว่างไว้ได้ โปรแกรมจะไม่จำกัดค่านั้น</p>
+    <p class="hint" data-for="mill drill turn">เว้นรอบสูงสุด กำลัง หรือทอร์กว่างไว้ได้ โปรแกรมจะไม่จำกัดค่านั้น</p>
+
+    <div data-for="mill drill">
+    <h2>หัวจับและระยะยื่น</h2>
+    <div class="f">
+      <div class="full"><label for="hold">ประเภทหัวจับ</label><select id="hold"><option value="">ยังไม่ระบุ</option><option value="er">คอลเล็ต ER</option><option value="mc">มิลลิ่งชัค (Milling chuck)</option><option value="hyd">ไฮดรอลิก (Hydraulic)</option><option value="shr">ชริงค์ฟิต (Shrink fit)</option><option value="side">ไซด์ล็อก (Weldon)</option><option value="dc">หัวจับดอกสว่าน (Drill chuck)</option></select></div>
+      <div><label for="hq">แรงบิดจับ <i>N·m</i></label><input id="hq" type="number" inputmode="decimal" min="0" step="any" placeholder="จากสเปกหัวจับ"></div>
+      <div><label for="hn">รอบสูงสุดหัวจับ <i>rpm</i></label><input id="hn" type="number" inputmode="numeric" min="0" step="any" placeholder="จากสเปกหัวจับ"></div>
+      <div class="full" data-for="mill"><label for="oh">ระยะยื่นทูลจากหัวจับ <i>mm</i></label><input id="oh" type="number" inputmode="decimal" min="0" step="any" placeholder="เช่น 30"></div>
+    </div>
+    </div>
   </form>
 
   <section class="panel res" aria-label="ผลคำนวณ">
@@ -154,6 +187,7 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
       <table><thead><tr><th scope="col">รายละเอียด</th><th scope="col">ปลอดภัย</th><th scope="col">เต็มกำลัง</th></tr></thead><tbody id="rows"></tbody></table>
     </div>
     <ul class="warn" id="warn" aria-live="polite"></ul>
+    <div id="chkBox"><h2 class="sub">เช็กก่อนเดินเครื่อง</h2><ul class="chk" id="chk"></ul><p class="hint">เช็กจากชุดเต็มกำลัง ซึ่งรับแรงมากกว่า</p></div>
     <div class="acts">
       <button class="btn pri" type="button" id="toQuote">ส่งไปขอราคา</button>
       <button class="btn" type="button" id="copy">คัดลอก</button>
@@ -163,12 +197,21 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
       <li>รอบ n = Vc × 1000 ÷ (π × D)</li>
       <li>ฟีด: กัด = fz × ฟัน × n, เจาะ/กลึง = ฟีดต่อรอบ × n, ต๊าป = พิตช์ × n</li>
       <li>กำลังตัดเป็นค่าประมาณจาก kc ที่ให้มา ชิ้นงานและทูลจริงอาจต่างไป</li>
-      <li>เมื่อเกินรอบหรือกำลังเครื่อง โปรแกรมลดรอบและฟีดลงในสัดส่วนเดียวกัน</li>
-      <li>เวลาตัดไม่รวมระยะเข้า ถอย และเปลี่ยนทูล</li>
+      <li>ทอร์ก (N·m) = 9550 × กำลัง ÷ รอบ</li>
+      <li>หัวบอลที่ ap น้อยกว่าครึ่งดอก คิดรอบจากขนาดที่กัดจริง 2 × √(ap × (D − ap))</li>
+      <li>สันผิวหัวบอล h = R − √(R² − ae²/4) และประมาณ Ra ≈ h ÷ 4</li>
+      <li>การโก่งคิดแบบคานยื่น ดอกคาร์ไบด์ E = 600 GPa แกนดอก 0.8 × D ใช้แรงเฉลี่ย แรงจริงช่วงสูงสุดมากกว่านี้</li>
+      <li>เกณฑ์เตือน: ยื่นเกิน 4 × D, โก่งเกิน 0.02 mm, ใช้แรงบิดจับเกินครึ่งของสเปก, เจาะลึกเกิน 3 × D โดยไม่มีน้ำผ่านแกน</li>
+      <li>เมื่อเกินรอบหรือกำลังเครื่อง โปรแกรมลดรอบและฟีดลงในสัดส่วนเดียวกัน เมื่อเกินทอร์ก ลดเฉพาะฟีด</li>
+      <li>เวลาตัดไม่รวมระยะเข้า ถอย และเปลี่ยนทูล รูทะลุเผื่อปลายดอก 0.3 × D</li>
       <li>ใช้เป็นจุดเริ่มต้นเท่านั้น ปรับตามเสียง เศษ การยึดจับ และระยะยื่นทูลหน้างาน</li>
     </ul></details>
   </section>
 </main>
+<div class="mbar" aria-label="ผลคำนวณย่อ">
+  <div class="sw" id="sw" role="group" aria-label="ชุดค่า"><button type="button" data-k="0" aria-pressed="true">ปลอดภัย</button><button type="button" data-k="1" aria-pressed="false">เต็มกำลัง</button></div>
+  <div class="o"><b id="mn">–</b><span>รอบ rpm</span></div><div class="o"><b id="mv">–</b><span>ฟีด mm/min</span></div>
+</div>
 <section id="sheet"></section>
 <div id="toast" role="status"></div>
 
@@ -237,8 +280,9 @@ var CROWN={
 var THR=[[3,.5],[4,.7],[5,.8],[6,1],[8,1.25],[10,1.5],[12,1.75],[14,2],[16,2],[18,2.5],[20,2.5],[24,3]];
 var NAME={mill:'งานกัด (End Mill)',drill:'งานเจาะ (Drill)',turn:'งานกลึง (Turning)',tap:'งานต๊าป (Tap)'};
 var DEF={mill:{D:10,z:4,L:100},drill:{D:20,L:40},turn:{D:50,L:100},tap:{D:10,P:1.5,L:20}};
-var FIELDS=['D','z','P','L','Vc','f','ap','ae','kc'];
+var FIELDS=['D','z','P','L','Vc','f','ap','ae','kc','ra','oh'], MACH=['nmax','kw','tq','eff','safe','hq','hn'];
 
+var shown=0;
 var mode='mill', saved={}, dirty={}, last=null;
 MAT.forEach(function(m){ $('mat').add(new Option(m.n,m.k)); });
 THR.forEach(function(t){ $('thr').add(new Option('M'+t[0]+' × '+t[1]+' (เกลียวหยาบ)',t[0]+'|'+t[1])); });
@@ -257,6 +301,7 @@ function recommend(){
   if(m.k==='X') return {why:'กรอก Vc และฟีดจากข้อมูลทูลของคุณ'};
   if(!D) return {why:'ใส่เส้นผ่านศูนย์กลางเพื่อดูค่าแนะนำ'};
   if(mode==='mill'){
+    if($('tip').value==='ball') return {why:'ตารางบนเว็บเป็นค่าสำหรับกัดข้างและกัดร่อง ไม่ใช่หัวบอล กรุณาใส่ Vc, fz, ap จากผู้ผลิตดอก หรือสอบถามเรา'};
     var g=MILL[m.mill], d=g.d, e=d.length-1, slot=$('op').value==='slot', F=slot?g.t:g.s;
     if(D<d[0]||D>d[e]) return {why:'ตารางมีเฉพาะ ø'+d[0]+'–'+d[e]+' mm กรุณากรอกค่าเอง'};
     var i=0; while(i<e-1&&D>d[i+1]) i++;
@@ -291,6 +336,8 @@ function fill(rec){
     if(mode==='turn'||mode==='tap') return;
     $(k).value=rec[k]?sig(rec[k]):'';
   });
+  var D=num('D'), ra=num('ra');
+  if(isBall()&&!dirty.ae&&D&&ra){ var h=Math.min(ra*4/1000,D/2); $('ae').value=sig(2*Math.sqrt(h*(D-h)),3); }
 }
 function showSource(rec){
   var s=$('src'), edited=['Vc','f','ap','ae'].some(function(k){ return dirty[k]; });
@@ -303,73 +350,137 @@ function showSource(rec){
     b.onclick=function(){ ['Vc','f','ap','ae'].forEach(function(k){ dirty[k]=false; }); update(); }; s.append(document.createElement('br'),b); }
 }
 
+function isBall(){ return mode==='mill'&&$('tip').value==='ball'; }
+/* diameter that really cuts: a ball nose at shallow ap runs on a smaller circle */
+function cutD(i){ return isBall()&&i.ap<i.D/2?2*Math.sqrt(i.ap*(i.D-i.ap)):i.D; }
+/* max chip thickness / fz for radial engagement ae */
+function thin(ae,D){ return ae<D/2?2*Math.sqrt(ae/D*(1-ae/D)):1; }
+
 /* one column of results; k = 1 for full, e.g. 0.8 for safe */
 function tier(i,k){
-  var Vc=i.Vc*k, f=mode==='tap'?i.P:i.f*k, n=Vc*1000/(Math.PI*i.D), by='';
-  if(i.nmax&&n>i.nmax){ n=i.nmax; by='rpm'; }
-  var perRev=mode==='mill'?f*i.z:f;
-  function power(n){
+  var D=cutD(i), Vc=i.Vc*k, f=mode==='tap'?i.P:i.f*k, n=Vc*1000/(Math.PI*D), by={};
+  var cap=Math.min(i.nmax||Infinity,mode==='mill'||mode==='drill'?i.hn||Infinity:Infinity);
+  if(n>cap){ n=cap; by.rpm=true; }
+  function feed(){ return n*(mode==='mill'?f*i.z:f); }
+  function power(){
     if(mode==='tap'||!i.kc) return null;
-    var vf=n*perRev, v=Math.PI*i.D*n/1000;
-    if(mode==='mill') return i.ap*i.ae*vf*i.kc/60e6;
-    if(mode==='drill') return f*v*i.D*i.kc/240e3;
+    var v=Math.PI*D*n/1000;
+    if(mode==='mill') return i.ap*i.ae*feed()*i.kc/60e6;
+    if(mode==='drill') return f*v*D*i.kc/240e3;
     return v*i.ap*f*i.kc/60e3;
   }
-  var p=power(n), avail=i.kw?i.kw*i.eff/100:null;
-  if(p!=null&&avail&&p>avail){ n*=avail/p; p=avail; by='kw'; }
-  var vf=n*perRev, v=Math.PI*i.D*n/1000;
-  var q=mode==='mill'?i.ap*i.ae*vf/1000:mode==='drill'?Math.PI*i.D*i.D/4*vf/1000:mode==='turn'?v*i.ap*f:null;
-  return {n:n,vf:vf,v:v,f:f,p:p,q:q,t:i.L?i.L/vf*60:null,by:by,cut:v/Vc};
+  var p=power(), avail=i.kw?i.kw*i.eff/100:null;
+  if(p!=null&&i.tq&&9550*p/n>i.tq){ f*=i.tq/(9550*p/n); p=power(); by.tq=true; }
+  if(p!=null&&avail&&p>avail){ n*=avail/p; p=avail; by.kw=true; }
+  var vf=feed(), v=Math.PI*D*n/1000;
+  var q=mode==='mill'?i.ap*i.ae*vf/1000:mode==='drill'?Math.PI*D*D/4*vf/1000:mode==='turn'?v*i.ap*f:null;
+  var T=p!=null?9550*p/n:null, bend=null;
+  if(mode==='mill'&&p!=null&&i.oh) bend=(p*60000/v)*Math.pow(i.oh,3)/(3*600000*Math.PI*Math.pow(.8*i.D,4)/64);
+  var len=i.L?i.L+(mode==='drill'&&$('hole').value==='thru'?.3*i.D:0):null;
+  return {n:n,vf:vf,v:v,f:f,p:p,q:q,T:T,bend:bend,t:len?len/vf*60:null,by:by,cut:v/Vc};
+}
+
+/* pre-run checklist: [state, text], state = ok | warn2 | bad | na */
+function checks(i,b){
+  var c=[], pc=function(x){ return x<.01?'ไม่ถึง 1%':fmt(x*100)+'%'; }, cuts=mode!=='tap', held=mode==='mill'||mode==='drill';
+  var cap=Math.min(i.nmax||Infinity,held?i.hn||Infinity:Infinity);
+  if(cap===Infinity) c.push(['na','รอบ: ยังไม่ได้ใส่รอบสูงสุดของเครื่อง']);
+  else c.push(b.by.rpm?['warn2','รอบ: เกินที่'+(cap===i.nmax?'เครื่อง':'หัวจับ')+'รับได้ จำกัดไว้ที่ '+fmt(cap)+' rpm และลดฟีดตาม']:['ok','รอบ: ใช้ '+pc(b.n/cap)+' ของรอบสูงสุด']);
+  if(cuts&&b.p==null) c.push(['na','กำลังและทอร์ก: ยังเช็กไม่ได้ เพราะไม่มีค่า kc']);
+  if(cuts&&b.p!=null){
+    if(!i.kw) c.push(['na','กำลัง: ยังไม่ได้ใส่กำลังสปินเดิล']);
+    else c.push(b.by.kw?['warn2','กำลัง: เครื่องไม่พอ จึงลดรอบและฟีดลง'+(b.cut<.6&&mode!=='drill'?' ความเร็วตัดต่ำลงมาก ควรลดระยะกินแทน':'')]:['ok','กำลัง: ใช้ '+pc(b.p/(i.kw*i.eff/100))+' ของกำลังที่ใช้ได้']);
+    if(i.tq) c.push(b.by.tq?['warn2','ทอร์ก: เครื่องไม่พอ จึงลดฟีดลง '+(mode==='drill'?'ควรเจาะนำหรือใช้เครื่องที่ทอร์กสูงกว่า':'ควรลดระยะกินแทน')]:['ok','ทอร์ก: ใช้ '+pc(b.T/i.tq)+' ของทอร์กเครื่อง']);
+  }
+  if(held){
+    var h=$('hold').value;
+    if(h==='dc'&&mode==='mill') c.push(['bad','หัวจับ: หัวจับดอกสว่านไม่เหมาะกับงานกัด รับแรงด้านข้างไม่ได้ ควรเปลี่ยนหัวจับ']);
+    if(h==='side') c.push(['warn2','หัวจับ: ไซด์ล็อกใช้กับดอกก้านบาก Weldon เท่านั้น']);
+    if(i.hq&&b.T!=null){ var u=b.T/i.hq; c.push([u>1?'bad':u>.5?'warn2':'ok','แรงบิดจับ: ใช้ '+pc(u)+' ของสเปกหัวจับ'+(u>1?' ดอกอาจหมุนฟรีหรือหลุด ห้ามใช้ค่านี้':u>.5?' เผื่อน้อย ควรลดค่าตัด':'')]); }
+    else if(b.T!=null) c.push(['na','แรงบิดจับ: งานนี้ต้องการ '+sig(b.T,2)+' N·m เทียบกับสเปกหัวจับ']);
+  }
+  if(mode==='mill'){
+    if(!i.oh) c.push(['na','ระยะยื่น: ยังไม่ได้ใส่']);
+    else { var far=i.oh>4*i.D, soft=b.bend>.02;
+      c.push([far||soft?'warn2':'ok','ระยะยื่น: '+sig(i.oh/i.D,2)+'×D'+(b.bend!=null?' โก่งประมาณ '+(b.bend<.001?'น้อยกว่า 0.001':fmt(b.bend,3))+' mm':'')+(far||soft?' ควรยื่นให้สั้นลง ใช้ดอกใหญ่ขึ้น หรือลดระยะกิน':'')]); }
+  }
+  if(mode==='drill'&&i.L){ var deep=i.L>3*i.D&&$('cool').value!=='thru';
+    c.push([deep?'warn2':'ok','คายเศษ: ลึก '+sig(i.L/i.D,2)+'×D'+(deep?' ควรใช้น้ำผ่านแกน หรือเจาะถอยคายเศษตามคำแนะนำผู้ผลิตดอก':'')]); }
+  return c;
 }
 function time(s){ return s<60?fmt(s,1)+' วินาที':Math.floor(s/60)+' นาที '+Math.round(s%60)+' วินาที'; }
 
 function update(){
+  $('raBox').hidden=!isBall();
   var rec=recommend(); fill(rec); showSource(rec);
   var need={mill:['D','z','Vc','f','ap','ae'],drill:['D','Vc','f'],turn:['D','Vc','f','ap'],tap:['D','P','Vc']}[mode];
   var label={D:'เส้นผ่านศูนย์กลาง',z:'จำนวนฟัน',P:'พิตช์',Vc:'Vc',f:'ฟีด',ap:'ap',ae:'ae'};
-  var i={}; FIELDS.concat('nmax','kw').forEach(function(k){ i[k]=num(k); });
+  var i={}; FIELDS.concat('nmax','kw','tq','hq','hn').forEach(function(k){ i[k]=num(k); });
   i.eff=Math.min(num('eff')||80,100); i.safe=Math.min(num('safe')||80,100);
   var miss=need.filter(function(k){ return !i[k]; });
-  $('empty').hidden=!miss.length; $('out').hidden=!!miss.length; $('warn').textContent='';
+  $('empty').hidden=!miss.length; $('out').hidden=!!miss.length; $('warn').textContent=''; $('chkBox').hidden=!!miss.length;
   ['toQuote','copy','print'].forEach(function(id){ $(id).disabled=!!miss.length; });
-  if(miss.length){ $('empty').textContent='กรอก '+miss.map(function(k){ return label[k]; }).join(', ')+' เพื่อดูผล'; last=null; return; }
+  if(miss.length){ $('empty').textContent='กรอก '+miss.map(function(k){ return label[k]; }).join(', ')+' เพื่อดูผล'; last=null; $('mn').textContent=$('mv').textContent='–'; return; }
 
   var a=tier(i,i.safe/100), b=tier(i,1);
   $('n0').textContent=fmt(a.n); $('n1').textContent=fmt(b.n); 
   var d=function(x){ return x<10?2:x<100?1:0; };
   $('v0').textContent=fmt(a.vf,d(a.vf)); $('v1').textContent=fmt(b.vf,d(b.vf));
+  bar();
   var rows=[['Vc จริง (m/min)',fmt(a.v,1),fmt(b.v,1)]];
   rows.push([mode==='mill'?'ฟีดต่อฟัน fz (mm)':mode==='tap'?'พิตช์ (mm)':'ฟีดต่อรอบ (mm)',sig(a.f,3),sig(b.f,3)]);
   if(a.q!=null) rows.push(['ปริมาณเนื้อโลหะที่ตัด (cm³/min)',fmt(a.q,1),fmt(b.q,1)]);
-  if(a.p!=null) rows.push(['กำลังตัดโดยประมาณ (kW)',fmt(a.p,2),fmt(b.p,2)]);
+  if(a.p!=null) rows.push(['กำลังตัดโดยประมาณ (kW)',fmt(a.p,a.p<.1?3:2),fmt(b.p,b.p<.1?3:2)]);
+  if(a.T!=null) rows.push(['ทอร์กโดยประมาณ (N·m)',sig(a.T,3),sig(b.T,3)]);
+  if(isBall()){
+    var de=sig(cutD(i),3), R=i.D/2, h=i.ae<i.D?(R-Math.sqrt(R*R-i.ae*i.ae/4))*1000:null;
+    rows.push(['ø ที่กัดจริง (mm)',de,de]);
+    if(h!=null) rows.push(['ความสูงสันผิว / Ra โดยประมาณ (µm)',sig(h,2)+' / '+sig(h/4,2),sig(h,2)+' / '+sig(h/4,2)]);
+  }
   if(a.t!=null) rows.push([mode==='drill'||mode==='tap'?'เวลาต่อรู':'เวลาตัด',time(a.t),time(b.t)]);
   if(mode==='tap'&&i.D>i.P) rows.push(['รูเจาะก่อนต๊าปตัด ≈ D − P (mm)',sig(i.D-i.P,3),sig(i.D-i.P,3)]);
   $('rows').textContent='';
   rows.forEach(function(r){ var tr=document.createElement('tr'); r.forEach(function(c){ var td=document.createElement('td'); td.textContent=c; tr.append(td); }); $('rows').append(tr); });
 
   var w=[];
-  var who=function(x){ return a.by===x&&b.by===x?'ทั้งสองชุด':'ชุดเต็มกำลัง'; };
-  if(b.by==='rpm'||a.by==='rpm') w.push('ชนรอบสูงสุดของเครื่อง จึงจำกัดไว้ที่ '+fmt(i.nmax)+' rpm ('+(a.by==='rpm'&&b.by!=='rpm'?'ชุดปลอดภัย':who('rpm'))+') และลดฟีดตาม');
-  if(b.by==='kw'||a.by==='kw') w.push('กำลังเครื่องไม่พอ จึงลดรอบและฟีดลง ('+who('kw')+')'+(b.cut<.6&&mode!=='drill'?' ความเร็วตัดต่ำลงมาก ควรลดระยะกินแทน':''));
   if(mode==='mill'&&i.ae>i.D) w.push('ระยะกินกว้าง ae มากกว่าขนาดดอก ตรวจสอบอีกครั้ง');
   if(mode==='mill'&&rec.ap&&(i.ap>rec.ap*1.01||i.ae>rec.ae*1.01)) w.push('ระยะกินมากกว่าที่ตารางกำหนด (ap '+sig(rec.ap,3)+', ae '+sig(rec.ae,3)+' mm) ควรลดค่าตัดลง');
   if(rec.vr&&(i.Vc>rec.vr[1]||i.f>rec.fr[1])) w.push('ค่าที่กรอกสูงกว่าช่วงในแคตตาล็อก');
-  if(mode==='mill'&&!rec.vr&&rec.Vc&&(i.Vc>rec.Vc*1.01||i.f>rec.f*1.01)) w.push('ค่าที่กรอกสูงกว่าตารางในแคตตาล็อก');
+  /* lighter ae than the table makes thinner chips: offer the fz that restores the table's chip, at most 2x */
+  var fz=mode==='mill'&&rec.f&&i.ae<rec.ae*.99?Math.min(rec.f*thin(rec.ae,i.D)/thin(i.ae,i.D),rec.f*2):0;
+  if(mode==='mill'&&!rec.vr&&rec.Vc&&(i.Vc>rec.Vc*1.01||i.f>Math.max(rec.f,fz)*1.01)) w.push('ค่าที่กรอกสูงกว่าตารางในแคตตาล็อก');
   if(mode==='drill'&&rec.max&&i.L>rec.max*i.D) w.push('รูลึกเกิน '+rec.max+'×D ของดอกที่เลือก ควรเปลี่ยนชนิดดอก');
-  if(i.kw&&!i.kc&&mode!=='tap') w.push('ยังไม่ได้เช็กกำลังเครื่อง เพราะไม่มีค่า kc');
   w.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; $('warn').append(li); });
+  if(fz>rec.f*1.02&&i.f<fz*.98){
+    var tip=document.createElement('li'), go=document.createElement('button'); tip.textContent='ae น้อยกว่าตาราง เศษจะบางลง เพิ่ม fz เป็น '+sig(fz,3)+' mm ได้เพื่อให้เศษหนาเท่าเดิม '; tip.className='tip';
+    go.type='button'; go.textContent='ใช้ค่านี้'; go.onclick=function(){ $('f').value=sig(fz,3); dirty.f=true; update(); }; tip.append(go); $('warn').append(tip);
+  }
+  var ck=checks(i,b), MARK={ok:['✓','ผ่าน'],warn2:['!','ระวัง'],bad:['✕','ไม่ผ่าน'],na:['–','ยังไม่ได้เช็ก']};
+  $('chk').textContent='';
+  ck.forEach(function(c){ var li=document.createElement('li'), m=document.createElement('b'), t=document.createElement('span'); li.className=c[0]; m.textContent=MARK[c[0]][0]; m.setAttribute('role','img'); m.setAttribute('aria-label',MARK[c[0]][1]); t.textContent=c[1]; li.append(m,t); $('chk').append(li); });
+  ck.forEach(function(c){ if(c[0]==='warn2'||c[0]==='bad') w.push(c[1]); });
 
   var cond=[['งาน',NAME[mode]],['วัสดุ',mat().n]];
   if(mode==='mill') cond.push(['ลักษณะการกัด',$('op').selectedOptions[0].text]);
-  if(mode==='drill') cond.push(['ดอกสว่าน',$('dt').selectedOptions[0].text]);
+  if(mode==='mill') cond.push(['ปลายดอก',$('tip').selectedOptions[0].text]);
+  if(mode==='drill') cond.push(['ดอกสว่าน',$('dt').selectedOptions[0].text],['น้ำหล่อเย็น / รู',$('cool').selectedOptions[0].text+' / '+$('hole').selectedOptions[0].text]);
   cond.push([mode==='turn'?'ø ชิ้นงาน':'ø ทูล',i.D+' mm'+(mode==='mill'?' / '+i.z+' ฟัน':mode==='tap'?' พิตช์ '+i.P+' mm':'')]);
   if(mode==='mill') cond.push(['ระยะกิน','ap '+i.ap+' / ae '+i.ae+' mm']);
   if(mode==='turn') cond.push(['ระยะกินลึก','ap '+i.ap+' mm']);
   if(i.L) cond.push([mode==='drill'||mode==='tap'?'ความลึก':'ระยะตัด',i.L+' mm']);
   cond.push(['ค่าตัดเต็ม','Vc '+i.Vc+' m/min'+(mode==='tap'?'':', '+(mode==='mill'?'fz ':'fn ')+i.f+' mm')]);
-  if(i.nmax||i.kw) cond.push(['เครื่อง',[i.nmax?fmt(i.nmax)+' rpm':'',i.kw&&mode!=='tap'?i.kw+' kW':''].filter(Boolean).join(' / ')]);
+  if((mode==='mill'||mode==='drill')&&$('hold').value) cond.push(['หัวจับ',$('hold').selectedOptions[0].text]);
+  if(mode==='mill'&&i.oh) cond.push(['ระยะยื่น',i.oh+' mm']);
+  if(i.nmax||i.kw||i.tq) cond.push(['เครื่อง',[i.nmax?fmt(i.nmax)+' rpm':'',i.kw&&mode!=='tap'?i.kw+' kW':'',i.tq&&mode!=='tap'?i.tq+' N·m':''].filter(Boolean).join(' / ')]);
   last={cond:cond,rows:[['รอบ (rpm)',$('n0').textContent,$('n1').textContent],['ฟีด (mm/min)',$('v0').textContent,$('v1').textContent]].concat(rows),warn:w};
 }
+
+function bar(){ $('mn').textContent=$('n'+shown).textContent; $('mv').textContent=$('v'+shown).textContent; }
+$('sw').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; shown=+b.dataset.k;
+  document.querySelectorAll('#sw button').forEach(function(x){ x.setAttribute('aria-pressed',x===b); }); if(last) bar(); });
+$('reset').onclick=function(){ /* job inputs only; machine and holder specs stay */
+  saved={}; ['mat','op','tip','dt','cool','hole'].forEach(function(k){ $(k).selectedIndex=0; }); $('thr').value='10|1.5'; setMode(mode); say('เริ่มใหม่แล้ว ข้อมูลเครื่องและหัวจับยังอยู่');
+};
 
 function setMode(m){
   if(m!==mode){
@@ -390,10 +501,11 @@ $('form').addEventListener('submit',function(e){ e.preventDefault(); });
 $('form').addEventListener('input',function(e){
   var id=e.target.id;
   if(id==='mat') dirty.kc=false;
+  if(id==='ra') dirty.ae=false;
   if(id==='thr'){ var t=e.target.value.split('|'); if(t[1]){ $('D').value=t[0]; $('P').value=t[1]; } }
   else if(mode==='tap'&&(id==='D'||id==='P')){ var v=$('D').value+'|'+$('P').value; $('thr').value=THR.some(function(t){ return t.join('|')===v; })?v:''; }
   if(['Vc','f','ap','ae','kc','z'].indexOf(id)>=0) dirty[id]=e.target.value!=='';
-  if(['nmax','kw','eff','safe'].indexOf(id)>=0) try{ localStorage.setItem('tt_machine',JSON.stringify({nmax:$('nmax').value,kw:$('kw').value,eff:$('eff').value,safe:$('safe').value})); }catch(x){}
+  if(MACH.indexOf(id)>=0) try{ var mo={}; MACH.forEach(function(k){ mo[k]=$(k).value; }); localStorage.setItem('tt_machine',JSON.stringify(mo)); }catch(x){}
   if(e.target.value===''&&['Vc','f','ap','ae','kc','z'].indexOf(id)>=0){ dirty[id]=true; }
   update();
 });
@@ -426,7 +538,7 @@ function buildSheet(){
 addEventListener('beforeprint',buildSheet);
 $('print').onclick=function(){ buildSheet(); window.print(); };
 
-try{ var mc=JSON.parse(localStorage.getItem('tt_machine'))||{}; ['nmax','kw','eff','safe'].forEach(function(k){ if(mc[k]) $(k).value=mc[k]; }); }catch(e){}
+try{ var mc=JSON.parse(localStorage.getItem('tt_machine'))||{}; MACH.forEach(function(k){ if(mc[k]) $(k).value=mc[k]; }); }catch(e){}
 setMode('mill');
 })();
 </script>
