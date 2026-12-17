@@ -60,7 +60,8 @@ section{padding:110px 0}
 @media (min-width:981px) and (max-width:1180px){ .nav .btn .txt{display:none} .links{gap:14px} .nav-in{gap:14px} }
 .menu-btn{display:none;background:none;border:0;color:#fff;padding:8px;cursor:pointer}
 @media (max-width:560px){ .brand small{display:none} .brand b{font-size:12.5px} .nav-in{gap:8px} .nav .btn{padding:9px 13px} }
-@media (max-width:380px){ .nav .btn{display:none} }
+.links .tiny{display:none}
+@media (max-width:380px){ .nav .btn{display:none} .links .tiny{display:block} }
 @media (max-width:980px){
   .links{position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:rgba(14,28,61,.97);padding:8px 20px 16px;display:none}
   .links.open{display:flex}
@@ -95,6 +96,21 @@ section{padding:110px 0}
   .stat{left:12px}
   .hero-img{width:100%;max-width:520px}
 }
+
+/* 3D end mill (hero3d.js). The photo stays as the fallback and keeps the box size. */
+.gl .hero-img img{visibility:hidden}
+.mill{position:absolute;left:-14%;top:-14%;width:128%;height:128%;pointer-events:none}
+.mill.full{left:0;top:0;width:100%;height:max(100vh,100%);z-index:61;animation:millin .5s ease both}
+@keyframes millin{from{opacity:0}}
+#intro{display:none}
+.intro #intro{display:flex;flex-direction:column;justify-content:center;gap:1vh;position:fixed;inset:0;z-index:60;overflow:hidden;cursor:pointer;background:radial-gradient(1200px 700px at 70% 20%,#24508a,transparent 65%),linear-gradient(160deg,var(--navy),var(--navy3));transition:opacity .7s ease}
+.intro-out #intro{opacity:0;pointer-events:none}
+#intro .run{display:flex;width:max-content;font-family:'Prompt',system-ui,sans-serif;font-weight:800;font-size:clamp(64px,13vw,210px);line-height:1.05;letter-spacing:-.03em;color:rgba(255,255,255,.93);white-space:pre;animation:run 26s linear infinite}
+#intro .run+.run{color:rgba(90,180,245,.9);animation-direction:reverse}
+@keyframes run{to{transform:translateX(-50%)}}
+#skip{display:none;position:fixed;right:20px;bottom:20px;z-index:62;background:rgba(10,20,48,.55)}
+.intro:not(.intro-out) #skip{display:inline-flex}
+.intro:not(.intro-out) .hero .rv{opacity:0!important;transform:translateY(28px)!important}
 
 /* brand strip */
 .strip{background:#fff;border-bottom:1px solid var(--line)}
@@ -267,11 +283,7 @@ section{padding:110px 0}
 .flow .card{position:relative;padding-top:66px}
 .flow .ic{position:absolute;top:22px;left:24px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff}
 .flow .ic svg{width:18px;height:18px}
-.strengths{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.strengths .card{background:var(--navy);color:#fff;border:0}
-.strengths .card p{color:var(--pale)}
-.strengths .num{color:var(--sky);font-size:28px}
-@media (max-width:900px){ .flow{grid-template-columns:1fr 1fr} .strengths{grid-template-columns:1fr} }
+@media (max-width:900px){ .flow{grid-template-columns:1fr 1fr} }
 @media (max-width:560px){ .flow{grid-template-columns:1fr} }
 
 /* ---------- contact ---------- */
@@ -279,7 +291,7 @@ section{padding:110px 0}
 .contact .h2{max-width:760px;margin:12px auto 0}
 .contact .lead{margin:16px auto 0;color:var(--pale)}
 .contact .eyebrow{color:var(--sky)}
-.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:640px;margin:44px auto 0}
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:740px;margin:44px auto 0}
 .cbox{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;color:#fff;border-radius:18px;padding:20px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .3s,transform .3s}
 .cbox:hover{background:rgba(255,255,255,.13);transform:translateY(-3px)}
 .cbox .ic{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--sky))}
@@ -287,7 +299,7 @@ section{padding:110px 0}
 .cbox small{display:block;font-family:'Prompt',system-ui,sans-serif;font-size:12px;letter-spacing:.12em;color:var(--pale)}
 .cbox b{font-family:'Prompt',system-ui,sans-serif;font-size:17px;font-weight:600;word-break:break-all}
 /* quote form */
-.cgrid.has-line{grid-template-columns:repeat(3,1fr);max-width:940px}
+.cgrid.has-line{grid-template-columns:repeat(3,1fr);max-width:1080px}
 .cbox[hidden],.quote-form [hidden]{display:none}
 .quote-form{max-width:760px;margin:36px auto 0;text-align:left;background:#fff;color:var(--ink);border-radius:var(--r);padding:34px;scroll-margin-top:90px}
 .quote-form h3{font-size:24px;font-weight:600}
@@ -307,6 +319,7 @@ section{padding:110px 0}
 @media (max-width:560px){ .qf-grid{grid-template-columns:1fr} .quote-form{padding:24px 18px} .qf-actions .btn{width:100%;justify-content:center} }
 .contact .ctas{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px}
 @media (max-width:820px){ .cgrid{grid-template-columns:1fr} }
+@media (max-width:400px){ .cbox{padding:18px 14px} .cbox b{font-size:15.5px} }
 footer{background:var(--navy3);color:rgba(255,255,255,.6);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:26px;padding-bottom:26px}
 footer img{height:22px;width:auto;opacity:.9;background:#fff;border-radius:4px;padding:2px 4px}
@@ -323,15 +336,29 @@ footer .logos{display:flex;gap:10px;align-items:center}
 .lb img{max-width:min(1200px,100%);max-height:100%;border-radius:12px;background:#fff}
 
 /* PDF frame (offscreen) */
-#pdfFrame{position:fixed;left:-10000px;top:0;width:900px;height:700px;border:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:90;background:var(--navy);color:#fff;font-family:'Prompt',system-ui,sans-serif;font-size:14px;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .3s,transform .3s;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media print{ body>*:not(#printNote){display:none!important} #printNote{display:block!important} }
 #printNote{display:none;font-family:'Prompt',system-ui,sans-serif;padding:40px}
 </style>
 <script src="lang.js"></script>
+<script>
+/* Intro plays on the first visit only, never when the link points to a section. ?intro=1 replays it. */
+(function(d){
+  var c=d.createElement('canvas'), on=false; try{ on=!!(window.WebGLRenderingContext&&c.getContext('webgl')); }catch(e){}
+  if(!on) return; d.documentElement.classList.add('gl');
+  var seen=true; try{ seen=!!localStorage.getItem('tt_intro'); }catch(e){}
+  if(/[?&]intro=1/.test(location.search)) seen=false;
+  if(!seen&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches) d.documentElement.classList.add('intro');
+  /* if hero3d.js never arrives, show the normal page */
+  setTimeout(function(){ if(!window.TTHero) d.documentElement.classList.remove('gl','intro'); },5000);
+})(document);
+</script>
 </head>
 <body>
+
+<div id="intro"><div class="run" aria-hidden="true"><span>CUTTING TOOLS • SPECIAL TOOLS • CUTTING TOOLS • SPECIAL TOOLS • </span><span>CUTTING TOOLS • SPECIAL TOOLS • CUTTING TOOLS • SPECIAL TOOLS • </span></div><div class="run" aria-hidden="true"><span>END MILL • DRILL • INSERT • TAP • END MILL • DRILL • INSERT • TAP • </span><span>END MILL • DRILL • INSERT • TAP • END MILL • DRILL • INSERT • TAP • </span></div></div>
+<button class="btn btn-ghost" id="skip" type="button">ข้าม</button>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
@@ -344,9 +371,10 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <a href="#process">บริการ</a>
       <a href="calculator.html">คำนวณรอบ/ฟีด</a>
       <a href="#contact">ติดต่อ</a>
+      <a class="tiny" href="brochure.html" target="_blank" rel="noopener">โบรชัวร์</a>
     </nav>
     <div class="lang" role="group" aria-label="Language"></div>
-    <button class="btn btn-primary" type="button" data-pdf title="Export โบรชัวร์เป็น PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span class="txt">Export PDF</span></button>
+    <a class="btn btn-primary" href="brochure.html" target="_blank" rel="noopener" title="โบรชัวร์" aria-label="โบรชัวร์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/></svg><span class="txt">โบรชัวร์</span></a>
     <button class="menu-btn" type="button" id="menuBtn" aria-label="เมนู" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
@@ -367,7 +395,6 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <div class="ctas rv">
         <a class="btn btn-primary" href="#quote">ขอใบเสนอราคา <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
         <a class="btn btn-ghost" href="calculator.html">คำนวณรอบ/ฟีด</a>
-        <a class="btn btn-ghost" href="brochure.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>ดูโบรชัวร์ A4</a>
       </div>
     </div>
     <div class="hero-img rv">
@@ -624,11 +651,6 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><span class="num">STEP 03</span><h4>ส่งมอบตรงเวลา</h4><p>จัดส่งตามกำหนด ไม่ให้ไลน์ผลิตหยุด</p></div>
       <div class="card rv"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="num">STEP 04</span><h4>ติดตามผล</h4><p>ดูแลหลังการขาย ปรับปรุงผลลัพธ์ร่วมกัน</p></div>
     </div>
-    <div class="strengths">
-      <div class="card rv"><span class="num">01</span><h4>Special Tools</h4><p>ออกแบบทูลพิเศษตามแบบงานของลูกค้า</p></div>
-      <div class="card rv"><span class="num">02</span><h4>Technical Support</h4><p>ทีมงานให้คำแนะนำด้านเทคนิคถึงหน้างาน</p></div>
-      <div class="card rv"><span class="num">03</span><h4>Brands &amp; Delivery</h4><p>แบรนด์ชั้นนำ ส่งมอบตรงเวลา</p></div>
-    </div>
   </div>
 </section>
 
@@ -640,7 +662,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
     <p class="lead rv">ติดต่อสอบถามราคา ขอใบเสนอราคา หรือปรึกษาการเลือกทูล</p>
     <div class="cgrid" id="cgrid">
       <a class="cbox rv" href="tel:+66934594614"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><small>PHONE</small><b>(+66) 93-459-4614</b></span></a>
-      <a class="cbox rv" href="mailto:kp5772@gmail.com"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg></span><span><small>EMAIL</small><b>kp5772@gmail.com</b></span></a>
+      <a class="cbox rv" href="mailto:tt.toolsandparts@gmail.com"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg></span><span><small>EMAIL</small><b>tt.toolsandparts@gmail.com</b></span></a>
       <a class="cbox rv" id="lineBox" target="_blank" rel="noopener" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8 10 10 0 0 1-3.6-.7L3 20.5l1.7-4.3A7.6 7.6 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8 8.4 8.4 0 0 1 9 8z"/></svg></span><span><small>LINE</small><b id="lineLabel"></b></span></a>
     </div>
 
@@ -663,10 +685,6 @@ footer .logos{display:flex;gap:10px;align-items:center}
       </div>
       <p class="hint">ปุ่มอีเมลแนบไฟล์ให้อัตโนมัติไม่ได้ กรุณาแนบแบบงานในอีเมลก่อนกดส่ง</p>
     </form>
-    <div class="ctas rv">
-      <button class="btn btn-primary" type="button" data-pdf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Export โบรชัวร์ PDF (A4)</button>
-      <a class="btn btn-ghost" href="brochure.html" target="_blank" rel="noopener">ดูโบรชัวร์ A4</a>
-    </div>
   </div>
 </section>
 </main>
@@ -680,7 +698,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
 
 <div class="lb" id="lb" role="dialog" aria-label="ภาพขยาย"><img alt=""></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="printNote">กรุณาใช้ปุ่ม “Export PDF” บนหน้าเว็บ เพื่อพิมพ์โบรชัวร์ขนาด A4</div>
+<div id="printNote">กรุณาเปิดหน้าโบรชัวร์ แล้วกด “ดาวน์โหลด PDF” หรือ “พิมพ์”</div>
 
 <script>
 (function(){
@@ -715,7 +733,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
   // Quote form. No backend: it composes a message that the customer sends from their own app.
   // LINE: fill in both values to show the LINE box, e.g. 'https://line.me/R/ti/p/@xxxx' and '@xxxx'.
   var LINE_URL='', LINE_LABEL='';
-  var QUOTE_EMAIL='kp5772@gmail.com';
+  var QUOTE_EMAIL='tt.toolsandparts@gmail.com';
   if(LINE_URL&&LINE_LABEL){
     var lbx=document.getElementById('lineBox'); lbx.href=LINE_URL; lbx.hidden=false;
     document.getElementById('lineLabel').textContent=LINE_LABEL;
@@ -761,37 +779,10 @@ footer .logos{display:flex;gap:10px;align-items:center}
     navigator.share(data).catch(function(e){ if(e.name!=='AbortError') say('แชร์ไม่สำเร็จ กรุณาส่งทางอีเมลแทน'); });
   });
 
-  // Export PDF: print the A4 brochure (choose "Save as PDF" in the dialog)
   var toast=document.getElementById('toast'), tT;
   function say(t){ toast.textContent=t; toast.classList.add('show'); clearTimeout(tT); tT=setTimeout(function(){ toast.classList.remove('show'); },4000); }
-  var frame=null, ready=false;
-  function ensureFrame(cb){
-    if(frame&&ready){ cb(); return; }
-    if(!frame){ frame=document.createElement('iframe'); frame.id='pdfFrame'; frame.setAttribute('aria-hidden','true'); frame.tabIndex=-1; frame.src='brochure.html'; document.body.appendChild(frame); }
-    frame.addEventListener('load',function(){ ready=true; setTimeout(cb,400); },{once:true});
-  }
-  var ua=navigator.userAgent;
-  // Safari (Mac/iPhone/iPad) and touch devices: printing a hidden iframe is unreliable there, so open the brochure in its own tab and print it
-  var isSafari=/^((?!chrome|chromium|crios|fxios|edg|opr|android).)*safari/i.test(ua);
-  var touch=matchMedia('(pointer:coarse)').matches;
-  var newTab=isSafari||touch;
-  // Mac / iPad / iPhone: download the ready-made PDF directly (no print dialog).
-  // NOTE: the three Company-Profile PDFs (Thai, -EN, -ZH) are snapshots of brochure.html — regenerate them when the brochure changes.
-  var isApple=/Mac|iPhone|iPad|iPod/i.test(navigator.platform||'')||/Macintosh|iPhone|iPad/i.test(ua);
-  var PDF_FILE={th:'TT-Tools-and-Parts-Company-Profile.pdf',en:'TT-Tools-and-Parts-Company-Profile-EN.pdf',zh:'TT-Tools-and-Parts-Company-Profile-ZH.pdf'};
-  function downloadPdf(){ var a=document.createElement('a'); a.href=PDF_FILE[TT.lang()]; a.download='T.T. Tools and Parts - Company Profile'+{th:'',en:' (EN)',zh:' (ZH)'}[TT.lang()]+'.pdf'; document.body.appendChild(a); a.click(); a.remove(); say('กำลังดาวน์โหลดโบรชัวร์ PDF (A4, 7 หน้า)…'); }
-  document.querySelectorAll('[data-pdf]').forEach(function(b){
-    b.addEventListener('click',function(){
-      if(isApple){ downloadPdf(); return; }
-      if(newTab){ var w=window.open('brochure.html?print=1','_blank'); if(!w) location.href='brochure.html?print=1'; return; }
-      say('กำลังเตรียมโบรชัวร์ A4… เลือก “บันทึกเป็น PDF / Save as PDF” ในหน้าต่างพิมพ์');
-      ensureFrame(function(){
-        try{ frame.contentWindow.focus(); frame.contentWindow.print(); }
-        catch(e){ window.open('brochure.html?print=1','_blank'); }
-      });
-    });
-  });
 })();
 </script>
+<script src="hero3d.js"></script>
 </body>
 </html>

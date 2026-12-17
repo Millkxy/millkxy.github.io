@@ -93,7 +93,7 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
   .mbar .sw button{font-family:'Prompt',system-ui,sans-serif;font-size:13px;border:0;border-radius:8px;padding:5px 10px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
   .mbar .sw button[aria-pressed=true]{background:#fff;color:var(--navy)}
   .mbar .o{flex:1;min-width:0}.mbar .o b{display:block;font-family:'Prompt',system-ui,sans-serif;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}.mbar .o span{font-size:12px;color:var(--pale)}}
-@media (max-width:560px){.panel{padding:20px 16px}.brand small{display:none}.brand{font-size:13px}.top nav a{margin-left:10px;font-size:13px}.top nav a.opt{display:none}.nav-in{gap:12px}.tier{padding:14px}.acts .btn{flex:1 1 100%}}
+@media (max-width:560px){.panel{padding:20px 16px}.brand small{display:none}.brand{font-size:13px}.top nav a{margin-left:10px;font-size:13px}.top nav a{white-space:nowrap}.top nav a.opt{display:none}.nav-in{gap:12px}.tier{padding:14px}.acts .btn{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @page{size:A4;margin:16mm}
 @media print{
@@ -197,7 +197,7 @@ details ul{padding-left:20px;margin:8px 0 0;color:var(--muted)}
     <div class="acts">
       <button class="btn pri" type="button" id="toQuote">ส่งไปขอราคา</button>
       <button class="btn" type="button" id="copy">คัดลอก</button>
-      <button class="btn" type="button" id="print">พิมพ์ / PDF</button>
+      <button class="btn" type="button" id="print">พิมพ์ใบค่าตัด</button>
     </div>
     <details><summary>สูตรและข้อจำกัด</summary><ul>
       <li>รอบ n = Vc × 1000 ÷ (π × D)</li>
