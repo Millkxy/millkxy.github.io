@@ -55,6 +55,8 @@ section{padding:110px 0}
 .links a{color:rgba(255,255,255,.82);text-decoration:none}
 .links a:hover{color:#fff}
 .nav .btn{padding:9px 16px;font-size:14px}
+.links a,.nav .btn{white-space:nowrap}
+@media (min-width:981px) and (max-width:1180px){ .brand small{display:none} .links{gap:16px} .nav-in{gap:18px} }
 .menu-btn{display:none;background:none;border:0;color:#fff;padding:8px;cursor:pointer}
 @media (max-width:560px){ .brand small{display:none} .brand b{font-size:13px} .nav-in{gap:12px} }
 @media (max-width:980px){
@@ -281,6 +283,25 @@ section{padding:110px 0}
 .cbox .ic svg{width:20px;height:20px}
 .cbox small{display:block;font-family:'Prompt';font-size:12px;letter-spacing:.12em;color:var(--pale)}
 .cbox b{font-family:'Prompt';font-size:17px;font-weight:600;word-break:break-all}
+/* quote form */
+.cgrid.has-line{grid-template-columns:repeat(3,1fr);max-width:940px}
+.cbox[hidden],.quote-form [hidden]{display:none}
+.quote-form{max-width:760px;margin:36px auto 0;text-align:left;background:#fff;color:var(--ink);border-radius:var(--r);padding:34px;scroll-margin-top:90px}
+.quote-form h3{font-size:24px;font-weight:600}
+.quote-form .intro{margin:8px 0 22px;color:var(--muted)}
+.qf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.qf-grid .full{grid-column:1/-1}
+.quote-form label{display:block;font-family:'Prompt';font-size:14px;font-weight:500;margin-bottom:6px}
+.quote-form label em{font-style:normal;color:#c62828}
+.quote-form input,.quote-form select,.quote-form textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #8492a8;border-radius:12px;padding:11px 14px}
+.quote-form select{appearance:none;-webkit-appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172a55' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/20px}
+.quote-form textarea{min-height:110px;resize:vertical}
+.quote-form :is(input,select,textarea,button):focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.quote-form .hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+.qf-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.qf-actions .btn-line{background:var(--mist);color:var(--navy)}
+@media (max-width:820px){ .cgrid.has-line{grid-template-columns:1fr} }
+@media (max-width:560px){ .qf-grid{grid-template-columns:1fr} .quote-form{padding:24px 18px} .qf-actions .btn{width:100%;justify-content:center} }
 .contact .ctas{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px}
 @media (max-width:820px){ .cgrid{grid-template-columns:1fr} }
 footer{background:var(--navy3);color:rgba(255,255,255,.6);font-size:13px}
@@ -317,6 +338,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <a href="#special">ทูลพิเศษ</a>
       <a href="#products">สินค้า</a>
       <a href="#process">บริการ</a>
+      <a href="calculator.html">คำนวณรอบ/ฟีด</a>
       <a href="#contact">ติดต่อ</a>
     </nav>
     <button class="btn btn-primary" type="button" data-pdf title="Export โบรชัวร์เป็น PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span class="txt">Export PDF</span></button>
@@ -338,7 +360,8 @@ footer .logos{display:flex;gap:10px;align-items:center}
         <span class="chip star">★ Special Tools</span><span class="chip">Turning Insert</span><span class="chip">Solid Carbide</span><span class="chip">End Mill</span><span class="chip">Drill</span><span class="chip">Tap</span>
       </div>
       <div class="ctas rv">
-        <a class="btn btn-primary" href="#contact">ขอใบเสนอราคา <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
+        <a class="btn btn-primary" href="#quote">ขอใบเสนอราคา <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="calculator.html">คำนวณรอบ/ฟีด</a>
         <a class="btn btn-ghost" href="brochure.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>ดูโบรชัวร์ A4 (HTML)</a>
       </div>
     </div>
@@ -448,7 +471,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
     </div>
     <div class="help rv">
       <p>ไม่แน่ใจว่าทูลตัวไหนเหมาะกับงาน? ส่งแบบชิ้นงานหรือวัสดุมา เราช่วยแนะนำให้</p>
-      <div class="tels"><a class="btn btn-primary" href="tel:+66934594614">(+66) 93-459-4614</a></div>
+      <div class="tels"><a class="btn btn-primary" href="#quote">ส่งแบบงาน</a><a class="btn btn-ghost" href="tel:+66934594614">(+66) 93-459-4614</a></div>
     </div>
   </div>
 </section>
@@ -610,10 +633,31 @@ footer .logos{display:flex;gap:10px;align-items:center}
     <span class="eyebrow rv">Contact Us</span>
     <h2 class="h2 rv">พร้อมให้คำปรึกษา<br>ทุกงานตัดเฉือน</h2>
     <p class="lead rv">ติดต่อสอบถามราคา ขอใบเสนอราคา หรือปรึกษาการเลือกทูล</p>
-    <div class="cgrid">
+    <div class="cgrid" id="cgrid">
       <a class="cbox rv" href="tel:+66934594614"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><small>PHONE</small><b>(+66) 93-459-4614</b></span></a>
       <a class="cbox rv" href="mailto:kp5772@gmail.com"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg></span><span><small>EMAIL</small><b>kp5772@gmail.com</b></span></a>
+      <a class="cbox rv" id="lineBox" target="_blank" rel="noopener" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8 10 10 0 0 1-3.6-.7L3 20.5l1.7-4.3A7.6 7.6 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8 8.4 8.4 0 0 1 9 8z"/></svg></span><span><small>LINE</small><b id="lineLabel"></b></span></a>
     </div>
+
+    <form class="quote-form" id="quote">
+      <h3>ขอใบเสนอราคา / ส่งแบบงาน</h3>
+      <p class="intro">กรอกเท่าที่ทราบ ระบบจะเรียบเรียงเป็นข้อความให้ แล้วคุณกดส่งเองจากอีเมลหรือแอปแชท</p>
+      <div class="qf-grid">
+        <div><label for="qName">ชื่อ / บริษัท <em>*</em></label><input id="qName" name="name" autocomplete="name" maxlength="100" required></div>
+        <div><label for="qTel">เบอร์โทรหรืออีเมลติดต่อกลับ <em>*</em></label><input id="qTel" name="contact" maxlength="100" required></div>
+        <div><label for="qType">ประเภทสินค้า</label><select id="qType" name="type"><option>ทูลพิเศษตามแบบงาน</option><option>อินเสิร์ทงานกลึง</option><option>ทูลโซลิดคาร์ไบด์ (End Mill / Drill / Tap)</option><option>ลับคม / เคลือบผิวใหม่</option><option>ยังไม่แน่ใจ ขอคำแนะนำ</option></select></div>
+        <div><label for="qQty">จำนวนที่ต้องการ</label><input id="qQty" name="qty" maxlength="60" placeholder="เช่น 10 ชิ้น"></div>
+        <div class="full"><label for="qMat">วัสดุชิ้นงาน</label><input id="qMat" name="material" maxlength="100" placeholder="เช่น S45C, SUS304, อะลูมิเนียม"></div>
+        <div class="full"><label for="qMsg">รายละเอียดงาน</label><textarea id="qMsg" name="detail" maxlength="1000" placeholder="ขนาด พิกัด รหัสสินค้า หรือปัญหาหน้างาน"></textarea></div>
+        <div class="full" id="qFileRow" hidden><label for="qFile">ไฟล์แบบงานหรือรูปชิ้นงาน</label><input id="qFile" type="file" multiple accept="image/*,.pdf"><p class="hint">รูปภาพหรือ PDF ไฟล์จะส่งไปกับปุ่ม “แชร์พร้อมไฟล์” เท่านั้น</p></div>
+      </div>
+      <div class="qf-actions">
+        <button class="btn btn-primary" type="submit">เขียนอีเมลขอราคา</button>
+        <button class="btn btn-dark" type="button" id="qShare" hidden>แชร์พร้อมไฟล์</button>
+        <button class="btn btn-line" type="button" id="qCopy">คัดลอกข้อความ</button>
+      </div>
+      <p class="hint">ปุ่มอีเมลแนบไฟล์ให้อัตโนมัติไม่ได้ กรุณาแนบแบบงานในอีเมลก่อนกดส่ง</p>
+    </form>
     <div class="ctas rv">
       <button class="btn btn-primary" type="button" data-pdf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Export โบรชัวร์ PDF (A4)</button>
       <a class="btn btn-ghost" href="brochure.html" target="_blank" rel="noopener">ดูโบรชัวร์ A4</a>
@@ -662,6 +706,55 @@ footer .logos{display:flex;gap:10px;align-items:center}
   document.querySelectorAll('[data-zoom] img').forEach(function(img){ img.addEventListener('click',function(){ lb.querySelector('img').src=img.src; lb.classList.add('open'); }); });
   lb.addEventListener('click',function(){ lb.classList.remove('open'); });
   addEventListener('keydown',function(e){ if(e.key==='Escape') lb.classList.remove('open'); });
+
+  // Quote form. No backend: it composes a message that the customer sends from their own app.
+  // LINE: fill in both values to show the LINE box, e.g. 'https://line.me/R/ti/p/@xxxx' and '@xxxx'.
+  var LINE_URL='', LINE_LABEL='';
+  var QUOTE_EMAIL='kp5772@gmail.com';
+  if(LINE_URL&&LINE_LABEL){
+    var lbx=document.getElementById('lineBox'); lbx.href=LINE_URL; lbx.hidden=false;
+    document.getElementById('lineLabel').textContent=LINE_LABEL;
+    document.getElementById('cgrid').classList.add('has-line');
+  }
+  var qf=document.getElementById('quote'), qFile=document.getElementById('qFile'), qShare=document.getElementById('qShare');
+  // Values handed over from calculator.html
+  try{
+    var calc=JSON.parse(sessionStorage.getItem('tt_calc')); sessionStorage.removeItem('tt_calc');
+    if(calc){ qf.elements.type.value=calc.type; qf.elements.material.value=calc.material; qf.elements.detail.value=calc.detail; setTimeout(function(){ say('ใส่ผลคำนวณในฟอร์มให้แล้ว'); },300); }
+  }catch(e){}
+  function quoteText(){
+    var v=function(n){ return qf.elements[n].value.trim(); };
+    return [['ชื่อ / บริษัท','name'],['ติดต่อกลับ','contact'],['ประเภทสินค้า','type'],['จำนวน','qty'],['วัสดุชิ้นงาน','material'],['รายละเอียด','detail']]
+      .filter(function(r){ return v(r[1]); }).map(function(r){ return r[0]+': '+v(r[1]); }).join('\n');
+  }
+  function copyText(t){ return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject(new Error('no clipboard')); }
+  qf.addEventListener('submit',function(e){
+    e.preventDefault();
+    var t=quoteText(), head='mailto:'+QUOTE_EMAIL+'?subject='+encodeURIComponent('ขอใบเสนอราคา - '+qf.elements.name.value.trim())+'&body=';
+    var url=head+encodeURIComponent(t.replace(/\n/g,'\r\n'));
+    // Windows cuts off or ignores mailto links over ~2,000 characters, and each Thai letter takes 9.
+    if(/Windows/i.test(navigator.userAgent)&&url.length>1900){
+      copyText(t).then(function(){ say('คัดลอกข้อความแล้ว กรุณาวาง (Ctrl+V) ในอีเมลที่เปิดขึ้นมา'); location.href=head; },
+        function(){ say('ข้อความยาวเกินไป กรุณากด “คัดลอกข้อความ” แล้ววางในอีเมล'); });
+      return;
+    }
+    say('กำลังเปิดแอปอีเมล… ถ้าไม่เปิด ให้กด “คัดลอกข้อความ”'); location.href=url;
+  });
+  document.getElementById('qCopy').addEventListener('click',function(){
+    if(!qf.reportValidity()) return;
+    copyText(quoteText()).then(function(){ say('คัดลอกแล้ว ส่งมาที่ '+QUOTE_EMAIL+' ได้เลย'); },function(){ say('คัดลอกไม่สำเร็จ กรุณาโทรหรืออีเมลหาเรา'); });
+  });
+  var canFiles=false;
+  try{ canFiles=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]})); }catch(e){}
+  if(canFiles){ document.getElementById('qFileRow').hidden=false; qShare.hidden=false; }
+  qShare.addEventListener('click',function(){
+    if(!qf.reportValidity()) return;
+    var files=[].slice.call(qFile.files);
+    if(!files.length){ say('กรุณาเลือกไฟล์แบบงานก่อน'); qFile.focus(); return; }
+    var data={title:'ขอใบเสนอราคา',text:'ถึง T.T. Tools and Parts ('+QUOTE_EMAIL+')\n'+quoteText(),files:files};
+    if(!navigator.canShare(data)){ say('แชร์ไฟล์นี้ไม่ได้ กรุณาแนบในอีเมลแทน'); return; }
+    navigator.share(data).catch(function(e){ if(e.name!=='AbortError') say('แชร์ไม่สำเร็จ กรุณาส่งทางอีเมลแทน'); });
+  });
 
   // Export PDF: print the A4 brochure (choose "Save as PDF" in the dialog)
   var toast=document.getElementById('toast'), tT;
