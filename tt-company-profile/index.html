@@ -351,15 +351,23 @@ footer .logos{display:flex;gap:10px;align-items:center}
 <link rel="stylesheet" href="app.css">
 <script src="lang.js"></script>
 <script>
-/* Intro plays whenever the home page is opened or refreshed. Not when coming back from another page
-   of this site, and not when the link points to a section. ?intro=1 always plays it. */
+/* Intro plays whenever the home page is opened or refreshed (a refresh always starts from the top).
+   Not when coming back from another page of this site, and not when a link opens a section such as
+   index.html#quote. ?intro=1 always plays it. */
 (function(d){
   var c=d.createElement('canvas'), on=false; try{ on=!!(window.WebGLRenderingContext&&c.getContext('webgl')); }catch(e){}
   if(!on) return; d.documentElement.classList.add('gl');
   var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
   var seen=nav.type==='back_forward'||(nav.type!=='reload'&&d.referrer.indexOf(location.origin+'/')===0);
   if(/[?&]intro=1/.test(location.search)) seen=false;
-  if(!seen&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches) d.documentElement.classList.add('intro');
+  var re=nav.type==='reload';
+  if(!seen&&(re||!location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    d.documentElement.classList.add('intro');
+    /* the intro is drawn at the top of the page, so do not restore the old scroll position or #section */
+    if('scrollRestoration' in history) history.scrollRestoration='manual';
+    if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+    scrollTo(0,0); addEventListener('DOMContentLoaded',function(){ scrollTo(0,0); });
+  }
   /* if hero3d.js never arrives, show the normal page */
   setTimeout(function(){ if(!window.TTHero) d.documentElement.classList.remove('gl','intro'); },5000);
 })(document);
