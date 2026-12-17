@@ -23,7 +23,7 @@ h1,h2,h3,h4,.pr{font-family:'Prompt','Sarabun',sans-serif;line-height:1.15;margi
 a{color:inherit}
 img{max-width:100%;display:block}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Prompt';font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Prompt',system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
 .eyebrow::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
 .dark .eyebrow{color:var(--sky)}
 .h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.02em;margin-top:12px}
@@ -35,7 +35,7 @@ section{padding:110px 0}
 .dark{background:var(--navy2);color:#fff}
 
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;gap:10px;font-family:'Prompt';font-weight:500;font-size:16px;text-decoration:none;border:0;cursor:pointer;border-radius:999px;padding:13px 24px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:'Prompt',system-ui,sans-serif;font-weight:500;font-size:16px;text-decoration:none;border:0;cursor:pointer;border-radius:999px;padding:13px 24px;transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-2px)}
 .btn-primary{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;box-shadow:0 10px 30px rgba(26,127,217,.35)}
 .btn-ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
@@ -49,16 +49,18 @@ section{padding:110px 0}
 .nav-in{height:68px;display:flex;align-items:center;gap:28px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;margin-right:auto}
 .brand img{width:38px;height:38px;border-radius:50%;background:#fff}
-.brand b{font-family:'Prompt';font-size:15px;letter-spacing:.02em;line-height:1.1}
+.brand b{font-family:'Prompt',system-ui,sans-serif;font-size:15px;letter-spacing:.02em;line-height:1.1}
 .brand small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:.04em}
-.links{display:flex;gap:24px;font-family:'Prompt';font-size:14px}
+.links{display:flex;gap:24px;font-family:'Prompt',system-ui,sans-serif;font-size:14px}
 .links a{color:rgba(255,255,255,.82);text-decoration:none}
 .links a:hover{color:#fff}
 .nav .btn{padding:9px 16px;font-size:14px}
 .links a,.nav .btn{white-space:nowrap}
-@media (min-width:981px) and (max-width:1180px){ .brand small{display:none} .links{gap:16px} .nav-in{gap:18px} }
+@media (min-width:981px) and (max-width:1300px){ .brand small{display:none} .links{gap:16px} .nav-in{gap:18px} }
+@media (min-width:981px) and (max-width:1180px){ .nav .btn .txt{display:none} .links{gap:14px} .nav-in{gap:14px} }
 .menu-btn{display:none;background:none;border:0;color:#fff;padding:8px;cursor:pointer}
-@media (max-width:560px){ .brand small{display:none} .brand b{font-size:13px} .nav-in{gap:12px} }
+@media (max-width:560px){ .brand small{display:none} .brand b{font-size:12.5px} .nav-in{gap:8px} .nav .btn{padding:9px 13px} }
+@media (max-width:380px){ .nav .btn{display:none} }
 @media (max-width:980px){
   .links{position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:rgba(14,28,61,.97);padding:8px 20px 16px;display:none}
   .links.open{display:flex}
@@ -73,16 +75,16 @@ section{padding:110px 0}
 .hero-grid{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end}
 .hero h1{font-size:clamp(44px,7.4vw,96px);font-weight:800;letter-spacing:-.03em;line-height:.98;margin-top:18px}
 .hero h1 .grad{background:linear-gradient(90deg,#fff 0%,var(--pale) 40%,var(--sky) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .th{font-family:'Prompt';font-size:clamp(18px,2vw,24px);font-weight:500;margin-top:22px;color:#fff}
+.hero .th{font-family:'Prompt',system-ui,sans-serif;font-size:clamp(18px,2vw,24px);font-weight:500;margin-top:22px;color:#fff}
 .hero p.sub{font-size:18px;color:var(--pale);max-width:540px;margin:10px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.chip{font-family:'Prompt';font-size:13px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.chip{font-family:'Prompt',system-ui,sans-serif;font-size:13px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .chip.star{background:var(--yellow);color:var(--navy);box-shadow:none;font-weight:600}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;padding-bottom:110px}
 .hero-img{position:relative;align-self:center;margin-bottom:90px;isolation:isolate}
 .hero-img img{width:100%;height:540px;object-fit:cover;object-position:center 30%;border-radius:28px;box-shadow:0 40px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
 .hero-img::after{content:"";position:absolute;inset:-30px;z-index:-1;border-radius:40px;background:radial-gradient(closest-side,rgba(53,174,240,.45),transparent)}
-.stat{position:absolute;left:-26px;bottom:34px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);border-radius:18px;padding:16px 20px;font-family:'Prompt'}
+.stat{position:absolute;left:-26px;bottom:34px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);border-radius:18px;padding:16px 20px;font-family:'Prompt',system-ui,sans-serif}
 .stat b{display:block;font-size:30px;line-height:1}
 .stat span{font-size:13px;color:var(--pale)}
 @media (max-width:900px){
@@ -97,25 +99,25 @@ section{padding:110px 0}
 /* brand strip */
 .strip{background:#fff;border-bottom:1px solid var(--line)}
 .strip-in{display:flex;align-items:center;justify-content:center;gap:clamp(28px,7vw,90px);flex-wrap:wrap;padding:30px 20px}
-.strip span{font-family:'Prompt';font-size:12px;letter-spacing:.16em;color:var(--muted)}
+.strip span{font-family:'Prompt',system-ui,sans-serif;font-size:12px;letter-spacing:.16em;color:var(--muted)}
 .strip img{height:34px;width:auto;filter:grayscale(1);opacity:.75;transition:filter .3s,opacity .3s}
 .strip img:hover{filter:none;opacity:1}
 
 /* ---------- about ---------- */
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-.quote{position:relative;background:linear-gradient(150deg,var(--navy),var(--navy3));color:#fff;border-radius:var(--r);padding:44px 40px;font-family:'Prompt';font-size:clamp(18px,1.8vw,22px);line-height:1.6;overflow:hidden}
+.quote{position:relative;background:linear-gradient(150deg,var(--navy),var(--navy3));color:#fff;border-radius:var(--r);padding:44px 40px;font-family:'Prompt',system-ui,sans-serif;font-size:clamp(18px,1.8vw,22px);line-height:1.6;overflow:hidden}
 .quote::before{content:"\201C";position:absolute;top:-18px;right:24px;font-size:200px;line-height:1;color:rgba(53,174,240,.25);font-family:Georgia,serif}
 .quote img{position:absolute;right:-60px;bottom:-40px;width:260px;opacity:.18;transform:rotate(-12deg)}
 .quote p{position:relative;margin:0}
 .missions{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;transition:transform .3s,box-shadow .3s,border-color .3s}
 .card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(23,42,85,.10);border-color:transparent}
-.num{font-family:'Prompt';font-weight:700;font-size:14px;color:var(--blue)}
+.num{font-family:'Prompt',system-ui,sans-serif;font-weight:700;font-size:14px;color:var(--blue)}
 .card h4{font-size:18px;font-weight:600;margin:8px 0 6px}
 .card p{margin:0;color:var(--muted);font-size:15px}
 .promise{margin-top:60px;border-radius:var(--r);padding:34px 40px;background:linear-gradient(90deg,var(--blue),var(--sky));color:#fff;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-.promise span{font-family:'Prompt';font-size:12px;letter-spacing:.16em;font-weight:600;background:rgba(255,255,255,.2);padding:6px 12px;border-radius:999px}
-.promise p{font-family:'Prompt';font-size:clamp(18px,2.2vw,26px);font-weight:600;margin:0;flex:1;min-width:260px}
+.promise span{font-family:'Prompt',system-ui,sans-serif;font-size:12px;letter-spacing:.16em;font-weight:600;background:rgba(255,255,255,.2);padding:6px 12px;border-radius:999px}
+.promise p{font-family:'Prompt',system-ui,sans-serif;font-size:clamp(18px,2.2vw,26px);font-weight:600;margin:0;flex:1;min-width:260px}
 @media (max-width:900px){ .about-grid{grid-template-columns:1fr;gap:30px} }
 @media (max-width:560px){ .missions{grid-template-columns:1fr} .quote{padding:34px 26px} }
 
@@ -135,7 +137,7 @@ section{padding:110px 0}
 /* image with source caption on hover */
 .src{position:relative;margin:0;overflow:hidden}
 .src>img{display:block;width:100%;height:100%;object-fit:cover}
-.src .cap{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);display:inline-flex;gap:6px;align-items:center;font-family:'Prompt';font-size:12.5px;line-height:1.3;color:#fff;text-decoration:none;background:rgba(14,28,61,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:7px 11px;border-radius:10px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.src .cap{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);display:inline-flex;gap:6px;align-items:center;font-family:'Prompt',system-ui,sans-serif;font-size:12.5px;line-height:1.3;color:#fff;text-decoration:none;background:rgba(14,28,61,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:7px 11px;border-radius:10px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
 .src:hover .cap,.src:focus-within .cap{opacity:1;transform:none}
 @media (hover:none){ .src .cap{opacity:1;transform:none;font-size:11px;padding:5px 9px} }
 
@@ -146,7 +148,7 @@ section{padding:110px 0}
 /* maker row (7leaders factory) */
 .maker{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
 .maker .src{border-radius:var(--r);aspect-ratio:16/8;background:#fff}
-.maker-note{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-family:'Prompt';color:var(--navy)}
+.maker-note{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-family:'Prompt',system-ui,sans-serif;color:var(--navy)}
 .maker-note b{font-size:18px}
 .maker-note span{color:var(--muted);font-size:15px}
 @media (max-width:700px){ .maker{grid-template-columns:1fr} }
@@ -158,7 +160,7 @@ section{padding:110px 0}
 .show .tile .src{position:absolute;inset:0}
 .show .tile .src>img{object-fit:contain;background:#fff;padding:18px}
 .show .tile.big .src>img{object-fit:cover;padding:0}
-.show .label{position:absolute;top:14px;left:14px;z-index:2;font-family:'Prompt';pointer-events:none;background:rgba(255,255,255,.92);padding:8px 13px;border-radius:12px;box-shadow:0 4px 14px rgba(23,42,85,.08)}
+.show .label{position:absolute;top:14px;left:14px;z-index:2;font-family:'Prompt',system-ui,sans-serif;pointer-events:none;background:rgba(255,255,255,.92);padding:8px 13px;border-radius:12px;box-shadow:0 4px 14px rgba(23,42,85,.08)}
 .show .label b{display:block;font-size:19px;color:var(--navy);line-height:1.2}
 .show .label span{font-size:13px;color:var(--muted)}
 .show .tile.big .label b{color:var(--navy)}
@@ -173,7 +175,7 @@ section{padding:110px 0}
 .cat .cover img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .cat:hover .cover img{transform:scale(1.03)}
 .cat .body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
-.cat .brand-name{font-family:'Prompt';font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--blue)}
+.cat .brand-name{font-family:'Prompt',system-ui,sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--blue)}
 .cat h3{font-size:20px;font-weight:600}
 .cat .meta{font-size:14px;color:var(--muted)}
 .cat .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
@@ -188,30 +190,30 @@ section{padding:110px 0}
 .site:hover{text-decoration:underline}
 .strip a,footer .logos a{display:block;line-height:0}
 .bcard.feat .logo{height:64px}
-.tag{align-self:flex-start;font-family:'Prompt';font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--navy);background:var(--yellow);padding:5px 10px;border-radius:6px}
+.tag{align-self:flex-start;font-family:'Prompt',system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--navy);background:var(--yellow);padding:5px 10px;border-radius:6px}
 .bcard h3{font-size:22px;font-weight:600}
 .bcard h3 small{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
 .bcard p{margin:0;color:var(--muted)}
 .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:auto;padding-top:10px}
 .cap{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
-.cap b{display:block;font-family:'Prompt';font-size:15px;color:var(--navy)}
+.cap b{display:block;font-family:'Prompt',system-ui,sans-serif;font-size:15px;color:var(--navy)}
 .cap span{font-size:13px;color:var(--muted)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.pill{font-family:'Prompt';font-size:13px;padding:5px 12px;border-radius:999px;background:var(--mist);color:var(--navy)}
+.pill{font-family:'Prompt',system-ui,sans-serif;font-size:13px;padding:5px 12px;border-radius:999px;background:var(--mist);color:var(--navy)}
 .help{margin-top:20px;border-radius:var(--r);background:var(--navy);color:#fff;padding:26px 32px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
-.help p{margin:0;font-family:'Prompt';font-size:18px}
+.help p{margin:0;font-family:'Prompt',system-ui,sans-serif;font-size:18px}
 .help .tels{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:900px){ .brand-grid{grid-template-columns:1fr} .bcard.feat{grid-template-columns:1fr} }
 
 /* ---------- special tools ---------- */
 .special{position:relative;overflow:hidden;background:radial-gradient(900px 500px at 100% 0%,rgba(53,174,240,.18),transparent 60%),var(--navy2)}
 .sp-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
-.badge{display:inline-block;font-family:'Prompt';font-size:12px;font-weight:700;color:var(--navy);background:var(--yellow);padding:4px 10px;border-radius:6px;margin-left:10px;vertical-align:middle;letter-spacing:.08em}
+.badge{display:inline-block;font-family:'Prompt',system-ui,sans-serif;font-size:12px;font-weight:700;color:var(--navy);background:var(--yellow);padding:4px 10px;border-radius:6px;margin-left:10px;vertical-align:middle;letter-spacing:.08em}
 .diagram{margin-top:56px;border-radius:var(--r);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:34px;display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;align-items:center}
 .diagram h3{font-size:clamp(24px,2.6vw,32px);font-weight:600}
 .diagram p{color:var(--pale);margin:12px 0 18px}
 .ticks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.ticks li{display:flex;gap:10px;align-items:center;font-family:'Prompt'}
+.ticks li{display:flex;gap:10px;align-items:center;font-family:'Prompt',system-ui,sans-serif}
 .ticks li::before{content:"";width:20px;height:20px;border-radius:50%;flex:none;background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%230e1c3d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
 .diagram svg{width:100%;height:auto}
 .types{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
@@ -219,10 +221,10 @@ section{padding:110px 0}
 .type:hover{background:rgba(255,255,255,.09);transform:translateY(-4px)}
 .type .num{color:var(--sky)}
 .type h4{font-size:18px;font-weight:600;margin:10px 0 2px}
-.type small{display:block;color:var(--sky);font-family:'Prompt';font-size:13px}
+.type small{display:block;color:var(--sky);font-family:'Prompt',system-ui,sans-serif;font-size:13px}
 .type p{color:var(--pale);font-size:15px;margin:10px 0 0}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:20px;border-radius:18px;overflow:hidden}
-.step{padding:20px 22px;font-family:'Prompt';position:relative}
+.step{padding:20px 22px;font-family:'Prompt',system-ui,sans-serif;position:relative}
 .step:nth-child(1){background:#1b3a74}.step:nth-child(2){background:#1a5fae}.step:nth-child(3){background:var(--blue)}.step:nth-child(4){background:var(--sky);color:var(--navy3)}
 .step span{font-size:12px;letter-spacing:.14em;opacity:.8}
 .step b{display:block;font-size:17px;font-weight:600;margin-top:2px}
@@ -241,18 +243,18 @@ section{padding:110px 0}
 .prod h3 small{display:block;font-size:15px;color:var(--muted);font-weight:400;margin-top:4px}
 .prod p{color:var(--muted);margin:12px 0 0}
 .codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.code{font-family:'Prompt';font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
-.iso{display:flex;gap:6px;margin-top:16px;align-items:center;font-family:'Prompt';font-size:12px;color:var(--muted)}
+.code{font-family:'Prompt',system-ui,sans-serif;font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+.iso{display:flex;gap:6px;margin-top:16px;align-items:center;font-family:'Prompt',system-ui,sans-serif;font-size:12px;color:var(--muted)}
 .iso i{font-style:normal;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
 .chart{margin-top:18px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line);cursor:zoom-in}
 .list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
 .list li{background:#fff;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-.list b{font-family:'Prompt';font-size:16px;color:var(--navy)}
+.list b{font-family:'Prompt',system-ui,sans-serif;font-size:16px;color:var(--navy)}
 .list span{color:var(--muted);font-size:14px;text-align:right}
 .list li.sp{background:var(--navy);color:#fff}
 .list li.sp b{color:#fff}.list li.sp span{color:var(--pale)}
 .ind{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
-.ind div{border-radius:18px;padding:22px;background:var(--navy);color:#fff;font-family:'Prompt';position:relative;overflow:hidden}
+.ind div{border-radius:18px;padding:22px;background:var(--navy);color:#fff;font-family:'Prompt',system-ui,sans-serif;position:relative;overflow:hidden}
 .ind div::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(53,174,240,.45),transparent 70%)}
 .ind b{display:block;font-size:18px;font-weight:600}
 .ind span{color:var(--pale);font-size:14px}
@@ -281,8 +283,8 @@ section{padding:110px 0}
 .cbox:hover{background:rgba(255,255,255,.13);transform:translateY(-3px)}
 .cbox .ic{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--sky))}
 .cbox .ic svg{width:20px;height:20px}
-.cbox small{display:block;font-family:'Prompt';font-size:12px;letter-spacing:.12em;color:var(--pale)}
-.cbox b{font-family:'Prompt';font-size:17px;font-weight:600;word-break:break-all}
+.cbox small{display:block;font-family:'Prompt',system-ui,sans-serif;font-size:12px;letter-spacing:.12em;color:var(--pale)}
+.cbox b{font-family:'Prompt',system-ui,sans-serif;font-size:17px;font-weight:600;word-break:break-all}
 /* quote form */
 .cgrid.has-line{grid-template-columns:repeat(3,1fr);max-width:940px}
 .cbox[hidden],.quote-form [hidden]{display:none}
@@ -291,7 +293,7 @@ section{padding:110px 0}
 .quote-form .intro{margin:8px 0 22px;color:var(--muted)}
 .qf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .qf-grid .full{grid-column:1/-1}
-.quote-form label{display:block;font-family:'Prompt';font-size:14px;font-weight:500;margin-bottom:6px}
+.quote-form label{display:block;font-family:'Prompt',system-ui,sans-serif;font-size:14px;font-weight:500;margin-bottom:6px}
 .quote-form label em{font-style:normal;color:#c62828}
 .quote-form input,.quote-form select,.quote-form textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #8492a8;border-radius:12px;padding:11px 14px}
 .quote-form select{appearance:none;-webkit-appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172a55' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/20px}
@@ -321,11 +323,12 @@ footer .logos{display:flex;gap:10px;align-items:center}
 
 /* PDF frame (offscreen) */
 #pdfFrame{position:fixed;left:-10000px;top:0;width:900px;height:700px;border:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:90;background:var(--navy);color:#fff;font-family:'Prompt';font-size:14px;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .3s,transform .3s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:90;background:var(--navy);color:#fff;font-family:'Prompt',system-ui,sans-serif;font-size:14px;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .3s,transform .3s;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media print{ body>*:not(#printNote){display:none!important} #printNote{display:block!important} }
-#printNote{display:none;font-family:'Prompt';padding:40px}
+#printNote{display:none;font-family:'Prompt',system-ui,sans-serif;padding:40px}
 </style>
+<script src="lang.js"></script>
 </head>
 <body>
 
@@ -341,6 +344,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <a href="calculator.html">คำนวณรอบ/ฟีด</a>
       <a href="#contact">ติดต่อ</a>
     </nav>
+    <div class="lang" role="group" aria-label="Language"></div>
     <button class="btn btn-primary" type="button" data-pdf title="Export โบรชัวร์เป็น PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span class="txt">Export PDF</span></button>
     <button class="menu-btn" type="button" id="menuBtn" aria-label="เมนู" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -387,7 +391,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
     <div class="about-grid">
       <div class="rv">
         <span class="eyebrow">About Us</span>
-        <h2 class="h2">Company Overview<small>เกี่ยวกับเรา</small></h2>
+        <h2 class="h2">Company Overview<small class="no-en">เกี่ยวกับเรา</small></h2>
       </div>
       <div class="quote rv">
         <img src="img/inserts.jpg" alt="" aria-hidden="true">
@@ -395,7 +399,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
       </div>
     </div>
 
-    <h3 class="rv" style="margin-top:80px;font-size:24px;font-weight:600">Our Mission <span style="color:var(--muted);font-weight:400;font-size:18px">พันธกิจของเรา</span></h3>
+    <h3 class="rv" style="margin-top:80px;font-size:24px;font-weight:600">Our Mission <span class="no-en" style="color:var(--muted);font-weight:400;font-size:18px">พันธกิจของเรา</span></h3>
     <div class="missions" style="grid-template-columns:repeat(4,1fr)" id="missions">
       <div class="card rv"><span class="num">01</span><h4>จำหน่ายสินค้าคุณภาพ</h4><p>คัดสรรเครื่องมือตัดจากแบรนด์ชั้นนำ ให้ตรงกับงานของลูกค้า</p></div>
       <div class="card rv"><span class="num">02</span><h4>ให้คำปรึกษาด้านเทคนิค</h4><p>แนะนำการเลือกทูลและเงื่อนไขการตัดที่เหมาะสมกับชิ้นงาน</p></div>
@@ -423,11 +427,11 @@ footer .logos{display:flex;gap:10px;align-items:center}
         <a class="site" href="https://www.kennametal.com/" target="_blank" rel="noopener">เยี่ยมชมเว็บไซต์ kennametal.com <span aria-hidden="true">↗</span></a>
         </div>
         <div class="caps">
-          <div class="cap"><b>Turning</b><span>งานกลึง</span></div>
-          <div class="cap"><b>Milling</b><span>งานกัด</span></div>
-          <div class="cap"><b>Holemaking</b><span>งานเจาะ</span></div>
-          <div class="cap"><b>Threading</b><span>งานเกลียว</span></div>
-          <div class="cap"><b>Tooling Systems</b><span>ด้ามจับ</span></div>
+          <div class="cap"><b>Turning</b><span class="no-en">งานกลึง</span></div>
+          <div class="cap"><b>Milling</b><span class="no-en">งานกัด</span></div>
+          <div class="cap"><b>Holemaking</b><span class="no-en">งานเจาะ</span></div>
+          <div class="cap"><b>Threading</b><span class="no-en">งานเกลียว</span></div>
+          <div class="cap"><b>Tooling Systems</b><span class="no-en">ด้ามจับ</span></div>
         </div>
       </article>
       <article class="bcard rv">
@@ -519,10 +523,10 @@ footer .logos{display:flex;gap:10px;align-items:center}
     </div>
 
     <div class="types">
-      <div class="type rv"><span class="num">01</span><h4>Step Drill / Step Tool</h4><small>ดอกสว่านขั้นบันได</small><p>เจาะและคว้านหลายขนาดในครั้งเดียว ลดจำนวนทูลและเวลาเปลี่ยนทูล</p></div>
-      <div class="type rv"><span class="num">02</span><h4>Form Tool / Profile Cutter</h4><small>ทูลรูปทรงพิเศษ</small><p>คมตัดขึ้นรูปตามโปรไฟล์ชิ้นงาน ได้รูปทรงซับซ้อนในรอบเดียว</p></div>
-      <div class="type rv"><span class="num">03</span><h4>Special End Mill / Reamer</h4><small>เอ็นมิล · รีมเมอร์พิเศษ</small><p>ขนาด ความยาว และเรขาคณิตคมตัดตามสเปกงาน ควบคุมพิกัดได้แม่นยำ</p></div>
-      <div class="type rv"><span class="num">04</span><h4>Regrind &amp; Recoating</h4><small>ลับคม · เคลือบผิวใหม่</small><p>ฟื้นคมตัดและเคลือบผิวทูลเดิม ยืดอายุการใช้งาน ลดต้นทุนต่อชิ้น</p></div>
+      <div class="type rv"><span class="num">01</span><h4>Step Drill / Step Tool</h4><small class="no-en">ดอกสว่านขั้นบันได</small><p>เจาะและคว้านหลายขนาดในครั้งเดียว ลดจำนวนทูลและเวลาเปลี่ยนทูล</p></div>
+      <div class="type rv"><span class="num">02</span><h4>Form Tool / Profile Cutter</h4><small class="no-en">ทูลรูปทรงพิเศษ</small><p>คมตัดขึ้นรูปตามโปรไฟล์ชิ้นงาน ได้รูปทรงซับซ้อนในรอบเดียว</p></div>
+      <div class="type rv"><span class="num">03</span><h4>Special End Mill / Reamer</h4><small class="no-en">เอ็นมิล · รีมเมอร์พิเศษ</small><p>ขนาด ความยาว และเรขาคณิตคมตัดตามสเปกงาน ควบคุมพิกัดได้แม่นยำ</p></div>
+      <div class="type rv"><span class="num">04</span><h4>Regrind &amp; Recoating</h4><small class="no-en">ลับคม · เคลือบผิวใหม่</small><p>ฟื้นคมตัดและเคลือบผิวทูลเดิม ยืดอายุการใช้งาน ลดต้นทุนต่อชิ้น</p></div>
     </div>
     <div class="steps rv">
       <div class="step"><span>STEP 1</span><b>ส่งแบบ / ชิ้นงาน</b></div>
@@ -542,7 +546,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <article class="prod rv">
         <div class="media"><img src="img/inserts.jpg" alt="อินเสิร์ทงานกลึงหลายรูปทรงและเกรดเคลือบ"></div>
         <div class="body">
-          <h3>Turning Insert<small>อินเสิร์ทงานกลึง</small></h3>
+          <h3>Turning Insert<small class="no-en">อินเสิร์ทงานกลึง</small></h3>
           <p>อินเสิร์ทครบทุกรูปทรงมาตรฐาน พร้อมเบรกเกอร์สำหรับงานละเอียด งานกลาง และงานหยาบ</p>
           <div class="codes"><span class="code">CNMG</span><span class="code">DNMG</span><span class="code">SNMG</span><span class="code">TNMG</span><span class="code">VNMG</span><span class="code">WNMG</span></div>
           <div class="iso"><i style="background:#1f6fd1">P</i><i style="background:#e8b500">M</i><i style="background:#d6312b">K</i><i style="background:#2ea44f">N</i><i style="background:#c46a1b">S</i><i style="background:#8c8c8c">H</i><span>กลุ่มวัสดุตามมาตรฐาน ISO</span></div>
@@ -552,7 +556,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <article class="prod rv">
         <div class="media"><img class="top" src="img/carbide.jpg" alt="ทูลโซลิดคาร์ไบด์"></div>
         <div class="body">
-          <h3>Solid Carbide<small>ทูลโซลิดคาร์ไบด์</small></h3>
+          <h3>Solid Carbide<small class="no-en">ทูลโซลิดคาร์ไบด์</small></h3>
           <ul class="list">
             <li><b>End Mill</b><span>ดอกกัดเอ็นมิล สแควร์ / บอลโนส / เรเดียส</span></li>
             <li><b>Drill</b><span>ดอกสว่านคาร์ไบด์ สำหรับงานเจาะแม่นยำ</span></li>
@@ -600,10 +604,10 @@ footer .logos{display:flex;gap:10px;align-items:center}
 
     <h3 class="rv" style="margin-top:60px;font-size:22px;font-weight:600">อุตสาหกรรมที่เราดูแล</h3>
     <div class="ind">
-      <div class="rv"><b>Automotive</b><span>ชิ้นส่วนยานยนต์</span></div>
-      <div class="rv"><b>Die &amp; Mold</b><span>แม่พิมพ์</span></div>
-      <div class="rv"><b>General Machining</b><span>งานกลึง-กัดทั่วไป</span></div>
-      <div class="rv"><b>Industrial Parts</b><span>ชิ้นส่วนอุตสาหกรรม</span></div>
+      <div class="rv"><b>Automotive</b><span class="no-en">ชิ้นส่วนยานยนต์</span></div>
+      <div class="rv"><b>Die &amp; Mold</b><span class="no-en">แม่พิมพ์</span></div>
+      <div class="rv"><b>General Machining</b><span class="no-en">งานกลึง-กัดทั่วไป</span></div>
+      <div class="rv"><b>Industrial Parts</b><span class="no-en">ชิ้นส่วนอุตสาหกรรม</span></div>
     </div>
   </div>
 </section>
@@ -645,7 +649,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
       <div class="qf-grid">
         <div><label for="qName">ชื่อ / บริษัท <em>*</em></label><input id="qName" name="name" autocomplete="name" maxlength="100" required></div>
         <div><label for="qTel">เบอร์โทรหรืออีเมลติดต่อกลับ <em>*</em></label><input id="qTel" name="contact" maxlength="100" required></div>
-        <div><label for="qType">ประเภทสินค้า</label><select id="qType" name="type"><option>ทูลพิเศษตามแบบงาน</option><option>อินเสิร์ทงานกลึง</option><option>ทูลโซลิดคาร์ไบด์ (End Mill / Drill / Tap)</option><option>ลับคม / เคลือบผิวใหม่</option><option>ยังไม่แน่ใจ ขอคำแนะนำ</option></select></div>
+        <div><label for="qType">ประเภทสินค้า</label><select id="qType" name="type"><option value="ทูลพิเศษตามแบบงาน">ทูลพิเศษตามแบบงาน</option><option value="อินเสิร์ทงานกลึง">อินเสิร์ทงานกลึง</option><option value="ทูลโซลิดคาร์ไบด์ (End Mill / Drill / Tap)">ทูลโซลิดคาร์ไบด์ (End Mill / Drill / Tap)</option><option value="ลับคม / เคลือบผิวใหม่">ลับคม / เคลือบผิวใหม่</option><option value="ยังไม่แน่ใจ ขอคำแนะนำ">ยังไม่แน่ใจ ขอคำแนะนำ</option></select></div>
         <div><label for="qQty">จำนวนที่ต้องการ</label><input id="qQty" name="qty" maxlength="60" placeholder="เช่น 10 ชิ้น"></div>
         <div class="full"><label for="qMat">วัสดุชิ้นงาน</label><input id="qMat" name="material" maxlength="100" placeholder="เช่น S45C, SUS304, อะลูมิเนียม"></div>
         <div class="full"><label for="qMsg">รายละเอียดงาน</label><textarea id="qMsg" name="detail" maxlength="1000" placeholder="ขนาด พิกัด รหัสสินค้า หรือปัญหาหน้างาน"></textarea></div>
@@ -725,12 +729,12 @@ footer .logos{display:flex;gap:10px;align-items:center}
   function quoteText(){
     var v=function(n){ return qf.elements[n].value.trim(); };
     return [['ชื่อ / บริษัท','name'],['ติดต่อกลับ','contact'],['ประเภทสินค้า','type'],['จำนวน','qty'],['วัสดุชิ้นงาน','material'],['รายละเอียด','detail']]
-      .filter(function(r){ return v(r[1]); }).map(function(r){ return r[0]+': '+v(r[1]); }).join('\n');
+      .filter(function(r){ return v(r[1]); }).map(function(r){ return TT.both(r[0])+': '+(r[1]==='type'?TT.both(v(r[1])):v(r[1])); }).join('\n');
   }
   function copyText(t){ return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject(new Error('no clipboard')); }
   qf.addEventListener('submit',function(e){
     e.preventDefault();
-    var t=quoteText(), head='mailto:'+QUOTE_EMAIL+'?subject='+encodeURIComponent('ขอใบเสนอราคา - '+qf.elements.name.value.trim())+'&body=';
+    var t=quoteText(), head='mailto:'+QUOTE_EMAIL+'?subject='+encodeURIComponent(TT.both('ขอใบเสนอราคา')+' - '+qf.elements.name.value.trim())+'&body=';
     var url=head+encodeURIComponent(t.replace(/\n/g,'\r\n'));
     // Windows cuts off or ignores mailto links over ~2,000 characters, and each Thai letter takes 9.
     if(/Windows/i.test(navigator.userAgent)&&url.length>1900){
@@ -751,7 +755,7 @@ footer .logos{display:flex;gap:10px;align-items:center}
     if(!qf.reportValidity()) return;
     var files=[].slice.call(qFile.files);
     if(!files.length){ say('กรุณาเลือกไฟล์แบบงานก่อน'); qFile.focus(); return; }
-    var data={title:'ขอใบเสนอราคา',text:'ถึง T.T. Tools and Parts ('+QUOTE_EMAIL+')\n'+quoteText(),files:files};
+    var data={title:TT.t('ขอใบเสนอราคา'),text:TT.t('ถึง T.T. Tools and Parts ('+QUOTE_EMAIL+')')+'\n'+quoteText(),files:files};
     if(!navigator.canShare(data)){ say('แชร์ไฟล์นี้ไม่ได้ กรุณาแนบในอีเมลแทน'); return; }
     navigator.share(data).catch(function(e){ if(e.name!=='AbortError') say('แชร์ไม่สำเร็จ กรุณาส่งทางอีเมลแทน'); });
   });
