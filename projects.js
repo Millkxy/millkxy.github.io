@@ -66,7 +66,24 @@ window.PROJECTS = [
     }
   },
   {
-    kind: "app",              // แสดงในหมวด "แอป" (ไม่ใช่ "ผลงาน")
+    url: "cardtool_milky/",
+    preview: "web",
+    theme: "dark",
+    th: {
+      eyebrow: "เครื่องมือจัดรูปพิมพ์",
+      title: "จัดรูปลงกระดาษพิมพ์",
+      desc: "ใส่รูปแล้วเลือกขนาดเป็นมิลลิเมตร เว็บจะเรียงรูปลงกระดาษให้พร้อมพิมพ์ มีโหมดจัดวางอิสระ หมุนรูป และลบพื้นหลังได้ ประมวลผลในเครื่อง",
+      open: "เปิดใช้งาน"
+    },
+    en: {
+      eyebrow: "Print tool",
+      title: "Photo Print Layout",
+      desc: "Add photos, pick a size in millimetres and get a print-ready sheet. Includes free layout, rotation and background removal. Runs in your browser.",
+      open: "Open"
+    }
+  },
+  {
+    kind: "app",             // แสดงในหมวด "แอป" (ไม่ใช่ "ผลงาน")
     icon: "weight-plan/icon-192.png",
     url: "weight-plan/",
     preview: "web",
