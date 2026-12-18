@@ -1,0 +1,2974 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(){try{
+  var t=localStorage.getItem('cardtool-theme');
+  if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+  var l=localStorage.getItem('cardtool-lang');
+  if(l==='en') document.documentElement.lang='en';
+}catch(e){}})();</script>
+<title data-i18n="appTitle">ฟอร์มจัดรูปลงกระดาษพิมพ์</title>
+<style>
+  :root{
+    --canvas:#DCE1E7; --surface:#FFFFFF; --line:#D3D8DF; --line2:#E7EAEF;
+    --ink:#171B21; --muted:#5D6672; --reg:#2F5D8C;
+    --reg-soft:#E4EBF4; --cut:#B5356B;
+    --warn:#8A5A00; --warn-soft:#FBF0DA; --warn-line:#E3C687;
+    --sw:380px;
+    --font:"Noto Sans Thai","Sarabun","Leelawadee UI",Tahoma,system-ui,sans-serif;
+    --thumbbg:#F1F3F5;
+  }
+  /* ธีมมืด — ปรับเฉพาะสีของกรอบเครื่องมือ (sidebar/topbar/statusbar) เท่านั้น
+     ไม่แตะ --cut (สีเส้นตัด/มุมกระดาษ ต้องคงที่ให้ตรงกับสิ่งที่พิมพ์ออกมาเสมอ)
+     และไม่แตะพื้นหลังกระดาษ/การ์ด (.sheet, .card ใช้ #fff ตรงๆ ไม่ผ่านตัวแปร) */
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --canvas:#12151a; --surface:#1c2028; --line:#333944; --line2:#262b33;
+      --ink:#e7eaef; --muted:#8b94a3; --reg:#6ea8e0; --reg-soft:#1f2f42;
+      --warn:#f0c15a; --warn-soft:#2c2410; --warn-line:#5a4a20; --thumbbg:#262b33;
+    }
+  }
+  :root[data-theme="dark"]{
+    --canvas:#12151a; --surface:#1c2028; --line:#333944; --line2:#262b33;
+    --ink:#e7eaef; --muted:#8b94a3; --reg:#6ea8e0; --reg-soft:#1f2f42;
+    --warn:#f0c15a; --warn-soft:#2c2410; --warn-line:#5a4a20; --thumbbg:#262b33;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;padding:0;overflow:hidden}
+  body{background:var(--canvas);color:var(--ink);font-family:var(--font);
+       font-size:14.5px;line-height:1.55;-webkit-text-size-adjust:100%}
+  button,select,input{font-family:inherit}
+  :focus-visible{outline:2px solid var(--reg);outline-offset:2px}
+
+  /* ---------- โครงหน้าจอ ---------- */
+  #app{display:flex;height:100%;overflow:hidden}
+  #side{width:var(--sw);flex:none;display:flex;flex-direction:column;min-width:0;
+        background:var(--surface);border-right:1px solid var(--line);
+        transition:margin-left .22s ease}
+  #app.collapsed #side{margin-left:calc(-1 * var(--sw))}
+  #sidehead{flex:none;padding:12px 14px calc(12px) 14px;border-bottom:1px solid var(--line2);
+            padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .headrow{display:flex;align-items:flex-start;gap:10px}
+  .headtxt{flex:1;min-width:0}
+  #sidehead h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+  #sidehead p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  #sidehead p.visits{font-size:11.5px;font-variant-numeric:tabular-nums}
+  #sidebody{flex:1;overflow-y:auto;overscroll-behavior:contain;
+            padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px));
+            display:flex;flex-direction:column;gap:10px}
+
+  #grip{flex:none;width:7px;cursor:col-resize;background:transparent;position:relative}
+  #grip::after{content:"";position:absolute;inset:0 3px;background:var(--line);opacity:0;transition:opacity .12s}
+  #grip:hover::after,#grip.on::after{opacity:1}
+  #app.collapsed #grip{display:none}
+
+  #main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--canvas)}
+  #topbar{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+          padding:7px 12px;padding-top:calc(7px + env(safe-area-inset-top,0px));
+          background:var(--surface);border-bottom:1px solid var(--line)}
+  #topbar .sp{flex:1}
+  #view{flex:1;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+  #sizer{margin:0 auto}
+  #scaler{transform-origin:0 0}
+  #stack{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:18px}
+  #statusbar{flex:none;padding:5px 12px;font-size:12.5px;color:var(--muted);
+             background:var(--surface);border-top:1px solid var(--line);
+             min-height:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+             padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}
+  #backdrop{display:none}
+
+  /* ---------- ส่วนควบคุม ---------- */
+  details.sec{border:1px solid var(--line);border-radius:9px;background:var(--surface);
+              overflow:hidden;flex:0 0 auto}
+  details.sec>summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:12px;font-weight:600;
+      text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+      display:flex;align-items:center;gap:8px;background:var(--surface)}
+  details.sec>summary::-webkit-details-marker{display:none}
+  details.sec>summary::before{content:"▸";font-size:10px;transition:transform .15s;color:var(--muted)}
+  details.sec[open]>summary::before{transform:rotate(90deg)}
+  details.sec>summary .n{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;
+      font-size:11.5px;color:var(--muted);text-align:right}
+  .secbody{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field span{font-size:12px;color:var(--muted)}
+  select,input[type=number]{font-size:13.5px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;
+         background:var(--surface);color:var(--ink);width:100%}
+
+  .drop-zone{border:1.5px dashed var(--line);border-radius:8px;padding:14px 10px;cursor:pointer;
+             color:var(--muted);font-size:13px;text-align:center;display:block;
+             transition:border-color .12s,color .12s,background .12s}
+  .drop-zone b{display:block;color:var(--ink);font-weight:600;font-size:14px;margin-bottom:1px}
+  .drop-zone:hover{border-color:var(--reg);color:var(--reg)}
+  .drop-zone.over{border-color:var(--reg);border-style:solid;background:var(--reg-soft);color:var(--reg)}
+  input[type=file]{display:none}
+
+  .strip{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-height:190px;overflow-y:auto}
+  .thumb{position:relative;border-radius:6px;overflow:hidden;border:2px solid var(--line);
+         background:var(--thumbbg);cursor:pointer;flex:none}
+  .thumb.sel{border-color:var(--reg);box-shadow:0 0 0 2px var(--reg-soft)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .num{position:absolute;top:2px;left:3px;font-size:10px;font-weight:700;color:#fff;
+              background:rgba(23,27,33,.66);border-radius:4px;padding:0 4px;line-height:15px}
+  .thumb .x{position:absolute;top:2px;right:2px;width:17px;height:17px;border:none;border-radius:4px;
+            background:rgba(23,27,33,.66);color:#fff;font-size:12px;line-height:17px;cursor:pointer;padding:0}
+  .thumb .x:hover{background:#A32020}
+
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .row>label.lbl{font-size:12.5px;color:var(--muted);min-width:44px}
+  input[type=range]{flex:1;accent-color:var(--reg);min-width:90px}
+  .val{font-size:12px;color:var(--muted);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+
+  button.mini{font-size:12.5px;background:var(--surface);color:var(--ink);
+              border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
+  button.mini:hover{border-color:var(--reg);color:var(--reg)}
+  button.icon{font-size:15px;line-height:1;background:var(--surface);color:var(--ink);
+              border:1px solid var(--line);border-radius:7px;width:30px;height:30px;
+              cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+  button.icon:hover{border-color:var(--reg);color:var(--reg)}
+  button[disabled]{opacity:.42;cursor:not-allowed}
+  button.go{font-weight:600;font-size:14px;background:var(--reg);color:#fff;border:none;
+            padding:9px 16px;border-radius:8px;cursor:pointer}
+  button.go:hover{filter:brightness(1.08)}
+  button.ghost{font-size:13px;background:var(--surface);color:var(--muted);border:1px solid var(--line);
+               padding:8px 13px;border-radius:8px;cursor:pointer}
+  button.ghost:hover{color:var(--ink);border-color:var(--muted)}
+
+  .tip{font-size:12px;color:var(--warn);background:var(--warn-soft);
+       border:1px solid var(--warn-line);border-radius:7px;padding:6px 9px}
+  .info{font-size:12.5px;color:var(--reg);background:var(--reg-soft);border-radius:7px;padding:7px 10px}
+  .editor.off{opacity:.42;pointer-events:none}
+  .toggles{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  .chk{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+  .chk input{accent-color:var(--reg);width:15px;height:15px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .zoomgrp{display:flex;align-items:center;gap:6px}
+  .zoomval{font-size:12.5px;color:var(--muted);min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+  .pagelbl{font-size:13px;color:var(--muted);min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+
+  .notes{font-size:12.5px;color:var(--muted)}
+  .notes ul{margin:6px 0 0;padding-left:18px}
+  .notes li{margin-bottom:4px}
+  .notes strong{color:var(--ink);font-weight:600}
+  .yes{color:#1E6B3A;font-weight:600}
+  .no{color:#A32020;font-weight:600}
+  hr.divider{border:0;border-top:1px solid var(--line2);margin:10px 0}
+
+  /* ---------- กระดาษ ---------- */
+  .sheet{background:#fff;position:relative;flex:0 0 auto;
+         box-shadow:0 3px 20px rgba(16,22,30,.22)}
+  .sheet.focus{outline:2px solid var(--reg);outline-offset:3px}
+  /* ตำแหน่งการ์ดคำนวณเป็น มม. จาก layout — การ์ดที่วางเอียงใช้ transform หมุน 90° รอบมุมซ้ายบน */
+  .card{position:absolute;overflow:hidden;background:#fff;cursor:grab;transform-origin:0 0}
+  .card.empty{background:#F7F8F9;cursor:default}
+  .card:active{cursor:grabbing}
+  .card.round{border-radius:3.18mm}
+  .card.pick{outline:0.6mm solid var(--reg);outline-offset:-0.6mm}
+  /* ปล่อยรูปล้นออกนอกกรอบ แล้วให้ overflow ของกรอบเป็นตัวบัง ส่วนที่เกินจึงยังอยู่ ลากมาดูได้ */
+  .card img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;
+            transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .marks .card::after{content:"";position:absolute;inset:-0.5mm;border:0.2mm dashed var(--cut);pointer-events:none}
+  .marks .card.round::after{border-radius:3.6mm}
+  .cmark{position:absolute;width:6mm;height:6mm;border:0 solid #B5356B;display:none}
+  .corners .cmark{display:block}
+  .cmark.tl{top:2mm;left:2mm;border-top-width:.25mm;border-left-width:.25mm}
+  .cmark.tr{top:2mm;right:2mm;border-top-width:.25mm;border-right-width:.25mm}
+  .cmark.bl{bottom:2mm;left:2mm;border-bottom-width:.25mm;border-left-width:.25mm}
+  .cmark.br{bottom:2mm;right:2mm;border-bottom-width:.25mm;border-right-width:.25mm}
+  #mmprobe{position:absolute;left:-9999px;top:0;width:100mm;height:100mm;visibility:hidden;pointer-events:none}
+
+  body.dragging .drop-zone{border-color:var(--reg);color:var(--reg)}
+
+  /* ---------- สลับโหมด: จัดอัตโนมัติ / วางอิสระ ---------- */
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none;background:var(--surface)}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-size:13.5px;font-weight:600;
+              padding:8px 6px;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--reg);color:#fff}
+  body.free .auto-only{display:none !important}
+  body:not(.free) .free-only{display:none !important}
+
+  /* ---------- โหมดวางอิสระ ---------- */
+  .card.fitem{cursor:move;touch-action:none}
+  body.fpan .card.fitem{cursor:grab}
+  button.mini.on{background:var(--reg-soft);color:var(--reg);border-color:var(--reg)}
+  body.free .thumb{touch-action:none}                 /* ลาก thumbnail ด้วยนิ้วได้ ไม่เลื่อนแถบแทน */
+  .dragghost{position:fixed;z-index:60;width:64px;height:64px;object-fit:cover;border-radius:6px;
+             transform:translate(-50%,-50%);opacity:.85;pointer-events:none;
+             box-shadow:0 4px 16px rgba(16,22,30,.35);border:2px solid var(--reg)}
+  .sheet.dropon{outline:3px dashed var(--reg);outline-offset:4px}
+  .card.fitem img{max-width:none}
+  /* จุดลากปรับขนาดมุมขวาล่าง — ขนาดชดเชยซูมพรีวิวให้กดง่ายเท่าเดิม */
+  .fh{position:absolute;right:0;bottom:0;width:calc(16px / var(--z,1));height:calc(16px / var(--z,1));
+      background:var(--reg);border:calc(2px / var(--z,1)) solid #fff;border-radius:calc(4px / var(--z,1));
+      cursor:nwse-resize;display:none;z-index:2;touch-action:none}
+  .card.pick .fh{display:block}
+  /* โหมดครอป (ดับเบิลคลิกรูป): จุดจับขอบ 4 ด้าน — ลากขอบ = ตัด, ลากรูป = เลื่อนรูปในกรอบ */
+  .fe{position:absolute;display:none;z-index:3;touch-action:none;background:#fff;
+      border:calc(2px / var(--z,1)) solid var(--reg);border-radius:calc(3px / var(--z,1))}
+  .fe-t,.fe-b{left:50%;width:calc(34px / var(--z,1));height:calc(10px / var(--z,1));margin-left:calc(-17px / var(--z,1));cursor:ns-resize}
+  .fe-l,.fe-r{top:50%;height:calc(34px / var(--z,1));width:calc(10px / var(--z,1));margin-top:calc(-17px / var(--z,1));cursor:ew-resize}
+  .fe-t{top:0} .fe-b{bottom:0} .fe-l{left:0} .fe-r{right:0}
+  .card.cropping .fe{display:block}
+  .card.cropping .fh{display:none}
+  .card.cropping{outline:calc(2px / var(--z,1)) dashed var(--reg);outline-offset:0;cursor:grab}
+  /* ล้นกระดาษ: ชั้นล่างแสดงทั้งชิ้นแบบจาง (เห็นส่วนที่ล้น), ชั้นบนตัดตรงขอบกระดาษ */
+  .fl-under,.fl-clip{position:absolute;inset:0}
+  .fl-under{opacity:.35}
+  .fl-clip{overflow:hidden}
+  /* ชั้นบนสุด: โซนหมุนอิสระนอกมุมทั้งสี่ของรูปที่เลือก (ไม่ถูกตัดตรงขอบกรอบ/ขอบกระดาษ) */
+  .fl-rot{position:absolute;inset:0;pointer-events:none}
+  .frbox{position:absolute;display:none;pointer-events:none;transform-origin:50% 50%}
+  .frbox.pick{display:block}
+  .frbox.cropping{display:none}
+  .frz{position:absolute;pointer-events:auto;touch-action:none;width:calc(22px / var(--z,1));height:calc(22px / var(--z,1));
+       cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='white' stroke-width='4.5'%3E%3Cpath d='M19 12a7 7 0 1 1-2.4-5.3'/%3E%3Cpath d='M17.2 2.6v4.6h-4.6'/%3E%3C/g%3E%3Cg stroke='black' stroke-width='2'%3E%3Cpath d='M19 12a7 7 0 1 1-2.4-5.3'/%3E%3Cpath d='M17.2 2.6v4.6h-4.6'/%3E%3C/g%3E%3C/svg%3E") 12 12, alias}
+  .frz.tl{left:calc(-22px / var(--z,1));top:calc(-22px / var(--z,1))}
+  .frz.tr{right:calc(-22px / var(--z,1));top:calc(-22px / var(--z,1))}
+  .frz.bl{left:calc(-22px / var(--z,1));bottom:calc(-22px / var(--z,1))}
+  .frz.br{right:calc(-22px / var(--z,1));bottom:calc(-22px / var(--z,1))}
+  @media print{ .fl-rot{display:none !important} }
+  .sheet.emptyfree::before{content:attr(data-hint);position:absolute;inset:0;display:flex;align-items:center;
+      justify-content:center;text-align:center;padding:10mm;color:#9AA3AE;font-size:5mm;pointer-events:none}
+  .mmrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+
+  /* ---------- พื้นหลังโปร่งใส: บนจอแสดงเป็นลายหมากรุก (พิมพ์จริงยังเป็นพื้นขาว) ---------- */
+  body.transp .sheet, body.transp .card.empty{
+    background-color:#fff;
+    background-image:conic-gradient(#DADDE2 25%,#fff 0 50%,#DADDE2 0 75%,#fff 0);
+    background-size:4mm 4mm}
+  body.transp .card{background:transparent}
+  /* โหมดวางอิสระ: กรอบไม่มีพื้นขาวของตัวเอง → รูป PNG พื้นใสซ้อนทับรูปอื่นได้ (ตรงกับไฟล์ที่บันทึก) */
+  body.free .card.fitem{background:transparent !important}
+
+  /* กรอบลากคลุมเลือกหลายรูป */
+  #marq{position:fixed;z-index:50;border:1px dashed var(--reg);background:rgba(47,93,140,.14);pointer-events:none}
+  @media print{ #marq{display:none !important} }
+
+  /* ---------- หน้าต่างลบพื้นหลัง ---------- */
+  #bgm{position:fixed;inset:0;z-index:1000;background:rgba(10,13,18,.72);display:flex;
+       align-items:center;justify-content:center;padding:10px}
+  .bgbox{background:var(--surface);color:var(--ink);border-radius:10px;width:min(1100px,100%);
+         height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden}
+  .bgbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 10px;font-size:12.5px}
+  .bgbar button{flex:none;width:auto}
+  .bgbar button.on{background:var(--reg);color:#fff;border-color:var(--reg)}
+  .bgbar input[type=range]{width:110px}
+  .bgbar .sp{flex:1}
+  .bgview{flex:1;min-height:0;overflow:auto;display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+          background-color:#fff;background-image:conic-gradient(#DADDE2 25%,#fff 0 50%,#DADDE2 0 75%,#fff 0);
+          background-size:16px 16px}
+  .bgstage{position:relative;margin:auto;flex:none}
+  .bgstage img{position:absolute;inset:0;width:100%;height:100%;opacity:.3;pointer-events:none;user-select:none}
+  .bgstage img.off{visibility:hidden}
+  .bgstage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  .bgstage canvas.move{cursor:grab}
+  #bgCur{position:fixed;z-index:1001;border:1.5px solid #fff;outline:1px solid #000;border-radius:50%;
+         pointer-events:none;transform:translate(-50%,-50%)}
+  @media print{ #bgm,#bgCur{display:none !important} }
+  [hidden]{display:none !important}                    /* ให้ hidden ชนะ display ของ class เสมอ */
+
+  /* ---------- หน้าต่างเตือนก่อนพิมพ์ ---------- */
+  #printdlg{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+            padding:16px;background:rgba(16,22,30,.5)}
+  #printdlg[hidden]{display:none}
+  #printdlg .box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+                 width:min(440px,100%);max-height:100%;overflow-y:auto;padding:18px 18px 16px;
+                 box-shadow:0 10px 40px rgba(16,22,30,.35);display:flex;flex-direction:column;gap:12px}
+  #printdlg h2{margin:0;font-size:16px}
+  #printdlg .paperbig{font-size:20px;font-weight:700;color:var(--reg);background:var(--reg-soft);
+                      border-radius:9px;padding:10px 12px;line-height:1.35}
+  #printdlg .paperbig small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+  #printdlg ol{margin:0;padding-left:20px;font-size:13.5px}
+  #printdlg ol li{margin-bottom:4px}
+  #printdlg .actions{justify-content:flex-end}
+
+  /* ---------- จอแคบ / มือถือ ---------- */
+  @media (max-width:820px){
+    #side{position:fixed;top:0;bottom:0;left:0;z-index:30;width:min(86vw,360px);
+          margin-left:0 !important;box-shadow:0 0 34px rgba(16,22,30,.3);
+          transform:translateX(0);transition:transform .22s ease}
+    #app.collapsed #side{transform:translateX(-101%)}
+    #grip{display:none}
+    #backdrop{display:block;position:fixed;inset:0;z-index:25;background:rgba(16,22,30,.42);
+              opacity:1;transition:opacity .22s}
+    #app.collapsed #backdrop{opacity:0;pointer-events:none}
+    #view{padding:10px}
+    .pagelbl{min-width:82px;font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+
+  @media print{
+    html,body{height:auto;overflow:visible;background:#fff}
+    #app{display:block;height:auto}
+    #side,#grip,#topbar,#statusbar,#backdrop,#mmprobe,#printdlg{display:none !important}
+    #main{display:block;background:#fff}
+    #view{overflow:visible;padding:0;height:auto;flex:none}
+    #sizer{width:auto !important;height:auto !important;margin:0 !important}
+    #scaler{transform:none !important}
+    #stack{display:block !important;width:auto !important}
+    .sheet{box-shadow:none;margin:0;page-break-after:always;break-after:page}
+    .sheet:last-child{page-break-after:auto;break-after:auto}
+    .sheet.focus{outline:none}
+    .card.pick{outline:none}
+    .fh,.fe,.fl-under{display:none !important}
+    .card.cropping{outline:none}
+    .sheet.blank{display:none !important}
+    body.transp .sheet, body.transp .card{background:#fff !important}
+    .sheet.emptyfree::before{display:none}
+  }
+</style>
+<style id="pagecss"></style>
+</head>
+<body>
+<div id="mmprobe"></div>
+<div id="app">
+  <div id="backdrop"></div>
+
+  <aside id="side">
+    <div id="sidehead">
+      <div class="headrow">
+        <div class="headtxt">
+          <h1 data-i18n="appTitle">ฟอร์มจัดรูปลงกระดาษพิมพ์</h1>
+          <p data-i18n="appSubtitle">จัดรูปลงกระดาษ 4×6 นิ้ว หรือ A4 แล้วบันทึกเป็น JPG / PDF</p>
+          <p class="visits" id="visits" hidden></p>
+        </div>
+        <button class="icon" id="closeside" data-i18n-title="hideSidebar" title="ซ่อนแถบเครื่องมือ" aria-label="ซ่อนแถบเครื่องมือ">‹</button>
+      </div>
+    </div>
+
+    <div id="sidebody">
+      <div class="seg" role="tablist">
+        <button id="modeAuto" class="on" data-i18n="modeAuto">จัดอัตโนมัติ</button>
+        <button id="modeFree" data-i18n="modeFree">วางอิสระ</button>
+      </div>
+
+      <details class="sec" open>
+        <summary><span data-i18n="secSizePaper">ขนาดและกระดาษ</span> <span class="n" id="layoutinfo"></span></summary>
+        <div class="secbody">
+          <div class="grid2 free-only">
+            <label class="field"><span data-i18n="lblPaper">กระดาษ</span>
+              <select id="fpaper">
+                <option value="p46" selected data-i18n="paperName46">4×6 นิ้ว</option>
+                <option value="a4" data-i18n="paperNameA4">A4</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lblPaperOri">แนวกระดาษ</span>
+              <select id="fori">
+                <option value="l" selected data-i18n="optLandscape">แนวนอน</option>
+                <option value="p" data-i18n="optPortrait">แนวตั้ง</option>
+              </select>
+            </label>
+          </div>
+          <div class="row free-only">
+            <button class="mini" id="fAddAll" data-i18n="btnAddAll">ใส่ทุกรูปลงแผ่นนี้</button>
+            <button class="mini" id="fAddSheet" data-i18n="btnAddSheet">+ เพิ่มแผ่น</button>
+            <button class="mini" id="fDelSheet" data-i18n="btnDelSheet">ลบแผ่นนี้</button>
+            <button class="mini" id="fSelAll" data-i18n="btnSelAll" data-i18n-title="selAllHint" title="หรือกด Ctrl+A">เลือกทั้งแผ่น</button>
+          </div>
+          <div class="grid2 auto-only">
+            <label class="field"><span data-i18n="lblPhotoSize">ขนาดรูป</span>
+              <select id="size">
+                <option value="card" selected data-i18n="optSizeCard">การ์ด — 55 × 86 มม.</option>
+                <option value="full" data-i18n="optSizeFull">การ์ดเต็มกรอบ — 64 × 102 มม.</option>
+                <option value="p46full" data-i18n="optSize4x6Full">รูป 4×6 นิ้ว เต็มภาพ — 101.6 × 152.4 มม.</option>
+                <option value="halfa5" data-i18n="optSizeHalfA5">รูปครึ่ง A5 — 99 × 130 มม.</option>
+                <option value="strip" data-i18n="optSizeStrip">รูปยาว (ตู้สติ๊กเกอร์) — 61 × 205 มม.</option>
+                <option value="a5" data-i18n="optSizeA5">รูปขนาด A5 — 130 × 204 มม.</option>
+                <option value="sq25" data-i18n="optSizeSq25">รูปจัตุรัส — 25 × 25 มม.</option>
+                <option value="id1" data-i18n="optSizeId1">รูปติดบัตร 1 นิ้ว — 25 × 35 มม.</option>
+                <option value="id15" data-i18n="optSizeId15">รูปติดบัตร 1.5 นิ้ว — 30 × 40 มม.</option>
+                <option value="id2" data-i18n="optSizeId2">รูปติดบัตร 2 นิ้ว — 40 × 55 มม.</option>
+                <option value="idset" data-i18n="optSizeIdSet">ชุดรูปติดบัตร (หลายขนาดในแผ่นเดียว)</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lblOrientation">แนวรูป</span>
+              <select id="ori">
+                <option value="p" selected data-i18n="optPortrait">แนวตั้ง</option>
+                <option value="l" data-i18n="optLandscape">แนวนอน</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lblPaper">กระดาษ</span>
+              <select id="paper">
+                <option value="p46" selected data-i18n="optPaper46">4×6 นิ้ว แนวนอน</option>
+                <option value="a4" data-i18n="optPaperA4">A4 แนวตั้ง</option>
+              </select>
+            </label>
+            <label class="field" id="perField"><span data-i18n="lblPerPhoto">จำนวนใบต่อรูป</span>
+              <input type="number" id="per" min="1" max="99" step="1" value="1" inputmode="numeric">
+            </label>
+          </div>
+          <div id="setbox" class="auto-only" hidden>
+            <div class="grid3">
+              <label class="field"><span data-i18n="sizeShort_id1">1 นิ้ว</span><input type="number" id="set_id1" min="0" max="99" step="1" value="8" inputmode="numeric"></label>
+              <label class="field"><span data-i18n="sizeShort_id15">1.5 นิ้ว</span><input type="number" id="set_id15" min="0" max="99" step="1" value="0" inputmode="numeric"></label>
+              <label class="field"><span data-i18n="sizeShort_id2">2 นิ้ว</span><input type="number" id="set_id2" min="0" max="99" step="1" value="0" inputmode="numeric"></label>
+            </div>
+            <label class="field" style="margin-top:9px"><span data-i18n="lblSetPreset">ชุดยอดนิยม</span>
+              <select id="setPreset">
+                <option value="" data-i18n="setPick">เลือกชุด…</option>
+                <option value="8,0,0" data-i18n="setP1">1 นิ้ว 8 ใบ</option>
+                <option value="0,6,0" data-i18n="setP2">1.5 นิ้ว 6 ใบ</option>
+                <option value="0,0,4" data-i18n="setP3">2 นิ้ว 4 ใบ</option>
+                <option value="6,0,2" data-i18n="setP4">1 นิ้ว 6 + 2 นิ้ว 2</option>
+                <option value="4,2,2" data-i18n="setP5">1 นิ้ว 4 + 1.5 นิ้ว 2 + 2 นิ้ว 2</option>
+              </select>
+            </label>
+          </div>
+          <div class="info auto-only" id="notice" hidden></div>
+          <div class="toggles">
+            <label class="chk"><input type="checkbox" id="marks" checked> <span data-i18n="chkMarks">เส้นตัด</span></label>
+            <label class="chk"><input type="checkbox" id="corners" checked> <span data-i18n="chkCorners">มุมกระดาษ</span></label>
+            <label class="chk"><input type="checkbox" id="round"> <span data-i18n="chkRound">มุมมน</span></label>
+            <label class="chk auto-only"><input type="checkbox" id="tight"> <span data-i18n="chkTight">ขอบแคบ 2 มม.</span></label>
+            <label class="chk"><input type="checkbox" id="transp"> <span data-i18n="chkTransp">พื้นหลังโปร่งใส</span></label>
+          </div>
+          <div class="info" id="transpNote" hidden data-i18n="transpNote">พื้นใสมีผลเฉพาะไฟล์ PNG — JPG / PDF / พิมพ์ ยังเป็นพื้นขาว</div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span data-i18n="secPhotos">รูปภาพ</span> <span class="n" id="count" data-i18n="noPhotos">ยังไม่มีรูป</span></summary>
+        <div class="secbody">
+          <label class="drop-zone" id="dz" for="fin">
+            <b data-i18n="dzTitle">ลากรูปมาวางตรงนี้</b><span data-i18n="dzSubtitle">ใส่พร้อมกันหลายไฟล์ได้ หรือคลิกเพื่อเลือก</span>
+          </label>
+          <input type="file" id="fin" accept="image/*" multiple>
+          <div class="strip" id="strip"></div>
+          <div class="row"><button class="mini" id="clear" data-i18n="btnClearAll">ล้างรูปทั้งหมด</button></div>
+        </div>
+      </details>
+
+      <details class="sec free-only" open>
+        <summary><span data-i18n="secFreeItem">รูปบนแผ่น</span> <span class="n" id="fselname"></span></summary>
+        <div class="secbody">
+          <div class="info" id="fhint" data-i18n="freeHint">คลิกรูปในแถบ “รูปภาพ” เพื่อเพิ่มลงแผ่นนี้</div>
+          <div class="editor" id="feditor">
+            <div class="secbody" style="padding:0">
+              <div class="mmrow">
+                <label class="field"><span data-i18n="lblWmm">กว้าง (มม.)</span><input type="number" id="fw" min="5" step="0.5" inputmode="decimal"></label>
+                <label class="field"><span data-i18n="lblHmm">สูง (มม.)</span><input type="number" id="fhgt" min="5" step="0.5" inputmode="decimal"></label>
+                <label class="field"><span data-i18n="lblXmm">ซ้าย X (มม.)</span><input type="number" id="fx" min="0" step="0.5" inputmode="decimal"></label>
+                <label class="field"><span data-i18n="lblYmm">บน Y (มม.)</span><input type="number" id="fy" min="0" step="0.5" inputmode="decimal"></label>
+              </div>
+              <label class="field"><span data-i18n="lblPreset">ตั้งขนาดกรอบ</span>
+                <select id="fpreset">
+                  <option value="" data-i18n="optPresetPick">เลือกขนาด…</option>
+                  <option value="card" data-i18n="optSizeCard">การ์ด — 55 × 86 มม.</option>
+                  <option value="full" data-i18n="optSizeFull">การ์ดเต็มกรอบ — 64 × 102 มม.</option>
+                  <option value="p46full" data-i18n="optSize4x6Full">รูป 4×6 นิ้ว เต็มภาพ — 101.6 × 152.4 มม.</option>
+                  <option value="halfa5" data-i18n="optSizeHalfA5">รูปครึ่ง A5 — 99 × 130 มม.</option>
+                  <option value="strip" data-i18n="optSizeStrip">รูปยาว (ตู้สติ๊กเกอร์) — 61 × 205 มม.</option>
+                  <option value="a5" data-i18n="optSizeA5">รูปขนาด A5 — 130 × 204 มม.</option>
+                  <option value="sq25" data-i18n="optSizeSq25">รูปจัตุรัส — 25 × 25 มม.</option>
+                  <option value="id1" data-i18n="optSizeId1">รูปติดบัตร 1 นิ้ว — 25 × 35 มม.</option>
+                  <option value="id15" data-i18n="optSizeId15">รูปติดบัตร 1.5 นิ้ว — 30 × 40 มม.</option>
+                  <option value="id2" data-i18n="optSizeId2">รูปติดบัตร 2 นิ้ว — 40 × 55 มม.</option>
+                  <option value="page" data-i18n="optPresetPage">เต็มพื้นที่พิมพ์ของแผ่น</option>
+                </select>
+              </label>
+              <div class="row">
+                <label class="lbl" data-i18n="lblRotFrame">หมุนกรอบ</label>
+                <button class="mini" id="fRotL" data-i18n="btnRot90L">↺ 90°</button>
+                <button class="mini" id="fRotR" data-i18n="btnRot90R">↻ 90°</button>
+                <button class="mini" id="fRotReset" data-i18n="btnRotReset">รีเซ็ต</button>
+              </div>
+              <div class="row">
+                <label class="lbl" for="fang" data-i18n="lblAngle">องศา</label>
+                <input type="range" id="fang" min="0" max="359" step="1" value="0" data-i18n-title="angleHint" title="ดับเบิลคลิกเพื่อตั้งตรง">
+                <span class="val" id="fangv">0°</span>
+              </div>
+              <div class="row">
+                <button class="mini" id="fPan" data-i18n="btnPan" data-i18n-title="panHint" title="หรือกด Shift ค้างแล้วลาก">เลื่อนรูปในกรอบ</button>
+                <button class="mini" id="fDup" data-i18n="btnDup">ทำสำเนา</button>
+                <button class="mini" id="fDel" data-i18n="btnDelItem">เอาออกจากแผ่น</button>
+              </div>
+              <div class="row">
+                <button class="mini" id="fBg" data-i18n-title="bgBtnHint" title="ลบพื้นหลังอัตโนมัติ แล้วเลือกส่วนที่เก็บ/ลบเองได้">ลบพื้นหลัง</button>
+              </div>
+              <div class="tip" id="fedge" hidden data-i18n="tipNearEdge">รูปอยู่ห่างขอบกระดาษไม่ถึง 3 มม. — เครื่องที่พิมพ์ชิดขอบได้แค่ 3 มม. (เช่น Epson L3350) จะพิมพ์ส่วนนั้นไม่ติด</div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span data-i18n="secEditPhoto">ปรับแต่งรูป</span> <span class="n" id="selname" data-i18n="noSelection">ยังไม่ได้เลือก</span></summary>
+        <div class="secbody editor off" id="editor">
+          <div class="tip" id="tip" hidden data-i18n="tipRatioMismatch">สัดส่วนรูปไม่ตรงกับกรอบ — ลองหมุน 90° หรือกด “เห็นทั้งรูป”</div>
+          <div class="row">
+            <label class="lbl" data-i18n="lblRotate">หมุน</label>
+            <button class="mini" data-act="rot" data-dir="-90" data-i18n="btnRotL">↺ ซ้าย</button>
+            <button class="mini" data-act="rot" data-dir="90" data-i18n="btnRotR">↻ ขวา</button>
+          </div>
+          <div class="row">
+            <label class="lbl" for="rt" data-i18n="lblAngle">องศา</label>
+            <input type="range" id="rt" min="-180" max="180" step="1" value="0" data-i18n-title="angleHint" title="ดับเบิลคลิกเพื่อตั้งตรง">
+            <span class="val" id="rv">0°</span>
+          </div>
+          <div class="row">
+            <label class="lbl" for="z" data-i18n="lblZoom">ซูม</label>
+            <input type="range" id="z" min="30" max="320" value="100">
+            <span class="val" id="zv">100%</span>
+          </div>
+          <div class="row">
+            <label class="lbl" data-i18n="lblSizeAction">ขนาด</label>
+            <button class="mini" data-act="fill" data-i18n="btnFill">เต็มกรอบ</button>
+            <button class="mini" data-act="fit" data-i18n="btnFit">เห็นทั้งรูป</button>
+            <button class="mini" data-act="center" data-i18n="btnCenter">จัดกลาง</button>
+          </div>
+          <div class="row"><button class="mini" data-act="applyall" data-i18n="btnApplyAll">ใช้ค่านี้กับทุกรูป</button></div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary data-i18n="secSavePrint">บันทึก / พิมพ์</summary>
+        <div class="secbody">
+          <label class="field"><span data-i18n="lblResolution">ความละเอียด</span>
+            <select id="dpi">
+              <option value="300" selected data-i18n="optDpi300">300 dpi — มาตรฐานงานพิมพ์</option>
+              <option value="600" data-i18n="optDpi600">600 dpi — สูงสุด ไฟล์ใหญ่</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button class="go" id="saveJpgAll" data-i18n="btnJpgAll">JPG ทุกแผ่น</button>
+            <button class="go" id="savePdf" data-i18n="btnPdfAll">PDF รวมทุกแผ่น</button>
+          </div>
+          <div class="actions">
+            <button class="go" id="savePngAll" data-i18n="btnPngAll">PNG ทุกแผ่น</button>
+            <button class="ghost" id="savePngOne" data-i18n="btnPngOne">PNG เฉพาะแผ่นนี้</button>
+          </div>
+          <div class="actions">
+            <button class="ghost" id="saveJpgOne" data-i18n="btnJpgOne">JPG เฉพาะแผ่นนี้</button>
+            <button class="ghost" id="print">พิมพ์</button>
+            <button class="ghost" id="printDirect" data-i18n="btnPrintDirect">พิมพ์ปกติ</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec">
+        <summary data-i18n="secPrinterHelp">วิธีตั้งค่าเครื่องพิมพ์</summary>
+        <div class="secbody">
+          <div class="tip" data-i18n-html="tipBorderless"><strong>ปิด Borderless / ไร้ขอบ เสมอ</strong> — โหมดไร้ขอบขยายภาพ 2–3% ทำให้ขนาดที่ตัดออกมาไม่ตรง</div>
+          <div class="notes" data-i18n-html="notesBlock">
+            <strong>พิมพ์จากไฟล์ PDF — ง่ายที่สุด</strong>
+            <ul><li>หน้า PDF เป็นขนาดกระดาษจริงมาแล้ว เลือกกระดาษให้ตรงแล้วกดพิมพ์ ไม่ต้องยุ่งกับสเกล</li></ul>
+            <hr class="divider">
+            <strong>พิมพ์จากไฟล์ JPG</strong>
+            <ul>
+              <li>Fit to page — <span class="yes">ใช้ได้</span> สัดส่วนรูปตรงกับกระดาษพอดี</li>
+              <li>Borderless และ Zoom to fill — <span class="no">ปิด</span></li>
+            </ul>
+            <hr class="divider">
+            <strong>พิมพ์จากหน้านี้โดยตรง</strong>
+            <ul>
+              <li>สเกล <strong>100%</strong> — <span class="no">ห้าม</span> Fit to page</li>
+              <li>Margins: <strong>None</strong> · Headers and footers: <span class="no">ปิด</span></li>
+            </ul>
+            <hr class="divider">
+            <strong>ส่งร้านอัดรูป</strong>
+            <ul>
+              <li>บอกว่าอัดเต็มขนาด ไม่ตัดขอบ — เครื่องหมายมุมทั้ง 4 คือตัวเช็ก ถ้ามุมหายแปลว่าร้านตัดขอบ</li>
+            </ul>
+            <hr class="divider">
+            <strong>คุณภาพไฟล์</strong>
+            <ul>
+              <li>รูปต้นฉบับไม่ถูกย่อและไม่ถูกบีบซ้ำ การหมุนคำนวณตอนวาดภาพ</li>
+              <li>PDF ฝัง JPG ชุดเดียวกับที่บันทึกออกมา · JPG หลายแผ่นรวมเป็น ZIP แบบไม่บีบอัด</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <div id="grip" title="ลากเพื่อปรับความกว้าง"></div>
+
+  <main id="main">
+    <div id="topbar">
+      <button class="icon" id="toggle" data-i18n-title="toggleSidebar" title="ซ่อน/แสดงแถบเครื่องมือ" aria-label="ซ่อนหรือแสดงแถบเครื่องมือ">☰</button>
+      <button class="icon" id="prev" data-i18n-title="prevSheet" title="แผ่นก่อนหน้า">‹</button>
+      <span class="pagelbl" id="pglabel">แผ่น 1 / 1</span>
+      <button class="icon" id="next" data-i18n-title="nextSheet" title="แผ่นถัดไป">›</button>
+      <button class="icon" id="undo" data-i18n-title="undoTitle" title="ย้อนกลับ (Ctrl+Z)" aria-label="ย้อนกลับ" disabled>↶</button>
+      <button class="icon" id="redo" data-i18n-title="redoTitle" title="ทำซ้ำ (Ctrl+Y)" aria-label="ทำซ้ำ" disabled>↷</button>
+      <span class="sp"></span>
+      <div class="zoomgrp">
+        <button class="icon" id="zout" data-i18n-title="zoomOut" title="ซูมออก">−</button>
+        <span class="zoomval" id="zlabel">100%</span>
+        <button class="icon" id="zin" data-i18n-title="zoomIn" title="ซูมเข้า">+</button>
+        <button class="mini" id="zfit" data-i18n="btnFitScreen">พอดีจอ</button>
+      </div>
+      <button class="icon" id="themeToggle" data-i18n-title="themeToggleTitle" title="สลับธีมสว่าง/มืด" aria-label="สลับธีมสว่างหรือมืด">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+      <button class="icon" id="langToggle" data-i18n-title="langToggleTitle" title="สลับภาษา / Switch language" aria-label="สลับภาษา / Switch language" style="font-size:12px;font-weight:700">TH</button>
+    </div>
+    <div id="view"><div id="sizer"><div id="scaler"><div id="stack"></div></div></div></div>
+    <div id="statusbar"></div>
+  </main>
+</div>
+
+<div id="printdlg" hidden role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+  <div class="box">
+    <h2 id="pdTitle" data-i18n="pdTitle">ก่อนพิมพ์ ตั้งค่าเครื่องพิมพ์ตามนี้</h2>
+    <div class="paperbig" id="pdPaper"></div>
+    <ol id="pdSteps"></ol>
+    <div class="tip" data-i18n-html="pdWinTip"></div>
+    <div class="actions">
+      <button class="ghost" id="pdCancel" data-i18n="btnCancel">ยกเลิก</button>
+      <button class="ghost" id="pdBrowser" data-i18n="btnPrintBrowser">พิมพ์จากหน้านี้</button>
+      <button class="go" id="pdPdf" data-i18n="btnPrintPdf">พิมพ์ผ่าน PDF (แนะนำ)</button>
+    </div>
+  </div>
+</div>
+
+<div id="bgm" hidden>
+  <div class="bgbox">
+    <div class="bgbar">
+      <b data-i18n="bgTitle">ลบพื้นหลัง</b>
+      <button class="mini" id="bgKeep" data-i18n="bgKeep">แปรงเก็บ</button>
+      <button class="mini" id="bgErase" data-i18n="bgErase">แปรงลบ</button>
+      <button class="mini" id="bgMove" data-i18n="bgMove">เลื่อนภาพ</button>
+      <span data-i18n="bgSize">ขนาดแปรง</span><input type="range" id="bgSz" min="4" max="160" value="36">
+      <span data-i18n="lblZoom">ซูม</span><input type="range" id="bgZoom" min="100" max="800" value="100">
+      <label class="chk"><input type="checkbox" id="bgGhost" checked> <span data-i18n="bgGhost">เห็นส่วนที่ลบแบบจาง</span></label>
+    </div>
+    <div class="bgview" id="bgView"><div class="bgstage" id="bgStage"><img id="bgOrig" alt=""><canvas id="bgCv"></canvas></div></div>
+    <div class="bgbar">
+      <button class="mini" id="bgUndo" data-i18n="bgUndo">ย้อนกลับ</button>
+      <button class="mini" id="bgAuto" data-i18n="bgAuto">กลับเป็นผลอัตโนมัติ</button>
+      <button class="mini" id="bgAll" data-i18n="bgAll">เก็บทั้งรูป</button>
+      <span class="sp"></span>
+      <button class="ghost" id="bgPng" data-i18n="bgPng">ดาวน์โหลด PNG</button>
+      <button class="ghost" id="bgCancel" data-i18n="btnCancel">ยกเลิก</button>
+      <button class="go" id="bgDone" data-i18n="bgDone">วางลงแผ่น</button>
+    </div>
+  </div>
+</div>
+<div id="bgCur" hidden></div>
+
+<script>
+(function(){
+  var GAP=2, MINM=3, MINM_TIGHT=2, JPEG_Q=0.98;   // ขอบปกติ / ขอบแคบ (ใช้เฉพาะเมื่อได้รูปเพิ่ม)
+  function el(id){return document.getElementById(id)}
+
+  // ---------- ภาษา (TH/EN) ----------
+  var LANG_KEY='cardtool-lang';
+  var LANG=(function(){ try{ return localStorage.getItem(LANG_KEY)==='en'?'en':'th' }catch(e){ return 'th' } })();
+  var I18N={
+    th:{
+      appTitle:'ฟอร์มจัดรูปลงกระดาษพิมพ์',
+      appSubtitle:'จัดรูปลงกระดาษ 4×6 นิ้ว หรือ A4 แล้วบันทึกเป็น JPG / PDF',
+      hideSidebar:'ซ่อนแถบเครื่องมือ',
+      secSizePaper:'ขนาดและกระดาษ', lblPhotoSize:'ขนาดรูป',
+      optSizeCard:'การ์ด — 55 × 86 มม.', optSizeFull:'การ์ดเต็มกรอบ — 64 × 102 มม.',
+      optSize4x6Full:'รูป 4×6 นิ้ว เต็มภาพ — 101.6 × 152.4 มม.',
+      optSizeSq25:'รูปจัตุรัส — 25 × 25 มม.',
+      optSizeId1:'รูปติดบัตร 1 นิ้ว — 25 × 35 มม.', optSizeId15:'รูปติดบัตร 1.5 นิ้ว — 30 × 40 มม.',
+      optSizeId2:'รูปติดบัตร 2 นิ้ว — 40 × 55 มม.', optSizeIdSet:'ชุดรูปติดบัตร (หลายขนาดในแผ่นเดียว)',
+      sizeShort_id1:'1 นิ้ว', sizeShort_id15:'1.5 นิ้ว', sizeShort_id2:'2 นิ้ว',
+      lblSetPreset:'ชุดยอดนิยม', setPick:'เลือกชุด…',
+      setP1:'1 นิ้ว 8 ใบ', setP2:'1.5 นิ้ว 6 ใบ', setP3:'2 นิ้ว 4 ใบ',
+      setP4:'1 นิ้ว 6 + 2 นิ้ว 2', setP5:'1 นิ้ว 4 + 1.5 นิ้ว 2 + 2 นิ้ว 2',
+      setEmpty:'ใส่จำนวนอย่างน้อย 1 ขนาด',
+      setInfo:function(paper,per,sheets){ return 'ชุดรูปติดบัตร · '+paper+' · '+per+' ใบ/คน'+(sheets?' · '+sheets+' แผ่น':'') },
+      optSizeHalfA5:'รูปครึ่ง A5 — 99 × 130 มม.', optSizeStrip:'รูปยาว (ตู้สติ๊กเกอร์) — 61 × 205 มม.',
+      optSizeA5:'รูปขนาด A5 — 130 × 204 มม.',
+      lblOrientation:'แนวรูป', optPortrait:'แนวตั้ง', optLandscape:'แนวนอน',
+      lblPaper:'กระดาษ', optPaper46:'4×6 นิ้ว แนวนอน', optPaperA4:'A4 แนวตั้ง',
+      lblPerPhoto:'จำนวนใบต่อรูป',
+      chkMarks:'เส้นตัด', chkCorners:'มุมกระดาษ', chkRound:'มุมมน', chkTight:'ขอบแคบ 2 มม.',
+      secPhotos:'รูปภาพ', noPhotos:'ยังไม่มีรูป',
+      dzTitle:'ลากรูปมาวางตรงนี้', dzSubtitle:'ใส่พร้อมกันหลายไฟล์ได้ หรือคลิกเพื่อเลือก',
+      btnClearAll:'ล้างรูปทั้งหมด',
+      secEditPhoto:'ปรับแต่งรูป', noSelection:'ยังไม่ได้เลือก',
+      tipRatioMismatch:'สัดส่วนรูปไม่ตรงกับกรอบ — ลองหมุน 90° หรือกด “เห็นทั้งรูป”',
+      lblRotate:'หมุน', btnRotL:'↺ ซ้าย', btnRotR:'↻ ขวา', lblZoom:'ซูม',
+      lblAngle:'องศา', angleHint:'ดับเบิลคลิกเพื่อตั้งตรง',
+      lblSizeAction:'ขนาด', btnFill:'เต็มกรอบ', btnFit:'เห็นทั้งรูป', btnCenter:'จัดกลาง',
+      btnApplyAll:'ใช้ค่านี้กับทุกรูป',
+      secSavePrint:'บันทึก / พิมพ์', lblResolution:'ความละเอียด',
+      optDpi300:'300 dpi — มาตรฐานงานพิมพ์', optDpi600:'600 dpi — สูงสุด ไฟล์ใหญ่',
+      btnJpgAll:'JPG ทุกแผ่น', btnPdfAll:'PDF รวมทุกแผ่น',
+      btnJpgOne:'JPG เฉพาะแผ่นนี้', btnPrintDirect:'พิมพ์ปกติ',
+      btnPngAll:'PNG ทุกแผ่น', btnPngOne:'PNG เฉพาะแผ่นนี้',
+      chkTransp:'พื้นหลังโปร่งใส', transpNote:'พื้นใสมีผลเฉพาะไฟล์ PNG — JPG / PDF / พิมพ์ ยังเป็นพื้นขาว',
+      savedSheetPng:function(n){ return 'บันทึก PNG แผ่นที่ '+n+' แล้ว' },
+      savedPng:function(w,h){ return 'บันทึก PNG แล้ว ('+w+' × '+h+' px)' },
+      savedZipPng:function(n){ return 'บันทึก ZIP แล้ว — ข้างในมี PNG '+n+' แผ่น' },
+      modeAuto:'จัดอัตโนมัติ', modeFree:'วางอิสระ',
+      visits:function(n){ return '👁 เข้าชมแล้ว '+n+' ครั้ง' },
+      undoTitle:'ย้อนกลับ (Ctrl+Z)', redoTitle:'ทำซ้ำ (Ctrl+Y)', undone:'ย้อนกลับแล้ว', redone:'ทำซ้ำแล้ว',
+      lblPaperOri:'แนวกระดาษ', btnAddAll:'ใส่ทุกรูปลงแผ่นนี้', btnAddSheet:'+ เพิ่มแผ่น', btnDelSheet:'ลบแผ่นนี้',
+      secFreeItem:'รูปบนแผ่น',
+      freeHint:'คลิกรูปในแถบ “รูปภาพ” หรือลากรูป/ไฟล์มาวางบนแผ่นได้เลย · ลาก = ย้ายกรอบ · ลากมุมขวาล่าง = ปรับขนาด · ลากนอกมุมกรอบ = หมุนอิสระ (Shift = ทีละ 15°) · ดับเบิลคลิก = ครอป · ลากบนที่ว่าง = คลุมเลือกหลายรูป · Ctrl+คลิก = เลือกเพิ่ม (Ctrl+A ทั้งแผ่น) · Shift+ลาก = เลื่อนรูปในกรอบ · Alt ค้าง = ไม่ดูดติด · ลากล้นกระดาษได้ (ส่วนที่ล้นไม่พิมพ์)',
+      cropHint:'โหมดครอป: ลากขอบ = ตัด/เปิดขอบรูป · ลากรูป = เลื่อนรูปในกรอบ · ดับเบิลคลิก / Enter / Esc = เสร็จ',
+      lblRotFrame:'หมุนกรอบ', btnRot90L:'↺ 90°', btnRot90R:'↻ 90°', btnRotReset:'รีเซ็ต', btnPan:'เลื่อนรูปในกรอบ', panHint:'หรือกด Shift ค้างแล้วลาก',
+      btnSelAll:'เลือกทั้งแผ่น', selAllHint:'หรือกด Ctrl+A',
+      multiLabel:function(n){ return 'เลือก '+n+' รูป — ปรับพร้อมกัน' },
+      groupScale:function(p){ return 'ย่อ/ขยายทั้งกลุ่ม '+p+'%' },
+      freeSheetHint:'ลากรูปมาวางตรงนี้ หรือคลิกรูปในแถบซ้าย',
+      lblWmm:'กว้าง (มม.)', lblHmm:'สูง (มม.)', lblXmm:'ซ้าย X (มม.)', lblYmm:'บน Y (มม.)',
+      lblPreset:'ตั้งขนาดกรอบ', optPresetPick:'เลือกขนาด…', optPresetPage:'เต็มพื้นที่พิมพ์ของแผ่น',
+      btnDup:'ทำสำเนา', btnDelItem:'เอาออกจากแผ่น',
+      btnBg:'ลบพื้นหลัง', btnBgEdit:'แก้ส่วนที่ลบ / เก็บ', bgBtnHint:'ลบพื้นหลังอัตโนมัติ แล้วเลือกส่วนที่เก็บ/ลบเองได้',
+      bgTitle:'ลบพื้นหลัง', bgKeep:'แปรงเก็บ', bgErase:'แปรงลบ', bgMove:'เลื่อนภาพ', bgSize:'ขนาดแปรง',
+      bgGhost:'เห็นส่วนที่ลบแบบจาง', bgUndo:'ย้อนกลับ', bgAuto:'กลับเป็นผลอัตโนมัติ', bgAll:'เก็บทั้งรูป',
+      bgPng:'ดาวน์โหลด PNG', bgDone:'วางลงแผ่น',
+      bgLoading:'กำลังเตรียมตัวลบพื้นหลัง… (ครั้งแรกต้องดาวน์โหลดโมเดล อาจใช้เวลาสักครู่)',
+      bgFetch:function(p){ return 'กำลังดาวน์โหลดโมเดล '+p+'%' },
+      bgWorking:'กำลังลบพื้นหลัง…', bgBusyBtn:'กำลังทำ…',
+      btnBgMany:function(n){ return 'ลบพื้นหลังทุกรูปที่เลือก ('+n+')' },
+      bgManyDone:function(n){ return 'ลบพื้นหลังแล้ว '+n+' รูป — รูปไหนยังไม่เนียน คลิกเลือกรูปนั้นแล้วกด “แก้ส่วนที่ลบ / เก็บ”' },
+      bgFail:'ลบพื้นหลังไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วลองใหม่',
+      bgHint:'ระบาย “แปรงเก็บ” เพื่อเอาส่วนที่หายกลับมา · “แปรงลบ” เพื่อลบเพิ่ม · ล้อเมาส์ = ซูม',
+      bgPlaced:'วางรูปพื้นใส (PNG) ลงแผ่นแล้ว', pastedPlaced:'วางรูปที่คัดลอกลงแผ่นแล้ว',
+      tipNearEdge:'รูปอยู่ห่างขอบกระดาษไม่ถึง 3 มม. — เครื่องที่พิมพ์ชิดขอบได้แค่ 3 มม. (เช่น Epson L3350) จะพิมพ์ส่วนนั้นไม่ติด',
+      freeInfo:function(paper,land,n){ return 'วางอิสระ · '+paper+' แนว'+(land?'นอน':'ตั้ง')+' · '+n+' รูปในแผ่นนี้' },
+      countFree:function(n,items){ return n+' รูป · วางแล้ว '+items },
+      itemLabel:function(idx,name){ return 'รูปที่ '+idx+' · '+name },
+      itemSize:function(w,h){ return w+' × '+h+' มม.' },
+      noRoom:'แผ่นนี้เต็มแล้ว — วางซ้อนไว้มุมบนซ้าย ย่อหรือย้ายเองได้ หรือกด “+ เพิ่มแผ่น”',
+      needItemsFirst:'ยังไม่มีรูปบนแผ่น — คลิกรูปในแถบซ้ายเพื่อวางก่อน',
+      btnPrintFor:function(paper){ return 'พิมพ์ · กระดาษ '+paper },
+      secPrinterHelp:'วิธีตั้งค่าเครื่องพิมพ์',
+      tipBorderless:'<strong>ปิด Borderless / ไร้ขอบ เสมอ</strong> — โหมดไร้ขอบขยายภาพ 2–3% ทำให้ขนาดที่ตัดออกมาไม่ตรง '+
+        '(ยกเว้นรูป 4×6 นิ้ว เต็มภาพ บนกระดาษ 4×6 ที่ต้องเปิดไร้ขอบ)',
+      notesBlock:
+        '<strong>พิมพ์จากไฟล์ PDF — ง่ายที่สุด</strong>'+
+        '<ul><li>หน้า PDF เป็นขนาดกระดาษจริงมาแล้ว เลือกกระดาษให้ตรงแล้วกดพิมพ์ ไม่ต้องยุ่งกับสเกล</li></ul>'+
+        '<hr class="divider">'+
+        '<strong>ให้เครื่องพิมพ์จำกระดาษ 4×6 ไว้เลย (Windows)</strong>'+
+        '<ul><li>Settings › Bluetooth &amp; devices › Printers &amp; scanners › เลือกเครื่องพิมพ์ › Printing preferences › Paper size = <strong>4×6 in (10×15 cm)</strong></li>'+
+        '<li>เบราว์เซอร์ไม่สามารถบังคับเลือกกระดาษในเครื่องพิมพ์ได้เอง จึงต้องตั้งที่เครื่องพิมพ์หรือเลือกในหน้าต่างพิมพ์ทุกครั้ง</li></ul>'+
+        '<hr class="divider">'+
+        '<strong>พิมพ์จากไฟล์ JPG</strong>'+
+        '<ul><li>Fit to page — <span class="yes">ใช้ได้</span> สัดส่วนรูปตรงกับกระดาษพอดี</li>'+
+        '<li>Borderless และ Zoom to fill — <span class="no">ปิด</span></li></ul>'+
+        '<hr class="divider">'+
+        '<strong>พิมพ์จากหน้านี้โดยตรง</strong>'+
+        '<ul><li>สเกล <strong>100%</strong> — <span class="no">ห้าม</span> Fit to page</li>'+
+        '<li>Margins: <strong>None</strong> · Headers and footers: <span class="no">ปิด</span></li></ul>'+
+        '<hr class="divider">'+
+        '<strong>ส่งร้านอัดรูป</strong>'+
+        '<ul><li>บอกว่าอัดเต็มขนาด ไม่ตัดขอบ — เครื่องหมายมุมทั้ง 4 คือตัวเช็ก ถ้ามุมหายแปลว่าร้านตัดขอบ</li></ul>'+
+        '<hr class="divider">'+
+        '<strong>คุณภาพไฟล์</strong>'+
+        '<ul><li>รูปต้นฉบับไม่ถูกย่อและไม่ถูกบีบซ้ำ การหมุนคำนวณตอนวาดภาพ</li>'+
+        '<li>PDF ฝัง JPG ชุดเดียวกับที่บันทึกออกมา · JPG หลายแผ่นรวมเป็น ZIP แบบไม่บีบอัด</li></ul>',
+      toggleSidebar:'ซ่อน/แสดงแถบเครื่องมือ', prevSheet:'แผ่นก่อนหน้า', nextSheet:'แผ่นถัดไป',
+      zoomOut:'ซูมออก', zoomIn:'ซูมเข้า', btnFitScreen:'พอดีจอ',
+      themeToggleTitle:'สลับธีมสว่าง/มืด', langToggleTitle:'สลับภาษา / Switch language',
+      btnRemove:'เอาออก', paperName46:'4×6 นิ้ว', paperNameA4:'A4',
+      pageLabel:function(cur,total){ return 'แผ่น '+cur+' / '+total },
+      layoutInfo:function(cw,ch,paperName,n){ return cw+'×'+ch+' มม. · '+paperName+' · '+n+' ใบ/แผ่น' },
+      countWithPhotos:function(n,sheets){ return n+' รูป · '+sheets+' แผ่น' },
+      photoLabel:function(idx,name){ return 'รูปที่ '+idx+' · '+name },
+      noticeSwitchA4:'ขนาดนี้ใส่กระดาษ 4×6 นิ้วไม่ได้ (ใหญ่เกิน) สลับเป็น A4 ให้แล้ว',
+      noticeTight:'ใช้ขอบแคบ 2 มม. — เครื่องที่พิมพ์ชิดขอบได้แค่ 3 มม. (เช่น Epson L-series) ขอบรูปที่ชิดกระดาษจะหายเล็กน้อย เหมาะกับส่งร้านอัดรูป',
+      hintTight:function(n,t){ return 'ติ๊ก “ขอบแคบ 2 มม.” จะได้ '+t+' ใบ/แผ่น (ตอนนี้ '+n+') — ใช้ได้กับเครื่องที่พิมพ์ชิดขอบ 2 มม. ได้ หรือส่งร้านอัดรูป' },
+      layoutRotated:function(n){ return ' · วางเอียง '+n },
+      layoutBleed:' · เต็มแผ่นไร้ขอบ',
+      noImageFiles:'ไม่พบไฟล์รูปภาพ',
+      readingFiles:function(n){ return 'กำลังอ่านรูป '+n+' ไฟล์…' },
+      addedSummary:function(n,sheets){ return n+' รูป · '+sheets+' แผ่น — คลิกรูปในกระดาษเพื่อเลือก แล้วลากเลื่อนได้' },
+      appliedToAll:'ใช้ค่าการหมุน ซูม และตำแหน่ง กับทุกรูปแล้ว',
+      creatingFile:'กำลังสร้างไฟล์…',
+      savedSheet:function(n){ return 'บันทึกแผ่นที่ '+n+' แล้ว' },
+      cancelledSave:'ยกเลิกการบันทึก', saveFailed:'บันทึกไม่สำเร็จ',
+      creatingSheet:function(i,n){ return 'กำลังสร้างแผ่น '+i+' / '+n+'…' },
+      savedJpg:function(w,h){ return 'บันทึก JPG แล้ว ('+w+' × '+h+' px)' },
+      savedZip:function(n){ return 'บันทึก ZIP แล้ว — ข้างในมี JPG '+n+' แผ่น' },
+      mergingPdf:'กำลังรวมเป็น PDF…',
+      savedPdf:function(n,paperName){ return 'บันทึก PDF แล้ว — '+n+' หน้า ขนาด '+paperName },
+      pdfFailed:'สร้าง PDF ไม่สำเร็จ',
+      needPhotosFirst:'ยังไม่มีรูป — ใส่รูปก่อน',
+      bootHint:'เริ่มจากลากรูปมาวางในแถบซ้าย',
+      pdTitle:'ก่อนพิมพ์ ตั้งค่าเครื่องพิมพ์ตามนี้',
+      pdPaper:function(paper,sub){ return 'Paper size: '+paper+'<small>'+sub+'</small>' },
+      pdPaperSub46:function(land){ return 'บางเครื่องเรียก 10×15 ซม. / 102×152 มม. / Photo 4×6 · '+(land?'แนวนอน (Landscape)':'แนวตั้ง (Portrait)') },
+      pdPaperSubA4:function(land){ return 'A4 (210×297 มม.) · '+(land?'แนวนอน (Landscape)':'แนวตั้ง (Portrait)') },
+      pdSteps:function(bleed){ return [
+        'ขนาดกระดาษ (Paper size) ต้องตรงกับด้านบน — อย่าปล่อยเป็นค่าเดิมของเครื่อง',
+        'สเกล <strong>100%</strong> / Actual size — ห้าม Fit to page',
+        'Margins: <strong>None</strong> · Headers and footers: ปิด',
+        bleed ? 'รูปเต็มแผ่น: <strong>เปิด</strong> Borderless / ไร้ขอบ' : 'Borderless / ไร้ขอบ: <strong>ปิด</strong>'
+      ] },
+      pdWinTip:'ตั้ง Paper size เป็นค่าเริ่มต้นใน Windows (Printing preferences) ครั้งเดียว แล้วไม่ต้องเลือกใหม่ทุกครั้ง — ดูวิธีใน “วิธีตั้งค่าเครื่องพิมพ์”',
+      btnCancel:'ยกเลิก', btnPrintBrowser:'พิมพ์จากหน้านี้', btnPrintPdf:'พิมพ์ผ่าน PDF (แนะนำ)',
+      openingPdf:'เปิด PDF ในแท็บใหม่แล้ว — กดพิมพ์จากตัวอ่าน PDF',
+      popupBlocked:'เบราว์เซอร์บล็อกแท็บใหม่ — บันทึกเป็นไฟล์ PDF แทน เปิดไฟล์แล้วสั่งพิมพ์ได้เลย'
+    },
+    en:{
+      appTitle:'Photo Print Layout Tool',
+      appSubtitle:'Lay out photos on 4×6in or A4 paper, then save as JPG / PDF',
+      hideSidebar:'Hide sidebar',
+      secSizePaper:'Size & Paper', lblPhotoSize:'Photo size',
+      optSizeCard:'Card — 55 × 86 mm', optSizeFull:'Full-bleed card — 64 × 102 mm',
+      optSize4x6Full:'4×6 in full photo — 101.6 × 152.4 mm',
+      optSizeSq25:'Square photo — 25 × 25 mm',
+      optSizeId1:'ID photo 1 in — 25 × 35 mm', optSizeId15:'ID photo 1.5 in — 30 × 40 mm',
+      optSizeId2:'ID photo 2 in — 40 × 55 mm', optSizeIdSet:'ID photo set (mixed sizes per sheet)',
+      sizeShort_id1:'1 in', sizeShort_id15:'1.5 in', sizeShort_id2:'2 in',
+      lblSetPreset:'Popular sets', setPick:'Choose a set…',
+      setP1:'1 in × 8', setP2:'1.5 in × 6', setP3:'2 in × 4',
+      setP4:'1 in × 6 + 2 in × 2', setP5:'1 in × 4 + 1.5 in × 2 + 2 in × 2',
+      setEmpty:'Enter at least one size quantity',
+      setInfo:function(paper,per,sheets){ return 'ID set · '+paper+' · '+per+'/person'+(sheets?' · '+sheets+' sheet(s)':'') },
+      optSizeHalfA5:'Half A5 photo — 99 × 130 mm', optSizeStrip:'Photo strip (sticker booth) — 61 × 205 mm',
+      optSizeA5:'A5 photo — 130 × 204 mm',
+      lblOrientation:'Orientation', optPortrait:'Portrait', optLandscape:'Landscape',
+      lblPaper:'Paper', optPaper46:'4×6 in landscape', optPaperA4:'A4 portrait',
+      lblPerPhoto:'Copies per photo',
+      chkMarks:'Cut lines', chkCorners:'Corner marks', chkRound:'Rounded corners', chkTight:'Narrow 2 mm margin',
+      secPhotos:'Photos', noPhotos:'No photos yet',
+      dzTitle:'Drag photos here', dzSubtitle:'Drop multiple files at once, or click to choose',
+      btnClearAll:'Clear all photos',
+      secEditPhoto:'Adjust photo', noSelection:'None selected',
+      tipRatioMismatch:'This photo’s aspect ratio doesn’t match the frame — try rotating 90° or “Fit whole photo”',
+      lblRotate:'Rotate', btnRotL:'↺ Left', btnRotR:'↻ Right', lblZoom:'Zoom',
+      lblAngle:'Angle', angleHint:'Double-click to straighten',
+      lblSizeAction:'Size', btnFill:'Fill frame', btnFit:'Fit whole photo', btnCenter:'Center',
+      btnApplyAll:'Apply to all photos',
+      secSavePrint:'Save / Print', lblResolution:'Resolution',
+      optDpi300:'300 dpi — print standard', optDpi600:'600 dpi — max quality, large file',
+      btnJpgAll:'JPG (all sheets)', btnPdfAll:'PDF (all sheets)',
+      btnJpgOne:'JPG (this sheet only)', btnPrintDirect:'Quick print',
+      btnPngAll:'PNG (all sheets)', btnPngOne:'PNG (this sheet only)',
+      chkTransp:'Transparent background', transpNote:'Transparency applies to PNG files only — JPG / PDF / printing stay white',
+      savedSheetPng:function(n){ return 'Saved PNG sheet '+n },
+      savedPng:function(w,h){ return 'Saved PNG ('+w+' × '+h+' px)' },
+      savedZipPng:function(n){ return 'Saved ZIP — contains '+n+' PNG sheet(s)' },
+      modeAuto:'Auto layout', modeFree:'Free layout',
+      visits:function(n){ return '👁 '+n+' visits' },
+      undoTitle:'Undo (Ctrl+Z)', redoTitle:'Redo (Ctrl+Y)', undone:'Undone', redone:'Redone',
+      lblPaperOri:'Paper orientation', btnAddAll:'Add all photos to this sheet', btnAddSheet:'+ Add sheet', btnDelSheet:'Delete this sheet',
+      secFreeItem:'Photo on sheet',
+      freeHint:'Click a photo in “Photos”, or drag a photo or file straight onto a sheet · drag = move frame · bottom-right corner = resize · drag just outside a corner = rotate freely (Shift = 15° steps) · double-click = crop · drag on empty space = box-select several · Ctrl+click = add to selection (Ctrl+A = whole sheet) · Shift+drag = pan photo inside the frame · hold Alt = no snapping · frames may overflow the paper (the overflow is not printed)',
+      cropHint:'Crop mode: drag an edge = trim/restore · drag the photo = pan · double-click / Enter / Esc = done',
+      lblRotFrame:'Rotate frame', btnRot90L:'↺ 90°', btnRot90R:'↻ 90°', btnRotReset:'Reset', btnPan:'Pan photo in frame', panHint:'Or hold Shift and drag',
+      btnSelAll:'Select whole sheet', selAllHint:'Or press Ctrl+A',
+      multiLabel:function(n){ return n+' selected — edited together' },
+      groupScale:function(p){ return 'Scaling group '+p+'%' },
+      freeSheetHint:'Drag photos here, or click a photo in the sidebar',
+      lblWmm:'Width (mm)', lblHmm:'Height (mm)', lblXmm:'Left X (mm)', lblYmm:'Top Y (mm)',
+      lblPreset:'Set frame size', optPresetPick:'Choose a size…', optPresetPage:'Whole printable area',
+      btnDup:'Duplicate', btnDelItem:'Remove from sheet',
+      btnBg:'Remove background', btnBgEdit:'Edit kept / removed areas', bgBtnHint:'Remove the background automatically, then choose what to keep or remove',
+      bgTitle:'Remove background', bgKeep:'Keep brush', bgErase:'Erase brush', bgMove:'Pan', bgSize:'Brush size',
+      bgGhost:'Show removed areas faintly', bgUndo:'Undo', bgAuto:'Back to automatic result', bgAll:'Keep whole photo',
+      bgPng:'Download PNG', bgDone:'Place on sheet',
+      bgLoading:'Preparing background removal… (the first run downloads the model and may take a while)',
+      bgFetch:function(p){ return 'Downloading model '+p+'%' },
+      bgWorking:'Removing background…', bgBusyBtn:'Working…',
+      btnBgMany:function(n){ return 'Remove background of all selected ('+n+')' },
+      bgManyDone:function(n){ return 'Background removed on '+n+' photo(s) — to touch one up, select it and press “Edit kept / removed areas”' },
+      bgFail:'Background removal failed — check your internet connection and try again',
+      bgHint:'Paint with “Keep brush” to bring areas back · “Erase brush” to remove more · mouse wheel = zoom',
+      bgPlaced:'Transparent PNG placed on the sheet', pastedPlaced:'Pasted image placed on the sheet',
+      tipNearEdge:'This photo is less than 3 mm from the paper edge — printers limited to 3 mm (e.g. Epson L3350) won’t print that part',
+      freeInfo:function(paper,land,n){ return 'Free · '+paper+' '+(land?'landscape':'portrait')+' · '+n+' on this sheet' },
+      countFree:function(n,items){ return n+' photo(s) · '+items+' placed' },
+      itemLabel:function(idx,name){ return 'Photo '+idx+' · '+name },
+      itemSize:function(w,h){ return w+' × '+h+' mm' },
+      noRoom:'This sheet is full — placed at the top-left; resize or move it, or “+ Add sheet”',
+      needItemsFirst:'No photos on the sheet yet — click a photo in the sidebar to place it',
+      btnPrintFor:function(paper){ return 'Print · '+paper+' paper' },
+      secPrinterHelp:'Printer setup guide',
+      tipBorderless:'<strong>Always turn Borderless off</strong> — borderless mode enlarges the image 2–3%, throwing off the cut size '+
+        '(except a 4×6 in full photo on 4×6 paper, which needs Borderless on)',
+      notesBlock:
+        '<strong>Printing from the PDF file — easiest</strong>'+
+        '<ul><li>The PDF page is already the exact paper size — pick the matching paper and print, no scaling needed.</li></ul>'+
+        '<hr class="divider">'+
+        '<strong>Make the printer remember 4×6 paper (Windows)</strong>'+
+        '<ul><li>Settings › Bluetooth &amp; devices › Printers &amp; scanners › pick the printer › Printing preferences › Paper size = <strong>4×6 in (10×15 cm)</strong></li>'+
+        '<li>A web page can’t force the printer’s paper selection, so set it on the printer or pick it in the print dialog every time.</li></ul>'+
+        '<hr class="divider">'+
+        '<strong>Printing from the JPG file</strong>'+
+        '<ul><li>Fit to page — <span class="yes">OK</span> the photo’s aspect ratio matches the paper exactly</li>'+
+        '<li>Borderless and Zoom to fill — <span class="no">off</span></li></ul>'+
+        '<hr class="divider">'+
+        '<strong>Printing directly from this page</strong>'+
+        '<ul><li>Scale <strong>100%</strong> — <span class="no">do not</span> use Fit to page</li>'+
+        '<li>Margins: <strong>None</strong> · Headers and footers: <span class="no">off</span></li></ul>'+
+        '<hr class="divider">'+
+        '<strong>Sending to a print shop</strong>'+
+        '<ul><li>Tell them to print full-size with no trimming — the 4 corner marks are your check: if a corner is missing, the shop trimmed the edge.</li></ul>'+
+        '<hr class="divider">'+
+        '<strong>File quality</strong>'+
+        '<ul><li>Original photos are never downscaled or re-compressed; rotation is computed at draw time.</li>'+
+        '<li>The PDF embeds the same JPGs it saves · multiple JPG sheets are bundled into an uncompressed ZIP.</li></ul>',
+      toggleSidebar:'Show/hide sidebar', prevSheet:'Previous sheet', nextSheet:'Next sheet',
+      zoomOut:'Zoom out', zoomIn:'Zoom in', btnFitScreen:'Fit screen',
+      themeToggleTitle:'Toggle light/dark theme', langToggleTitle:'Switch language / สลับภาษา',
+      btnRemove:'Remove', paperName46:'4×6 in', paperNameA4:'A4',
+      pageLabel:function(cur,total){ return 'Sheet '+cur+' / '+total },
+      layoutInfo:function(cw,ch,paperName,n){ return cw+'×'+ch+' mm · '+paperName+' · '+n+'/sheet' },
+      countWithPhotos:function(n,sheets){ return n+' photo(s) · '+sheets+' sheet(s)' },
+      photoLabel:function(idx,name){ return 'Photo '+idx+' · '+name },
+      noticeSwitchA4:'This size doesn’t fit 4×6in paper (too large) — switched to A4',
+      noticeTight:'Using a narrow 2 mm margin — printers limited to 3 mm (e.g. Epson L-series) will clip photos at the paper edge slightly; best for print shops',
+      hintTight:function(n,t){ return 'Tick “Narrow 2 mm margin” to fit '+t+'/sheet (now '+n+') — for printers that can print 2 mm from the edge, or print shops' },
+      layoutRotated:function(n){ return ' · '+n+' turned' },
+      layoutBleed:' · full-bleed',
+      noImageFiles:'No image files found',
+      readingFiles:function(n){ return 'Reading '+n+' image file(s)…' },
+      addedSummary:function(n,sheets){ return n+' photo(s) · '+sheets+' sheet(s) — click a photo on the sheet to select it, then drag to reposition' },
+      appliedToAll:'Applied rotation, zoom and position to all photos',
+      creatingFile:'Creating file…',
+      savedSheet:function(n){ return 'Saved sheet '+n },
+      cancelledSave:'Save cancelled', saveFailed:'Save failed',
+      creatingSheet:function(i,n){ return 'Creating sheet '+i+' / '+n+'…' },
+      savedJpg:function(w,h){ return 'Saved JPG ('+w+' × '+h+' px)' },
+      savedZip:function(n){ return 'Saved ZIP — contains '+n+' JPG sheet(s)' },
+      mergingPdf:'Merging into PDF…',
+      savedPdf:function(n,paperName){ return 'Saved PDF — '+n+' page(s), '+paperName },
+      pdfFailed:'PDF creation failed',
+      needPhotosFirst:'No photos yet — add some first',
+      bootHint:'Start by dragging photos into the sidebar',
+      pdTitle:'Before printing, set up the printer like this',
+      pdPaper:function(paper,sub){ return 'Paper size: '+paper+'<small>'+sub+'</small>' },
+      pdPaperSub46:function(land){ return 'Some printers call it 10×15 cm / 102×152 mm / Photo 4×6 · '+(land?'Landscape':'Portrait') },
+      pdPaperSubA4:function(land){ return 'A4 (210×297 mm) · '+(land?'Landscape':'Portrait') },
+      pdSteps:function(bleed){ return [
+        'Paper size must match the above — don’t leave it on the printer’s default',
+        'Scale <strong>100%</strong> / Actual size — no Fit to page',
+        'Margins: <strong>None</strong> · Headers and footers: off',
+        bleed ? 'Full-bleed photo: Borderless <strong>on</strong>' : 'Borderless: <strong>off</strong>'
+      ] },
+      pdWinTip:'Set Paper size as the default once in Windows (Printing preferences) so you don’t have to pick it every time — see “Printer setup guide”',
+      btnCancel:'Cancel', btnPrintBrowser:'Print this page', btnPrintPdf:'Print via PDF (recommended)',
+      openingPdf:'PDF opened in a new tab — print from the PDF viewer',
+      popupBlocked:'The browser blocked the new tab — saved as a PDF file instead; open it and print'
+    }
+  };
+  function T(key){
+    var v=I18N[LANG][key];
+    if(typeof v==='function') return v.apply(null,Array.prototype.slice.call(arguments,1));
+    return v;
+  }
+  function applyLang(){
+    document.documentElement.lang=LANG;
+    document.title=T('appTitle');
+    document.querySelectorAll('[data-i18n]').forEach(function(e){ e.textContent=T(e.dataset.i18n) });
+    document.querySelectorAll('[data-i18n-html]').forEach(function(e){ e.innerHTML=T(e.dataset.i18nHtml) });
+    document.querySelectorAll('[data-i18n-title]').forEach(function(e){
+      var v=T(e.dataset.i18nTitle); e.title=v;
+      if(e.hasAttribute('aria-label')) e.setAttribute('aria-label',v);
+    });
+    el('langToggle').textContent=LANG.toUpperCase();
+    if(typeof showVisits==='function') showVisits();
+  }
+  function setLang(l){
+    LANG=l; try{localStorage.setItem(LANG_KEY,l)}catch(e){}
+    applyLang();
+    buildSheets(); renderStrip(); syncEditor();
+  }
+
+  var SIZES={
+    card  :{name:'การ์ด',       w:55,  h:86,   tag:'card'},
+    sq25  :{name:'รูปจัตุรัส 25 มม.',    w:25, h:25, tag:'sq25'},
+    id1   :{name:'รูปติดบัตร 1 นิ้ว',   w:25, h:35, tag:'id1in'},
+    id15  :{name:'รูปติดบัตร 1.5 นิ้ว', w:30, h:40, tag:'id1.5in'},
+    id2   :{name:'รูปติดบัตร 2 นิ้ว',   w:40, h:55, tag:'id2in'},
+    idset :{name:'ชุดรูปติดบัตร',      w:25, h:35, tag:'idset'},   // ขนาดจริงมาจากช่องจำนวนแต่ละขนาด
+    full  :{name:'การ์ดเต็มกรอบ', w:64,  h:102,  tag:'full'},
+    p46full:{name:'รูป 4×6 เต็มภาพ', w:101.6, h:152.4, tag:'4x6full'},
+    halfa5:{name:'รูปครึ่ง A5',   w:99,  h:130,  tag:'halfa5'},
+    strip :{name:'รูปยาว',       w:61,  h:205,  tag:'strip'},
+    a5    :{name:'รูปขนาด A5',    w:130, h:204,  tag:'a5'}
+  };
+  var PAPERS={
+    p46:{tag:'4x6', w:152.4, h:101.6, name:'4×6 นิ้ว'},
+    a4 :{tag:'a4',  w:210,   h:297,   name:'A4'}
+  };
+  function S(){ return SIZES[el('size').value] }
+  function P(){ return PAPERS[el('paper').value] }
+
+  var PXMM=3.7795;                                   // px ต่อ 1 มม. (วัดจริงตอนเริ่ม)
+  function measureMM(){ var p=el('mmprobe'); if(p.offsetWidth) PXMM=p.offsetWidth/100 }
+
+  var CW=55, CHmm=86, CARD_A=CW/CHmm, CHr=CHmm/CW, LAY=null;
+  var userPaper='p46';
+
+  function dimsFor(sz,ori){ return ori==='p' ? {w:sz.w,h:sz.h} : {w:sz.h,h:sz.w} }
+
+  // ---------- จัดวางให้ได้มากที่สุด ----------
+  // แนวรูป (กรอบ) คงตามที่ผู้ใช้เลือก แต่บนกระดาษวางการ์ดตรง (rot 0) หรือเอียง 90° (rot 1) ได้
+  // ลองทุกแบบ: ตารางแนวเดียว และแบ่งเป็น 2 แถบ (แถบแรกแนวหนึ่ง ที่เหลือเติมอีกแนว) ทั้งแนวนอนและแนวตั้ง
+  // แล้วเลือกแบบที่ได้จำนวนมากสุด ถ้าเท่ากันเลือกแบบที่วางเอียงน้อยกว่า
+  function gridIn(fw,fh,W,H){
+    var c=Math.floor((W+GAP+1e-6)/(fw+GAP)), r=Math.floor((H+GAP+1e-6)/(fh+GAP));
+    return (c<1||r<1) ? null : {c:c,r:r};
+  }
+  function placeBands(pw,ph,bands){
+    var total=0, rects=[];
+    bands.forEach(function(b,i){ b.h=b.r*b.f.h+(b.r-1)*GAP; total+=b.h+(i?GAP:0) });
+    var y=(ph-total)/2;
+    bands.forEach(function(b){
+      var bw=b.c*b.f.w+(b.c-1)*GAP, x0=(pw-bw)/2;
+      for(var r=0;r<b.r;r++) for(var c=0;c<b.c;c++)
+        rects.push({x:x0+c*(b.f.w+GAP), y:y+r*(b.f.h+GAP), w:b.f.w, h:b.f.h, rot:b.f.rot});
+      y+=b.h+GAP;
+    });
+    return rects;
+  }
+  // แถบบน: k แถวของแบบ A แล้วเติมพื้นที่ที่เหลือด้วยแบบ B
+  function bandLayouts(pw,ph,A,B,M){
+    var W=pw-2*M, H=ph-2*M, out=[];
+    var gA=gridIn(A.w,A.h,W,H), maxK=gA?gA.r:0;
+    for(var k=0;k<=maxK;k++){
+      var bands=[], rem=H;
+      if(k>0){ bands.push({f:A,c:gA.c,r:k}); rem-=k*A.h+(k-1)*GAP+GAP }
+      var gB=gridIn(B.w,B.h,W,rem);
+      if(gB) bands.push({f:B,c:gB.c,r:gB.r});
+      if(bands.length) out.push(placeBands(pw,ph,bands));
+    }
+    return out;
+  }
+  function packAt(pp,d,M){
+    var F0={w:d.w,h:d.h,rot:0}, F1={w:d.h,h:d.w,rot:1};
+    function tr(f){ return {w:f.h,h:f.w,rot:f.rot} }
+    var cands=[];
+    [[F0,F1],[F1,F0]].forEach(function(ab){
+      cands=cands.concat(bandLayouts(pp.w,pp.h,ab[0],ab[1],M));
+      // แบ่งแถบแนวตั้ง = คำนวณบนกระดาษที่สลับแกน แล้วสลับกลับ
+      bandLayouts(pp.h,pp.w,tr(ab[0]),tr(ab[1]),M).forEach(function(rs){
+        cands.push(rs.map(function(r){ return {x:r.y,y:r.x,w:r.h,h:r.w,rot:r.rot} }));
+      });
+    });
+    var best=null, bn=0, brot=0;
+    cands.forEach(function(rs){
+      var nr=rs.filter(function(r){return r.rot}).length;
+      if(rs.length>bn || (rs.length===bn && nr<brot)){ best=rs; bn=rs.length; brot=nr }
+    });
+    if(!best) return null;
+    best.sort(function(a,b){ return Math.abs(a.y-b.y)>0.5 ? a.y-b.y : a.x-b.x });
+    return {rects:best, n:bn, rotated:brot, bleed:false, tight:M<MINM};
+  }
+  // มุมกระดาษเป็นเส้นรูปตัว L ยาว 6 มม. ห่างขอบ 2 มม. — ถ้ามีการ์ดทับเส้นนี้ (ขอบแคบ) ให้ซ่อนมุมกระดาษ
+  function cornersHit(pp,rects){
+    return rects.some(function(r){
+      return [[0,0],[1,0],[0,1],[1,1]].some(function(k){
+        // สะท้อนพิกัดให้ทุกมุมเหมือนมุมซ้ายบน
+        var x=k[0]?pp.w-r.x-r.w:r.x, y=k[1]?pp.h-r.y-r.h:r.y;
+        var hitH = y<=2.2 && y+r.h>=1.8 && x<=8.2 && x+r.w>=1.8;   // เส้นนอน y=2, x 2..8
+        var hitV = x<=2.2 && x+r.w>=1.8 && y<=8.2 && y+r.h>=1.8;   // เส้นตั้ง x=2, y 2..8
+        return hitH||hitV;
+      });
+    });
+  }
+  // allowTight: ผู้ใช้ติ๊ก “ขอบแคบ 2 มม.” — ใช้ขอบแคบเฉพาะเมื่อได้รูปเพิ่ม
+  // ถ้าไม่ได้ติ๊กแต่ขอบแคบจะได้มากกว่า เก็บจำนวนไว้ใน tightN เพื่อบอกผู้ใช้
+  function layFor(pp,d,allowTight){
+    var L=packAt(pp,d,MINM), Lt=packAt(pp,d,MINM_TIGHT);
+    var better=Lt && (!L || Lt.n>L.n);
+    if(better && allowTight) L=Lt;
+    else if(better && L) L.tightN=Lt.n;
+    if(L){ L.noCorners=cornersHit(pp,L.rects); return L }
+    // ขนาดรูปเท่ากระดาษพอดี (เช่น 4×6 เต็มภาพบนกระดาษ 4×6) — วางเต็มแผ่นไร้ขอบ ไม่มีเส้นตัด
+    function eq(a,b){ return Math.abs(a-b)<0.05 }
+    if(eq(d.w,pp.w)&&eq(d.h,pp.h)) return {rects:[{x:0,y:0,w:d.w,h:d.h,rot:0}], n:1, rotated:0, bleed:true};
+    if(eq(d.h,pp.w)&&eq(d.w,pp.h)) return {rects:[{x:0,y:0,w:d.h,h:d.w,rot:1}], n:1, rotated:1, bleed:true};
+    return null;
+  }
+  function paperName(key){ return key==='a4' ? T('paperNameA4') : T('paperName46') }
+  function resolve(){
+    var d=dimsFor(S(),el('ori').value), msg='', L=null;
+    var order=userPaper==='a4' ? ['a4'] : [userPaper,'a4'];
+    for(var i=0;i<order.length&&!L;i++){
+      L=layFor(PAPERS[order[i]],d,el('tight').checked);
+      if(L){
+        if(el('paper').value!==order[i]) el('paper').value=order[i];
+        if(order[i]!==userPaper) msg=T('noticeSwitchA4');
+      }
+    }
+    CW=d.w; CHmm=d.h; CARD_A=CW/CHmm; CHr=CHmm/CW; LAY=L;
+    if(L.tight) msg=(msg?msg+' · ':'')+T('noticeTight');
+    else if(L.tightN) msg=(msg?msg+' · ':'')+T('hintTight',L.n,L.tightN);
+    var nt=el('notice');
+    if(msg){ nt.textContent=msg; nt.hidden=false } else { nt.hidden=true }
+    var pp=P(), pn=paperName(el('paper').value);
+    el('layoutinfo').textContent=T('layoutInfo',CW,CHmm,pn,LAY.n)+
+      (LAY.bleed ? T('layoutBleed') : LAY.rotated ? T('layoutRotated',LAY.rotated) : '');
+    el('print').textContent=T('btnPrintFor',pn);
+    el('pagecss').textContent='@media print{@page{size:'+pp.w+'mm '+pp.h+'mm;margin:0}}';
+  }
+
+  var photos=[], slots=[], sheetEls=[], cardEls=[], cur=0, sel=-1;
+  var CW_PX=204, CH_PX=324;
+  var stack=el('stack'), strip=el('strip'), statusEl=el('statusbar');
+
+  function say(m){statusEl.textContent=m||''}
+  function loadImage(src){return new Promise(function(res,rej){
+    var im=new Image(); im.onload=function(){res(im)};
+    im.onerror=function(){rej(new Error('img'))}; im.src=src})}
+
+  // ---------- เรขาคณิตรูปในกรอบ (หน่วย: ความกว้างกรอบ = 1, ความสูง = CHr) ----------
+  // p.rot เป็นองศาอิสระ (-180..180) — ขนาดฐานของรูป (scale 1) คำนวณให้รูปที่หมุนแล้วยังคลุมกรอบเต็ม ไม่มีมุมขาว
+  function normDeg(a){ a=((a+180)%360+360)%360-180; return a===-180?180:a }
+  function effA(p){ return (Math.round(p.rot/90)%2===0) ? p.w/p.h : p.h/p.w }
+  // hr = สัดส่วน สูง/กว้าง ของกรอบ — ไม่ส่งมา = กรอบของโหมดจัดอัตโนมัติ (CHr)
+  function geom(p,hr){
+    if(hr==null) hr=CHr;
+    var t=p.rot*Math.PI/180, c=Math.abs(Math.cos(t)), s=Math.abs(Math.sin(t)), a=p.w/p.h;
+    if(c<1e-9) c=0; if(s<1e-9) s=0;
+    var h=Math.max((c+hr*s)/a, s+hr*c);           // สูงพอให้ครอบกรอบที่หมุนแล้วทั้งสองแกน
+    return {w:h*a, h:h, c:c, s:s, t:t};
+  }
+  function elemD(p,hr){ var g=geom(p,hr); return {w:g.w,h:g.h} }
+  function fitScale(p,hr){ if(hr==null) hr=CHr; var g=geom(p,hr);
+    return Math.min(1/(g.w*g.c+g.h*g.s), hr/(g.w*g.s+g.h*g.c)) }
+  function clamp(p,hr){
+    // มุมทั้ง 4 ของกรอบต้องอยู่ในรูป → จำกัดระยะเลื่อนในแกนของรูป (หมุนตาม p.rot) แล้วแปลงกลับ
+    if(hr==null) hr=CHr;
+    var g=geom(p,hr), A=g.w*p.scale, B=g.h*p.scale;
+    var Lu=Math.abs(A-(g.c+hr*g.s))/2, Lv=Math.abs(B-(g.s+hr*g.c))/2;
+    var ct=Math.cos(g.t), st=Math.sin(g.t);
+    var ox=p.dx/100, oy=p.dy/100*hr;
+    var u=ox*ct+oy*st, v=-ox*st+oy*ct;
+    u=Math.max(-Lu,Math.min(Lu,u)); v=Math.max(-Lv,Math.min(Lv,v));
+    p.dx=(u*ct-v*st)*100; p.dy=(u*st+v*ct)/hr*100;
+  }
+
+  // ---------- ตำแหน่งการ์ดทุกแผ่น (โหมดอัตโนมัติ) ----------
+  // PLACE[แผ่น] = [{x,y,rot, fw,fh (ขนาดกรอบก่อนหมุน มม.), p (ลำดับรูป หรือ null = ช่องว่าง), k (ขนาดในชุด หรือ null)}]
+  var PLACE=[[]], selK=null;
+  var ID_KEYS=['id1','id15','id2'];
+  function isSet(){ return MODE!=='free' && el('size').value==='idset' }
+  // ค่าครอปของรูป: ขนาดเดียว = ตัวรูปเอง · ชุดรูปติดบัตร = แยกเก็บต่อขนาด (photo.cropBy[k])
+  function cropOf(i,k){
+    var ph=photos[i]; if(!k) return ph;
+    ph.cropBy=ph.cropBy||{};
+    if(!ph.cropBy[k]) ph.cropBy[k]={w:ph.w,h:ph.h,rot:0,scale:1,dx:0,dy:0};
+    return ph.cropBy[k];
+  }
+  function perSheet(){ return LAY.n }
+  function nSheets(){
+    if(MODE==='free') return FREE.sheets.length;
+    return Math.max(1, PLACE.length);
+  }
+  function perValue(){ return Math.max(1,Math.min(99,parseInt(el('per').value,10)||1)) }
+  function buildSlots(){
+    var per=perValue();
+    slots=[]; photos.forEach(function(ph,i){ for(var n=0;n<per;n++) slots.push(i) });
+  }
+  // ขนาดเดียว: ใช้ตาราง LAY.rects เดิมซ้ำทุกแผ่น
+  function buildPlaceSingle(){
+    var K=perSheet(), N=Math.max(1,Math.ceil(slots.length/K));
+    PLACE=[];
+    for(var s=0;s<N;s++){
+      PLACE.push(LAY.rects.map(function(R,i){
+        var j=s*K+i;
+        return {x:R.x,y:R.y,rot:R.rot,fw:CW,fh:CHmm,p:j<slots.length?slots[j]:null,k:null};
+      }));
+    }
+  }
+
+  // ---------- ชุดรูปติดบัตร: จัดหลายขนาดลงแผ่นเดียว ----------
+  function setCounts(){
+    var o={};
+    ID_KEYS.forEach(function(k){ o[k]=Math.max(0,Math.min(99,parseInt(el('set_'+k).value,10)||0)) });
+    return o;
+  }
+  // วางชิ้นเดียวแบบ “ล่างซ้ายก่อน” บนจุดมุมของชิ้นที่วางแล้ว — policy 0 = ตั้งก่อน, 1 = เอียงก่อน, 2 = เลือกแบบที่อยู่สูงกว่า
+  function blPlace(rects,pc,pp,M,policy){
+    var xs=[M], ys=[M];
+    rects.forEach(function(r){ xs.push(r.x+r.w+GAP); ys.push(r.y+r.h+GAP) });
+    ys.sort(function(a,b){return a-b}); xs.sort(function(a,b){return a-b});
+    function spot(w,h){
+      for(var yi=0;yi<ys.length;yi++) for(var xi=0;xi<xs.length;xi++){
+        var x=xs[xi], y=ys[yi];
+        if(x+w>pp.w-M+1e-6||y+h>pp.h-M+1e-6) continue;
+        var hit=rects.some(function(r){
+          return x<r.x+r.w+GAP-1e-6 && r.x<x+w+GAP-1e-6 && y<r.y+r.h+GAP-1e-6 && r.y<y+h+GAP-1e-6 });
+        if(!hit) return {x:x,y:y};
+      }
+      return null;
+    }
+    var a=spot(pc.fw,pc.fh), b=spot(pc.fh,pc.fw);
+    if(a) a={x:a.x,y:a.y,w:pc.fw,h:pc.fh,rot:0};
+    if(b) b={x:b.x,y:b.y,w:pc.fh,h:pc.fw,rot:1};
+    if(policy===0) return a||b;
+    if(policy===1) return b||a;
+    if(!a||!b) return a||b;
+    return (b.y<a.y-1e-6 || (Math.abs(b.y-a.y)<1e-6 && b.x<a.x)) ? b : a;
+  }
+  // จัดทั้งชุด — ชุดของแต่ละรูปจะไม่ถูกแยกแผ่นถ้าใส่แผ่นเดียวได้
+  function packSet(pp,groups,M){
+    var queue=groups.map(function(g){ return g.slice() }), sheets=[];
+    function fill(policy,q){
+      var rects=[], used=0;                               // used = จำนวนชุดที่วางครบ
+      for(var gi=0;gi<q.length;gi++){
+        var trial=rects.slice(), ok=true;
+        for(var n=0;n<q[gi].length;n++){
+          var r=blPlace(trial,q[gi][n],pp,M,policy);
+          if(!r){ ok=false; break }
+          r.pc=q[gi][n]; trial.push(r);
+        }
+        if(ok){ rects=trial; used++; continue }
+        if(!rects.length){                                // แผ่นว่างก็ยังไม่พอ → วางเท่าที่ได้ ที่เหลือไปแผ่นถัดไป
+          var part=[], rest=[];
+          q[gi].forEach(function(pc){
+            var r=blPlace(part,pc,pp,M,policy);
+            if(r){ r.pc=pc; part.push(r) } else rest.push(pc);
+          });
+          return {rects:part, used:used, rest:rest};
+        }
+        break;
+      }
+      return {rects:rects, used:used, rest:null};
+    }
+    var guard=0;
+    while(queue.length && guard++<500){
+      var best=null;
+      for(var pol=0;pol<3;pol++){
+        var f=fill(pol,queue);
+        var score=f.rects.length;
+        if(!best||score>best.score) best={f:f,score:score};
+      }
+      var f=best.f;
+      if(!f.rects.length) break;                          // ใส่ไม่ได้เลย (ไม่ควรเกิด)
+      sheets.push(f.rects.map(function(r){
+        return {x:r.x,y:r.y,rot:r.rot,fw:r.pc.fw,fh:r.pc.fh,p:r.pc.p,k:r.pc.k};
+      }));
+      queue.splice(0,f.used+(f.rest?1:0));
+      if(f.rest&&f.rest.length) queue.unshift(f.rest);
+    }
+    // เรียงบนลงล่าง ซ้ายไปขวา ให้ลำดับบนจออ่านง่าย
+    sheets.forEach(function(sh){ sh.sort(function(a,b){ return Math.abs(a.y-b.y)>0.5 ? a.y-b.y : a.x-b.x }) });
+    return sheets.length ? sheets : [[]];
+  }
+  function resolveSet(){
+    var ori=el('ori').value, cnt=setCounts(), tight=el('tight').checked, M=tight?MINM_TIGHT:MINM;
+    el('paper').value=userPaper;
+    var pp=P(), pn=paperName(userPaper);
+    function piecesFor(p){
+      var out=[];
+      ID_KEYS.slice().reverse().forEach(function(k){        // ใหญ่ก่อน จัดได้แน่นกว่า
+        var d=dimsFor(SIZES[k],ori);
+        for(var n=0;n<cnt[k];n++) out.push({p:p,k:k,fw:d.w,fh:d.h});
+      });
+      return out;
+    }
+    var total=ID_KEYS.reduce(function(a,k){ return a+cnt[k] },0);
+    // ยังไม่มีรูป = พรีวิวผังของ 1 ชุดเป็นกรอบว่าง
+    var groups = !total ? [] : photos.length ? photos.map(function(ph,i){ return piecesFor(i) }) : [piecesFor(null)];
+    PLACE = groups.length ? packSet(pp,groups,M) : [[]];
+    var d1=dimsFor(SIZES.id1,ori);
+    CW=d1.w; CHmm=d1.h; CARD_A=CW/CHmm; CHr=CHmm/CW;
+    var all=[].concat.apply([],PLACE);
+    LAY={n:all.length, rects:[], bleed:false, rotated:0, tight:tight,
+         noCorners:PLACE.some(function(sh){ return cornersHit(pp,sh.map(function(r){
+           return {x:r.x,y:r.y,w:r.rot?r.fh:r.fw,h:r.rot?r.fw:r.fh} })) })};
+    var nt=el('notice'), msg=!total ? T('setEmpty') : tight ? T('noticeTight') : '';
+    if(msg){ nt.textContent=msg; nt.hidden=false } else { nt.hidden=true }
+    el('layoutinfo').textContent=T('setInfo',pn,total,photos.length?PLACE.length:0);
+    el('print').textContent=T('btnPrintFor',pn);
+    el('pagecss').textContent='@media print{@page{size:'+pp.w+'mm '+pp.h+'mm;margin:0}}';
+  }
+
+  function buildSheets(){
+    if(MODE==='free'){ buildFree(); return }
+    var set=isSet();
+    el('setbox').hidden=!set; el('perField').hidden=set;
+    if(set){
+      resolveSet();
+      photos.forEach(function(ph,i){ ID_KEYS.forEach(function(k){
+        var d=dimsFor(SIZES[k],el('ori').value); clamp(cropOf(i,k),d.h/d.w) }) });
+    } else {
+      resolve(); buildSlots(); photos.forEach(function(ph){ clamp(ph) });
+      buildPlaceSingle();
+    }
+    if(set && (selK==null || !setCounts()[selK])) selK=firstSetKey();
+    if(!set) selK=null;
+    var pp=P();
+    stack.innerHTML=''; sheetEls=[]; cardEls=[];
+    var N=nSheets();
+    for(var s=0;s<N;s++){
+      var sh=document.createElement('div');
+      sh.className='sheet';
+      sh.style.width=pp.w+'mm'; sh.style.height=pp.h+'mm';
+      ['tl','tr','bl','br'].forEach(function(c){
+        var m=document.createElement('span'); m.className='cmark '+c; sh.appendChild(m) });
+      (PLACE[s]||[]).forEach(function(R){
+        var cd=document.createElement('div'); cd.className='card'; cd._pl=R;
+        cd.style.width=R.fw+'mm'; cd.style.height=R.fh+'mm'; cd.dataset.sheet=s;
+        cd.style.left=R.x+'mm'; cd.style.top=R.y+'mm';
+        if(R.rot){ cd.style.transform='translateX('+R.fh+'mm) rotate(90deg)'; cd.dataset.rot='1' }
+        var im=document.createElement('img'); im.alt=''; cd.appendChild(im);
+        if(R.p!=null){ cd.dataset.p=R.p; attachDrag(cd) }
+        else { cd.classList.add('empty'); im.style.display='none' }
+        sh.appendChild(cd); cardEls.push(cd);
+      });
+      stack.appendChild(sh); sheetEls.push(sh);
+    }
+    if(cur>=N) cur=N-1;
+    if(cur<0) cur=0;
+    applyToggles(); showSheet(); renderAllCards(); applyZoom();
+  }
+  function applyToggles(){
+    var mk=el('marks').checked, cn=el('corners').checked, rd=el('round').checked;
+    var free=MODE==='free';
+    if(!free){
+      if(LAY.bleed){ mk=false; cn=false }              // เต็มแผ่นไร้ขอบ: ไม่มีที่ให้เส้นตัด/มุมกระดาษ
+      if(LAY.noCorners) cn=false;
+    }
+    sheetEls.forEach(function(sh,i){
+      sh.classList.toggle('marks',mk);
+      sh.classList.toggle('corners',cn && !(free && freeCornersHit(i))) });
+    cardEls.forEach(function(cd){ cd.classList.toggle('round',rd) });
+    var tp=el('transp').checked;                          // พื้นหลังโปร่งใส: ลายหมากรุกบนจอ + ข้อความเตือน
+    document.body.classList.toggle('transp',tp); el('transpNote').hidden=!tp;
+  }
+  function showSheet(){
+    sheetEls.forEach(function(sh,i){ sh.classList.toggle('focus',i===cur) });
+    el('pglabel').textContent=T('pageLabel',cur+1,nSheets());
+    el('prev').disabled=cur<=0;
+    el('next').disabled=cur>=nSheets()-1;
+    if(MODE==='free'&&FREE.sheets[cur])
+      el('layoutinfo').textContent=T('freeInfo',paperName(FREE.paper),FREE.land,FREE.sheets[cur].items.length);
+  }
+  function scrollToCurrent(){
+    var sh=sheetEls[cur]; if(!sh) return;
+    // ข้าม scrollIntoView ตรงๆ เพราะ #scaler มี transform:scale คั่นอยู่
+    // ทำให้เบราว์เซอร์คำนวณระยะเลื่อนผิดในบางเคส คำนวณระยะเองจาก rect แทน
+    var vr=view.getBoundingClientRect(), sr=sh.getBoundingClientRect();
+    if(sr.top>=vr.top && sr.bottom<=vr.bottom) return;
+    var delta = sr.top<vr.top ? (sr.top-vr.top-16) : (sr.bottom-vr.bottom+16);
+    view.scrollTo({top:Math.max(0,view.scrollTop+delta),behavior:'auto'});
+  }
+
+  function firstSetKey(){
+    var c=setCounts();
+    for(var i=0;i<ID_KEYS.length;i++) if(c[ID_KEYS[i]]) return ID_KEYS[i];
+    return 'id1';
+  }
+  function renderCard(cd){
+    var R=cd._pl; if(!R||R.p==null) return;
+    var ph=photos[R.p], im=cd.querySelector('img');
+    if(!ph) return;
+    if(im.getAttribute('src')!==ph.src) im.src=ph.src;
+    var c=cropOf(R.p,R.k), FW=R.fw*PXMM, FH=R.fh*PXMM, E=elemD(c,R.fh/R.fw);
+    im.style.width=(E.w*FW)+'px';
+    im.style.height=(E.h*FW)+'px';
+    im.style.transform='translate('+(c.dx/100*FW)+'px,'+(c.dy/100*FH)+'px) '+
+                       'rotate('+c.rot+'deg) scale('+c.scale+') translate(-50%,-50%)';
+    cd.classList.toggle('pick', R.p===sel && R.k===selK);
+  }
+  function renderAllCards(){ cardEls.forEach(renderCard) }
+
+  function renderStrip(){
+    strip.innerHTML='';
+    var tw=52, th=Math.round(52*CHr);
+    if(th>96){ th=96; tw=Math.round(96/CHr) }
+    var hi = MODE==='free' ? (fsel ? photos.findIndex(function(p){ return p.id===fsel.pid }) : -1) : sel;
+    photos.forEach(function(p,i){
+      var t=document.createElement('div');
+      t.className='thumb'+(i===hi?' sel':'');
+      t.style.width=tw+'px'; t.style.height=th+'px';
+      t.innerHTML='<img src="'+p.src+'" alt="" draggable="false"><span class="num">'+(i+1)+'</span>'+
+                  '<button class="x" title="'+T('btnRemove')+'">×</button>';
+      t.addEventListener('click',function(e){
+        if(t._dragged){ t._dragged=false; return }        // เพิ่งลากไปวาง ไม่นับเป็นคลิก
+        if(e.target.classList.contains('x')){ removePhoto(i); return }
+        select(i);
+      });
+      // ปิดการลากรูปแบบของเบราว์เซอร์ ไม่งั้นลากไปปล่อยจะกลายเป็นเพิ่มไฟล์รูปซ้ำ
+      t.addEventListener('dragstart',function(e){ e.preventDefault() });
+      attachThumbDrag(t,i);
+      strip.appendChild(t);
+    });
+    if(!photos.length){ el('count').textContent=T('noPhotos'); return }
+    if(MODE==='free'){
+      var placed=FREE.sheets.reduce(function(a,sh){ return a+sh.items.length },0);
+      el('count').textContent=T('countFree',photos.length,placed);
+      return;
+    }
+    el('count').textContent=T('countWithPhotos',photos.length,nSheets());
+  }
+  function select(i){
+    if(MODE==='free'){ addItem(i); return }            // โหมดวางอิสระ: คลิกรูป = วางลงแผ่นปัจจุบัน
+    sel=i;
+    if(isSet() && !setCounts()[selK]) selK=firstSetKey();
+    renderStrip(); syncEditor();
+    // ไปแผ่นแรกที่มีรูปนี้
+    for(var s=0;s<PLACE.length;s++){
+      if(PLACE[s].some(function(R){ return R.p===i })){ cur=s; break }
+    }
+    showSheet(); renderAllCards(); scrollToCurrent();
+  }
+  function removePhoto(i){
+    var pid=photos[i].id;                                 // เอารูปนี้ออกจากทุกแผ่นในโหมดวางอิสระด้วย
+    FREE.sheets.forEach(function(sh){ sh.items=sh.items.filter(function(it){ return it.pid!==pid }) });
+    fsels=fsels.filter(function(it){ return it.pid!==pid });
+    if(fsel && fsel.pid===pid) fsel=fsels[0]||null;
+    photos.splice(i,1);
+    if(sel>=photos.length) sel=photos.length-1;
+    buildSheets(); renderStrip(); syncEditor();
+  }
+  // สิ่งที่ “ปรับแต่งรูป” กำลังแก้: โหมดอัตโนมัติ = รูปที่เลือก (ใช้กรอบกลาง CHr)
+  // โหมดวางอิสระ = ค่าครอปของชิ้นที่เลือก (it.c) กับกรอบของชิ้นนั้นเอง
+  function edTarget(){
+    if(MODE==='free') return fsel ? {p:fsel.c, hr:fsel.h/fsel.w, idx:photos.indexOf(photoById(fsel.pid))} : null;
+    if(!(sel>=0&&photos[sel])) return null;
+    if(isSet()){                                         // ชุดรูปติดบัตร: แก้เฉพาะขนาดที่เลือก
+      var d=dimsFor(SIZES[selK],el('ori').value);
+      return {p:cropOf(sel,selK), hr:d.h/d.w, idx:sel, k:selK};
+    }
+    return {p:photos[sel], hr:CHr, idx:sel};
+  }
+  function syncEditor(){
+    syncFree();
+    var tg=edTarget();
+    el('editor').classList.toggle('off',!tg);
+    if(!tg){ el('selname').textContent=T('noSelection'); return }
+    var p=tg.p, ph=photos[tg.idx]||{name:''};
+    var nm=ph.name.length>18?ph.name.slice(0,16)+'…':ph.name;
+    el('selname').textContent=T('photoLabel',tg.idx+1,nm)+(tg.k?' · '+T('sizeShort_'+tg.k):'');
+    el('z').min=Math.max(10,Math.round(fitScale(p,tg.hr)*100));
+    el('z').value=Math.round(p.scale*100);
+    el('zv').textContent=Math.round(p.scale*100)+'%';
+    el('rt').value=p.rot;
+    el('rv').textContent=p.rot+'°';
+    el('tip').hidden = Math.abs(effA(p)*tg.hr-1) < 0.25;
+  }
+  function edit(fn,tag){
+    var tg=edTarget(); if(!tg) return;
+    checkpoint(tag);
+    if(MODE==='free'){                                   // ปรับทุกชิ้นที่เลือกพร้อมกัน
+      selList().forEach(function(it){ var hr=it.h/it.w; fn(it.c,hr); clamp(it.c,hr) });
+      renderFreeSel(); syncEditor(); return;
+    }
+    fn(tg.p,tg.hr); clamp(tg.p,tg.hr);
+    renderAllCards(); syncEditor();
+  }
+
+  // onDone(รูปที่เพิ่มใหม่) — ใช้ตอนลากไฟล์มาวางบนแผ่นในโหมดวางอิสระ
+  function addFiles(list,onDone){
+    var fs=Array.prototype.slice.call(list).filter(function(f){return /^image\//.test(f.type)});
+    if(!fs.length){ say(T('noImageFiles')); return }
+    say(T('readingFiles',fs.length));
+    var done=0, firstId=PID+1;
+    fs.forEach(function(f){
+      var r=new FileReader();
+      r.onload=function(ev){
+        var src=ev.target.result;
+        loadImage(src).then(function(im){
+          photos.push({id:++PID,name:f.name,src:src,w:im.naturalWidth,h:im.naturalHeight,
+                       rot:0,scale:1,dx:0,dy:0});
+          finish();
+        }).catch(finish);
+      };
+      r.onerror=finish;
+      r.readAsDataURL(f);
+    });
+    function finish(){
+      if(++done<fs.length) return;
+      if(sel<0&&photos.length) sel=0;
+      if(onDone){ onDone(photos.filter(function(p){ return p.id>=firstId })); return }
+      buildSheets(); renderStrip(); syncEditor();
+      say(T('addedSummary',photos.length,nSheets()));
+    }
+  }
+
+  el('fin').addEventListener('change',function(e){ addFiles(e.target.files); e.target.value='' });
+  ['size','ori','paper','tight'].forEach(function(id){
+    el(id).addEventListener('change',function(){
+      if(id==='paper') userPaper=el('paper').value;
+      cur=0; buildSheets(); renderStrip(); syncEditor();
+    }) });
+  el('per').addEventListener('input',function(){
+    cur=0; buildSheets(); renderStrip(); syncEditor();
+  });
+  // ชุดรูปติดบัตร: จำนวนแต่ละขนาด และชุดยอดนิยม
+  ID_KEYS.forEach(function(k){
+    el('set_'+k).addEventListener('input',function(){ cur=0; buildSheets(); renderStrip(); syncEditor() });
+    el('set_'+k).addEventListener('blur',function(){ el('set_'+k).value=setCounts()[k] });
+  });
+  el('setPreset').addEventListener('change',function(){
+    var v=el('setPreset').value; el('setPreset').value='';
+    if(!v) return;
+    v.split(',').forEach(function(n,i){ el('set_'+ID_KEYS[i]).value=n });
+    cur=0; buildSheets(); renderStrip(); syncEditor();
+  });
+  el('per').addEventListener('blur',function(){
+    el('per').value=perValue();
+  });
+  el('clear').addEventListener('click',function(){
+    photos=[]; sel=-1; cur=0; FREE.sheets=[{items:[]}]; setSel(null);
+    UNDO=[]; REDO=[]; histButtons();                       // ล้างรูปหมด = เริ่มประวัติใหม่
+    buildSheets(); renderStrip(); syncEditor(); say('') });
+  el('prev').addEventListener('click',function(){ if(cur>0){cur--;showSheet();scrollToCurrent()} });
+  el('next').addEventListener('click',function(){ if(cur<nSheets()-1){cur++;showSheet();scrollToCurrent()} });
+  ['marks','corners','round','transp'].forEach(function(id){ el(id).addEventListener('change',applyToggles) });
+  el('z').addEventListener('input',function(){
+    edit(function(p){p.scale=parseInt(el('z').value,10)/100},'zoom') });
+  el('rt').addEventListener('input',function(){
+    edit(function(p){p.rot=normDeg(parseInt(el('rt').value,10))},'angle') });
+  el('rt').addEventListener('dblclick',function(){
+    edit(function(p){p.rot=0}) });
+  document.querySelectorAll('#editor button.mini[data-act]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var a=b.dataset.act;
+      if(a==='applyall') checkpoint();
+      if(a==='rot') edit(function(p){
+        p.rot=normDeg(p.rot+parseInt(b.dataset.dir,10)); p.dx=0; p.dy=0; p.scale=1 });
+      else if(a==='fill')   edit(function(p){p.scale=1;p.dx=0;p.dy=0});
+      else if(a==='fit')    edit(function(p,hr){p.scale=fitScale(p,hr);p.dx=0;p.dy=0});
+      else if(a==='center') edit(function(p){p.dx=0;p.dy=0});
+      else if(a==='applyall' && MODE==='free'){
+        if(!fsel) return;
+        var c=fsel.c;                                     // ใช้ค่าครอปนี้กับทุกชิ้นทุกแผ่น
+        FREE.sheets.forEach(function(sh){ sh.items.forEach(function(it){
+          it.c.rot=c.rot; it.c.scale=c.scale; it.c.dx=c.dx; it.c.dy=c.dy; clamp(it.c,it.h/it.w) }) });
+        buildFree(); syncEditor(); say(T('appliedToAll'));
+      }
+      else if(a==='applyall' && isSet()){
+        if(sel<0||!photos[sel]) return;                   // ชุดรูปติดบัตร: ใช้กับขนาดเดียวกันของทุกรูป
+        var sc=cropOf(sel,selK), d=dimsFor(SIZES[selK],el('ori').value);
+        photos.forEach(function(ph,i){ var c=cropOf(i,selK);
+          c.rot=sc.rot; c.scale=sc.scale; c.dx=sc.dx; c.dy=sc.dy; clamp(c,d.h/d.w) });
+        renderAllCards(); say(T('appliedToAll'));
+      }
+      else if(a==='applyall'){
+        if(sel<0||!photos[sel]) return;
+        var s=photos[sel];
+        photos.forEach(function(p){ p.rot=s.rot; p.scale=s.scale; p.dx=s.dx; p.dy=s.dy; clamp(p) });
+        renderAllCards(); say(T('appliedToAll'));
+      }
+    });
+  });
+
+  // ======================================================================
+  // ---------- โหมดวางอิสระ ----------
+  // รูปแต่ละชิ้น (item) = {pid, x, y, w, h, c}
+  //   x,y,w,h = กรอบบนกระดาษ (มม.) — ขนาดอะไรก็ได้
+  //   c = ค่าครอปของรูปในกรอบ {w,h (พิกเซลรูปจริง), rot, scale, dx, dy} แบบเดียวกับโหมดอัตโนมัติ แยกแต่ละชิ้น
+  // ======================================================================
+  var MODE='auto', PID=0, fsel=null, SNAP=1.5, fpan=false;
+  // เลือกหลายรูป: fsels = ทุกชิ้นที่เลือก (อยู่แผ่นเดียวกัน), fsel = ชิ้นหลัก (คลิกล่าสุด ใช้แสดงค่าในช่องแก้ไข)
+  var fsels=[];
+  function setSel(it){ fsel=it||null; fsels=it?[it]:[] }
+  function selList(){ return fsel ? (fsels.indexOf(fsel)>=0 ? fsels : [fsel]) : [] }
+  function toggleSel(it){
+    var i=fsels.indexOf(it);
+    if(i>=0){ fsels.splice(i,1); if(fsel===it) fsel=fsels[fsels.length-1]||null }
+    else { fsels.push(it); fsel=it }
+  }
+
+  // ---------- Undo / Redo — เฉพาะการแก้รูปบนแผ่น ----------
+  // เก็บ: ค่าครอปของทุกรูป + รูปทุกชิ้นบนแผ่นโหมดวางอิสระ (ไม่รวมรายการรูป ขนาด/กระดาษ และโหมด)
+  var UNDO=[], REDO=[], HIST_MAX=50, lastTag='', lastTime=0;
+  function snapState(){
+    var selIdx=[];
+    FREE.sheets.forEach(function(sh,s){ sh.items.forEach(function(it,i){ if(fsels.indexOf(it)>=0) selIdx.push([s,i]) }) });
+    return JSON.stringify({
+      ph:photos.map(function(p){ return {id:p.id,rot:p.rot,scale:p.scale,dx:p.dx,dy:p.dy,cropBy:p.cropBy||null} }),
+      fs:FREE.sheets.map(function(sh){ return sh.items.map(function(it){
+        return {pid:it.pid,x:it.x,y:it.y,w:it.w,h:it.h,ang:it.ang||0,c:it.c} }) }),
+      cur:cur, sel:selIdx
+    });
+  }
+  function applyState(str){
+    var o=JSON.parse(str), byId={};
+    fcrop=null;                                          // ชิ้นถูกสร้างใหม่หมด → ออกจากโหมดครอป
+    o.ph.forEach(function(q){ byId[q.id]=q });
+    photos.forEach(function(p){ var q=byId[p.id]; if(!q) return;
+      p.rot=q.rot; p.scale=q.scale; p.dx=q.dx; p.dy=q.dy; if(q.cropBy) p.cropBy=q.cropBy; else delete p.cropBy });
+    // ชิ้นของรูปที่ถูกลบออกจากแถบไปแล้วจะไม่กลับมา
+    FREE.sheets=o.fs.map(function(items){ return {items:items.filter(function(it){ return photoById(it.pid) })} });
+    if(!FREE.sheets.length) FREE.sheets=[{items:[]}];
+    fsels=[]; fsel=null;
+    o.sel.forEach(function(si){ var sh=FREE.sheets[si[0]], it=sh&&sh.items[si[1]]; if(it){ fsels.push(it); fsel=it } });
+    cur=Math.max(0,Math.min(o.cur,(MODE==='free'?FREE.sheets.length:nSheets())-1));
+    buildSheets(); renderStrip(); syncEditor(); histButtons();
+  }
+  // เรียกก่อนแก้ทุกครั้ง — tag ใช้รวมการแก้ต่อเนื่อง (ลากสไลเดอร์ / กดลูกศรรัวๆ) ให้เป็นครั้งเดียว
+  function checkpoint(tag){
+    var now=Date.now();
+    if(tag && tag===lastTag && now-lastTime<1000){ lastTime=now; return }
+    lastTag=tag||''; lastTime=now;
+    var s=snapState();
+    if(UNDO.length && UNDO[UNDO.length-1]===s) return;
+    UNDO.push(s); if(UNDO.length>HIST_MAX) UNDO.shift();
+    REDO=[]; histButtons();
+  }
+  function histButtons(){ el('undo').disabled=!UNDO.length; el('redo').disabled=!REDO.length }
+  function undo(){
+    if(!UNDO.length) return;
+    var now=snapState(), prev=UNDO.pop();
+    if(prev===now && UNDO.length) prev=UNDO.pop();           // จุดบันทึกที่ยังไม่ได้แก้อะไร ข้ามไป
+    REDO.push(now); lastTag=''; applyState(prev); say(T('undone'));
+  }
+  function redo(){
+    if(!REDO.length) return;
+    UNDO.push(snapState()); lastTag=''; applyState(REDO.pop()); say(T('redone'));
+  }
+  el('undo').addEventListener('click',undo);
+  el('redo').addEventListener('click',redo);
+  var FREE={paper:'p46', land:true, sheets:[{items:[]}]};
+
+  function curPaper(){
+    if(MODE!=='free') return P();
+    var pp=PAPERS[FREE.paper], lw=Math.max(pp.w,pp.h), sw=Math.min(pp.w,pp.h);
+    return FREE.land ? {w:lw,h:sw} : {w:sw,h:lw};
+  }
+  function photoById(id){
+    for(var i=0;i<photos.length;i++) if(photos[i].id===id) return photos[i];
+    return null;
+  }
+  function fp(it){ return {w:it.w,h:it.h} }
+  // กรอบหมุนได้อิสระ (it.ang องศา รอบจุดกึ่งกลาง) — x,y,w,h ยังเป็นกรอบก่อนหมุน
+  // bbox = กล่องตั้งตรงที่ครอบกรอบที่หมุนแล้ว ใช้กันหลุดกระดาษ เว้นระยะ และดูดติด
+  function bbox(it){
+    var t=(it.ang||0)*Math.PI/180, c=Math.abs(Math.cos(t)), s=Math.abs(Math.sin(t));
+    if(c<1e-9) c=0; if(s<1e-9) s=0;
+    var bw=it.w*c+it.h*s, bh=it.w*s+it.h*c;
+    return {x:it.x+(it.w-bw)/2, y:it.y+(it.h-bh)/2, w:bw, h:bh};
+  }
+  function fitBox(it,bw,bh){ var k=Math.min(bw/it.w,bh/it.h); it.w*=k; it.h*=k }   // ย่อ/ขยายคงทรง
+  // กรอบล้นกระดาษได้ (ส่วนที่ล้นไม่ถูกพิมพ์) แต่ต้องเหลือบนกระดาษอย่างน้อย KEEP มม. ไม่ให้หลุดหายไปทั้งชิ้น
+  var KEEP=5;
+  function clampItem(it){
+    var pp=curPaper();
+    it.w=Math.max(5,it.w); it.h=Math.max(5,it.h);
+    var b=bbox(it);
+    if(b.w>2*pp.w+1e-6||b.h>2*pp.h+1e-6){                 // ใหญ่เกิน 2 เท่าของกระดาษ → ย่อคงทรงรอบจุดกลาง
+      var k=Math.min(2*pp.w/b.w,2*pp.h/b.h), cx=it.x+it.w/2, cy=it.y+it.h/2;
+      it.w*=k; it.h*=k; it.x=cx-it.w/2; it.y=cy-it.h/2; b=bbox(it);
+    }
+    it.x+=Math.max(KEEP-b.w,Math.min(pp.w-KEEP,b.x))-b.x;
+    it.y+=Math.max(KEEP-b.h,Math.min(pp.h-KEEP,b.y))-b.y;
+    clamp(it.c,it.h/it.w);                              // กรอบเปลี่ยนทรง → ตรวจระยะเลื่อนรูปในกรอบใหม่
+  }
+  // ช่วงที่ขยับทั้งกลุ่มได้ (ทุกชิ้นยังเหลือบนกระดาษอย่างน้อย KEEP มม.)
+  function limitMove(b,mx,my){
+    var pp=curPaper();
+    return {x:Math.max(KEEP-b.x-b.w,Math.min(pp.w-KEEP-b.x,mx)),
+            y:Math.max(KEEP-b.y-b.h,Math.min(pp.h-KEEP-b.y,my))};
+  }
+  function itemRect(it){ return bbox(it) }
+  function freeCornersHit(s){
+    var sh=FREE.sheets[s]; if(!sh) return false;
+    return cornersHit(curPaper(), sh.items.map(itemRect));
+  }
+  // หาที่ว่างแรก (ไล่จากบนซ้าย ทีละ 1 มม.) ที่ไม่ชนรูปอื่นและเว้นระยะ GAP ภายในขอบ MINM
+  function findSpot(items,f,skip){
+    var pp=curPaper();
+    for(var y=MINM; y+f.h<=pp.h-MINM+1e-6; y+=1)
+      for(var x=MINM; x+f.w<=pp.w-MINM+1e-6; x+=1){
+        var hit=items.some(function(o){
+          if(o===skip) return false;
+          var r=itemRect(o);
+          return x<r.x+r.w+GAP-1e-6 && r.x<x+f.w+GAP-1e-6 && y<r.y+r.h+GAP-1e-6 && r.y<y+f.h+GAP-1e-6;
+        });
+        if(!hit) return {x:x,y:y};
+      }
+    return null;
+  }
+  function newItem(pid){
+    // กรอบเริ่มต้นเท่าสัดส่วนรูป ขนาดราวครึ่งพื้นที่พิมพ์ → เห็นทั้งรูปพอดีกรอบ
+    var pp=curPaper(), ph=photoById(pid);
+    var it={pid:pid,x:MINM,y:MINM,w:100,h:100*ph.h/ph.w,
+            c:{w:ph.w,h:ph.h,rot:0,scale:1,dx:0,dy:0}};
+    fitBox(it,(pp.w-2*MINM)/2,(pp.h-2*MINM)/2);
+    return it;
+  }
+  function copyItem(it){
+    return {pid:it.pid,x:it.x,y:it.y,w:it.w,h:it.h,ang:it.ang||0,
+            c:{w:it.c.w,h:it.c.h,rot:it.c.rot,scale:it.c.scale,dx:it.c.dx,dy:it.c.dy}};
+  }
+  function placeOn(items,it){                            // true = เจอที่ว่าง
+    var b=bbox(it), sp=findSpot(items,{w:b.w,h:b.h},it);
+    if(sp){ it.x+=sp.x-b.x; it.y+=sp.y-b.y; return true }
+    return false;
+  }
+  function addItem(i){
+    checkpoint();
+    var sh=FREE.sheets[cur], it=newItem(photos[i].id);
+    if(!placeOn(sh.items,it)) say(T('noRoom'));
+    sh.items.push(it); setSel(it);
+    buildFree(); renderStrip(); syncEditor();
+  }
+  // ---------- ลากรูปมาวางบนแผ่น ----------
+  // จุดบนจอ → แผ่นไหน ตำแหน่งกี่ มม. (null = ไม่ได้อยู่บนแผ่น)
+  function sheetPoint(cx,cy){
+    var t=document.elementFromPoint(cx,cy), sh=t&&t.closest&&t.closest('.sheet');
+    var s=sheetEls.indexOf(sh);
+    if(s<0) return null;
+    var r=sh.getBoundingClientRect(), pp=curPaper();
+    return {s:s, x:(cx-r.left)/r.width*pp.w, y:(cy-r.top)/r.height*pp.h};
+  }
+  function markDropSheet(cx,cy){
+    var at=(MODE==='free'&&cx!=null) ? sheetPoint(cx,cy) : null;
+    sheetEls.forEach(function(sh,i){ sh.classList.toggle('dropon',!!at&&at.s===i) });
+  }
+  // วางรูปให้กึ่งกลางอยู่ตรงจุดที่ปล่อย (k = ลำดับ ใช้เหลื่อมกันทีละ 5 มม. เมื่อวางหลายรูปพร้อมกัน)
+  function placeAt(pid,at,k){
+    if(!k) checkpoint();                                 // วางหลายรูปจากการปล่อยครั้งเดียว = ย้อนครั้งเดียว
+    var it=newItem(pid);
+    it.x=at.x-it.w/2+(k||0)*5; it.y=at.y-it.h/2+(k||0)*5;
+    clampItem(it);
+    FREE.sheets[at.s].items.push(it); setSel(it); cur=at.s;
+  }
+  // ลาก thumbnail จากแถบรูปภาพ (pointer events → ใช้ได้ทั้งเมาส์และนิ้ว)
+  function attachThumbDrag(t,i){
+    var on=false, moved=false, sx=0, sy=0, ghost=null;
+    t.addEventListener('pointerdown',function(e){
+      if(MODE!=='free'||e.target.classList.contains('x')||e.button>0) return;
+      on=true; moved=false; sx=e.clientX; sy=e.clientY;
+      try{ t.setPointerCapture(e.pointerId) }catch(err){}
+    });
+    t.addEventListener('pointermove',function(e){
+      if(!on) return;
+      if(!moved && Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)<6) return;
+      if(!moved){
+        moved=true;
+        ghost=document.createElement('img'); ghost.className='dragghost'; ghost.src=photos[i].src;
+        document.body.appendChild(ghost);
+      }
+      ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
+      markDropSheet(e.clientX,e.clientY);
+    });
+    function end(e,drop){
+      if(!on) return; on=false;
+      try{t.releasePointerCapture(e.pointerId)}catch(err){}
+      if(ghost){ ghost.remove(); ghost=null }
+      markDropSheet();
+      if(!moved) return;                                  // ไม่ได้ลาก = ปล่อยให้เป็นคลิกปกติ
+      t._dragged=true;                                    // กันคลิกที่ตามมาทันทีหลังปล่อย
+      setTimeout(function(){ t._dragged=false },0);
+      var at=drop ? sheetPoint(e.clientX,e.clientY) : null;
+      if(at){ placeAt(photos[i].id,at,0); buildFree(); renderStrip(); syncEditor() }
+    }
+    t.addEventListener('pointerup',function(e){ end(e,true) });
+    t.addEventListener('pointercancel',function(e){ end(e,false) });
+  }
+
+  // ดูดติดขอบกระดาษ / ขอบพื้นที่พิมพ์ / กึ่งกลาง / ขอบรูปอื่น (ชิดกัน หรือเว้น GAP)
+  // nx,ny,f = ตำแหน่งและขนาดของ bbox (กล่องที่ครอบกรอบที่หมุนแล้ว)
+  function snapPos(it,nx,ny,f){
+    var pp=curPaper(), xs=[0,MINM,pp.w-MINM-f.w,pp.w-f.w,(pp.w-f.w)/2],
+        ys=[0,MINM,pp.h-MINM-f.h,pp.h-f.h,(pp.h-f.h)/2];
+    FREE.sheets[cur].items.forEach(function(o){
+      if(o===it) return;
+      var r=itemRect(o);
+      xs.push(r.x, r.x+r.w-f.w, r.x+r.w+GAP, r.x-f.w-GAP, r.x+r.w, r.x-f.w);
+      ys.push(r.y, r.y+r.h-f.h, r.y+r.h+GAP, r.y-f.h-GAP, r.y+r.h, r.y-f.h);
+    });
+    function near(v,list){ var b=v, bd=SNAP;
+      list.forEach(function(c){ var d=Math.abs(c-v); if(d<bd){ bd=d; b=c } }); return b }
+    return {x:near(nx,xs), y:near(ny,ys)};
+  }
+  function r1(v){ return Math.round(v*10)/10 }
+
+  // วาดรูปในกรอบแบบเดียวกับ renderCard ของโหมดอัตโนมัติ แต่ใช้ขนาดกรอบของชิ้นนี้
+  function renderItem(cd){
+    var it=cd._it, p=photoById(it.pid), c=it.c, im=cd.querySelector('img');
+    cd.style.left=it.x+'mm'; cd.style.top=it.y+'mm';
+    cd.style.width=it.w+'mm'; cd.style.height=it.h+'mm';
+    cd.style.transformOrigin='50% 50%';                  // หมุนกรอบรอบจุดกึ่งกลาง
+    cd.style.transform=it.ang ? 'rotate('+it.ang+'deg)' : '';
+    if(p){
+      if(im.getAttribute('src')!==p.src) im.src=p.src;
+      var FW=it.w*PXMM, FH=it.h*PXMM, E=elemD(c,it.h/it.w);
+      im.style.width=(E.w*FW)+'px'; im.style.height=(E.h*FW)+'px';
+      im.style.transform='translate('+(c.dx/100*FW)+'px,'+(c.dy/100*FH)+'px) '+
+                         'rotate('+c.rot+'deg) scale('+c.scale+') translate(-50%,-50%)';
+    }
+    cd.classList.toggle('pick',selList().indexOf(it)>=0);
+    cd.classList.toggle('cropping',it===fcrop);
+    syncRot(cd);
+  }
+  function renderFreeSel(){ var L=selList(); cardEls.forEach(function(cd){ if(L.indexOf(cd._it)>=0) renderItem(cd) }) }
+  function markPick(){ var L=selList(); cardEls.forEach(function(cd){
+    cd.classList.toggle('pick',L.indexOf(cd._it)>=0); cd.classList.toggle('cropping',cd._it===fcrop); syncRot(cd) }) }
+  // ทุกชิ้นมี 2 ชุดบนจอ (ชั้นจาง + ชั้นที่ตัดตรงขอบกระดาษ) — วาดใหม่ทั้งสองชุดของชิ้นนี้
+  function renderItemAll(it){ cardEls.forEach(function(cd){ if(cd._it===it) renderItem(cd) }) }
+
+  // ---------- โหมดครอป (ดับเบิลคลิกรูป) ----------
+  var fcrop=null;
+  function setCrop(it){
+    fcrop=it||null;
+    if(fcrop && selList().indexOf(fcrop)<0) setSel(fcrop);
+    markPick(); syncEditor();
+    if(fcrop) say(T('cropHint'));
+  }
+  // ลากขอบ: กรอบเปลี่ยนขนาดด้านเดียว แต่รูปอยู่ที่เดิมบนกระดาษ (คำนวณ scale/dx/dy ใหม่ให้ตำแหน่งและขนาดรูปคงที่)
+  function cropEdge(it,st,edge,d){
+    var c=it.c, W=st.w, H=st.h, nw=W, nh=H, sx=0, sy=0;
+    if(edge==='r'){ nw=Math.max(5,W+d); sx=(nw-W)/2 }
+    if(edge==='l'){ nw=Math.max(5,W-d); sx=(W-nw)/2 }
+    if(edge==='b'){ nh=Math.max(5,H+d); sy=(nh-H)/2 }
+    if(edge==='t'){ nh=Math.max(5,H-d); sy=(H-nh)/2 }
+    var E0=elemD(st.c,H/W), E1=elemD({w:c.w,h:c.h,rot:st.c.rot},nh/nw);
+    c.scale=st.c.scale*(E0.w*W)/(E1.w*nw);                // ขนาดรูปเป็น มม. เท่าเดิม
+    c.dx=(st.c.dx/100*W - sx)/nw*100;                     // ตำแหน่งรูปเทียบกับกลางกรอบใหม่
+    c.dy=(st.c.dy/100*H - sy)/nh*100;
+    var t=(it.ang||0)*Math.PI/180, ct=Math.cos(t), sn=Math.sin(t);
+    var cx=st.x+W/2+sx*ct-sy*sn, cy=st.y+H/2+sx*sn+sy*ct; // กลางกรอบใหม่ (หมุนตามกรอบ)
+    it.w=nw; it.h=nh; it.x=cx-nw/2; it.y=cy-nh/2;
+    say(T('itemSize',r1(nw),r1(nh)));
+  }
+
+  // กล่องโซนหมุน (อยู่ชั้น .fl-rot) วางทับกรอบของชิ้นเดียวกันพอดี — เห็นเฉพาะตอนชิ้นนั้นถูกเลือกและไม่ได้ครอปอยู่
+  function syncRot(cd){
+    var b=cd._rot; if(!b) return;
+    b.style.left=cd.style.left; b.style.top=cd.style.top; b.style.width=cd.style.width; b.style.height=cd.style.height;
+    b.style.transform=cd.style.transform;
+    b.classList.toggle('pick',cd.classList.contains('pick'));
+    b.classList.toggle('cropping',cd.classList.contains('cropping'));
+  }
+  // ลากโซนนอกมุมกรอบ = หมุนอิสระรอบจุดกึ่งกลาง (ทุกชิ้นที่เลือกหมุนเท่ากัน รอบกึ่งกลางของตัวเอง)
+  // ดูดเข้า 0/90/180/270° เมื่อใกล้ไม่เกิน 3° (Alt ค้าง = ไม่ดูด) · Shift ค้าง = ทีละ 15°
+  function attachRot(z,it,box,s){
+    var on=false, cx=0, cy=0, a0=0, base=0, grp=[];
+    z.addEventListener('pointerdown',function(e){
+      if(e.button>0) return;
+      cur=s;
+      if(selList().indexOf(it)<0) setSel(it); else fsel=it;
+      checkpoint();
+      var r=box.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2;
+      a0=Math.atan2(e.clientY-cy,e.clientX-cx); base=it.ang||0;
+      grp=selList().map(function(o){ return {it:o,a:o.ang||0,x:o.x,y:o.y} });
+      on=true; try{ z.setPointerCapture(e.pointerId) }catch(err){}
+      e.preventDefault(); e.stopPropagation();
+    });
+    z.addEventListener('pointermove',function(e){
+      if(!on) return;
+      var t=normAng(base+(Math.atan2(e.clientY-cy,e.clientX-cx)-a0)*180/Math.PI);
+      if(e.shiftKey) t=normAng(Math.round(t/15)*15);
+      else if(!e.altKey) [0,90,180,270,360].forEach(function(q){ if(Math.abs(t-q)<=3) t=q%360 });
+      grp.forEach(function(g){
+        g.it.ang=normAng(g.a+t-base); g.it.x=g.x; g.it.y=g.y;
+        clampItem(g.it); renderItemAll(g.it);
+      });
+      syncFree(); say(t+'°');
+    });
+    function end(e){ if(!on) return; on=false; try{ z.releasePointerCapture(e.pointerId) }catch(err){} }
+    z.addEventListener('pointerup',end);
+    z.addEventListener('pointercancel',end);
+  }
+
+  function buildFree(){
+    var pp=curPaper();
+    if(!FREE.sheets.length) FREE.sheets.push({items:[]});
+    if(cur>=FREE.sheets.length) cur=FREE.sheets.length-1;
+    if(cur<0) cur=0;
+    stack.innerHTML=''; sheetEls=[]; cardEls=[];
+    FREE.sheets.forEach(function(shd,s){
+      var sh=document.createElement('div');
+      sh.className='sheet'+(shd.items.length?'':' emptyfree blank');
+      sh.dataset.hint=T('freeSheetHint');
+      sh.style.width=pp.w+'mm'; sh.style.height=pp.h+'mm';
+      ['tl','tr','bl','br'].forEach(function(c){
+        var m=document.createElement('span'); m.className='cmark '+c; sh.appendChild(m) });
+      // ชั้นล่าง: ทั้งชิ้นแบบจาง (เห็นส่วนที่ล้นกระดาษและจับลากได้) · ชั้นบน: ตัดตรงขอบกระดาษ = สิ่งที่จะพิมพ์ออกมา
+      var under=document.createElement('div'); under.className='fl-under';
+      var clip=document.createElement('div'); clip.className='fl-clip';
+      var rotl=document.createElement('div'); rotl.className='fl-rot';
+      sh.appendChild(under); sh.appendChild(clip); sh.appendChild(rotl);
+      shd.items.forEach(function(it){
+        clampItem(it);
+        var rb=document.createElement('div'); rb.className='frbox'; rotl.appendChild(rb);
+        ['tl','tr','bl','br'].forEach(function(k){
+          var z=document.createElement('span'); z.className='frz '+k; rb.appendChild(z); attachRot(z,it,rb,s) });
+        [under,clip].forEach(function(layer){
+          var cd=document.createElement('div'); cd.className='card fitem'; cd._it=it; cd.dataset.sheet=s;
+          if(layer===clip) cd._rot=rb;
+          var im=document.createElement('img'); im.alt=''; cd.appendChild(im);
+          var h=document.createElement('span'); h.className='fh'; cd.appendChild(h);
+          ['t','b','l','r'].forEach(function(e){
+            var fe=document.createElement('span'); fe.className='fe fe-'+e; fe.dataset.e=e; cd.appendChild(fe) });
+          attachFree(cd,s); renderItem(cd);
+          layer.appendChild(cd); cardEls.push(cd);
+        });
+      });
+      // คลิกพื้นที่ว่างของแผ่น = เลือกแผ่นนี้ ยกเลิกการเลือกรูป และออกจากโหมดครอป
+      sh.addEventListener('pointerdown',function(e){
+        if(e.target!==sh && e.target!==under && e.target!==clip) return;
+        cur=s; fcrop=null; setSel(null); markPick(); showSheet(); syncEditor(); renderStrip();
+      });
+      stack.appendChild(sh); sheetEls.push(sh);
+    });
+    var pn=paperName(FREE.paper);
+    el('layoutinfo').textContent=T('freeInfo',pn,FREE.land,FREE.sheets[cur].items.length);
+    el('print').textContent=T('btnPrintFor',pn);
+    el('pagecss').textContent='@media print{@page{size:'+pp.w+'mm '+pp.h+'mm;margin:0}}';
+    applyToggles(); showSheet(); applyZoom();
+  }
+
+  function attachFree(cd,s){
+    var on=false, mode='', sx=0, sy=0, x0=0, y0=0, f0=null, odx=0, ody=0, rw=1, rh=1, grp=[], moved=false, edge='', cst=null;
+    // ดับเบิลคลิก = เข้า/ออกโหมดครอปของชิ้นนี้
+    cd.addEventListener('dblclick',function(e){
+      e.preventDefault(); e.stopPropagation();
+      setCrop(fcrop===cd._it ? null : cd._it);
+    });
+    cd.addEventListener('pointerdown',function(e){
+      var it=cd._it;
+      if(cur!==s) setSel(null);                           // กลุ่มที่เลือกต้องอยู่แผ่นเดียวกัน
+      cur=s;
+      if(fcrop && fcrop!==it){ fcrop=null; markPick() }   // คลิกชิ้นอื่น = ออกจากโหมดครอป
+      // โหมดครอป: ลากขอบ = ตัด/เปิดขอบรูป, ลากตัวรูป = เลื่อนรูปในกรอบ
+      if(fcrop===it){
+        edge=e.target.classList.contains('fe') ? e.target.dataset.e : '';
+        mode=edge ? 'crop' : 'pan';
+        checkpoint();
+        on=true; moved=false; try{ cd.setPointerCapture(e.pointerId) }catch(err){}
+        sx=e.clientX; sy=e.clientY; odx=it.c.dx; ody=it.c.dy;
+        cst={x:it.x,y:it.y,w:it.w,h:it.h,c:{w:it.c.w,h:it.c.h,rot:it.c.rot,scale:it.c.scale,dx:it.c.dx,dy:it.c.dy}};
+        rw=it.w*PXMM*zoomVal; rh=it.h*PXMM*zoomVal; grp=[{it:it}];
+        e.preventDefault(); e.stopPropagation(); return;
+      }
+      // Ctrl+คลิก = เลือกเพิ่ม/เอาออกจากกลุ่ม (ไม่ลาก)
+      if(e.ctrlKey||e.metaKey){
+        if(!fsel) setSel(it); else toggleSel(it);
+        markPick(); showSheet(); syncEditor(); renderStrip();
+        e.preventDefault(); e.stopPropagation(); return;
+      }
+      if(selList().indexOf(it)<0) setSel(it); else fsel=it;   // คลิกชิ้นในกลุ่ม = ลากทั้งกลุ่ม
+      markPick(); showSheet(); syncEditor(); renderStrip();
+      // มุมขวาล่าง = ปรับขนาด · Shift+ลาก หรือปุ่ม “เลื่อนรูปในกรอบ” = เลื่อนรูปข้างใน · ลากปกติ = ย้าย
+      mode=e.target.classList.contains('fh') ? 'resize' : (e.shiftKey||fpan) ? 'pan' : 'move';
+      checkpoint();                                      // ถ้าแค่คลิกไม่ได้ลาก จุดนี้จะถูกข้ามตอนกด Undo
+      on=true; moved=false; try{ cd.setPointerCapture(e.pointerId) }catch(err){}
+      sx=e.clientX; sy=e.clientY; x0=it.x; y0=it.y; f0=fp(it); odx=it.c.dx; ody=it.c.dy;
+      grp=selList().map(function(o){ return {it:o,x:o.x,y:o.y,w:o.w,h:o.h,b:bbox(o)} });
+      rw=it.w*PXMM*zoomVal; rh=it.h*PXMM*zoomVal;         // ขนาดกรอบบนจอ (ก่อนหมุน)
+      e.preventDefault(); e.stopPropagation();
+    });
+    cd.addEventListener('pointermove',function(e){
+      if(!on) return;
+      var it=cd._it, pp=curPaper(), k=1/(PXMM*zoomVal);   // px บนจอ → มม. บนกระดาษ
+      var dx=(e.clientX-sx)*k, dy=(e.clientY-sy)*k;
+      if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>2) moved=true;
+      // ทิศที่ลากบนจอ → ทิศในแกนของกรอบ (กรอบหมุนอยู่ it.ang องศา)
+      var t=(it.ang||0)*Math.PI/180, ct=Math.cos(t), st=Math.sin(t);
+      function local(ax,ay){ return {x:ax*ct+ay*st, y:-ax*st+ay*ct} }
+      if(mode==='pan'){
+        var lp=local(e.clientX-sx,e.clientY-sy);
+        it.c.dx=odx+lp.x/rw*100; it.c.dy=ody+lp.y/rh*100;
+        clamp(it.c,it.h/it.w); renderItemAll(it);
+        return;
+      }
+      if(mode==='crop'){
+        var lc=local(dx,dy);
+        cropEdge(it,cst,edge,(edge==='l'||edge==='r') ? lc.x : lc.y);
+        clampItem(it); renderItemAll(it); syncFree();
+        return;
+      }
+      if(mode==='move'){
+        // ดูดติดตามชิ้นที่จับ (ใช้กล่องที่ครอบกรอบหมุนแล้ว) แล้วขยับทั้งกลุ่มเท่ากัน ไม่ให้ชิ้นไหนหลุดกระดาษ
+        var b0=grp.filter(function(g){ return g.it===it })[0].b;
+        var nx=b0.x+dx, ny=b0.y+dy;
+        if(!e.altKey){ var sp=snapPos(it,nx,ny,{w:b0.w,h:b0.h}); nx=sp.x; ny=sp.y }
+        var mx=nx-b0.x, my=ny-b0.y;
+        grp.forEach(function(g){
+          var lm=limitMove(g.b,mx,my); mx=lm.x; my=lm.y;
+        });
+        grp.forEach(function(g){ g.it.x=g.x+mx; g.it.y=g.y+my });
+      } else {
+        // ย่อ/ขยายทั้งกลุ่มด้วย % เดียวกัน — กรอบตรงยึดมุมซ้ายบน, กรอบเอียงยึดจุดกึ่งกลาง
+        var ld=local(dx,dy), fa=f0.w/f0.h;                 // ใช้แกนที่ลากมากกว่า
+        var kk=Math.max(f0.w+ld.x,(f0.h+ld.y)*fa)/f0.w;
+        grp.forEach(function(g){
+          kk=Math.max(kk,5/Math.min(g.w,g.h));
+        });
+        grp.forEach(function(g){
+          g.it.w=g.w*kk; g.it.h=g.h*kk;
+          if(g.it.ang){ g.it.x=g.x+g.w/2-g.it.w/2; g.it.y=g.y+g.h/2-g.it.h/2 }
+        });
+        say(grp.length>1 ? T('groupScale',Math.round(kk*100)) : T('itemSize',r1(it.w),r1(it.h)));
+      }
+      grp.forEach(function(g){ clampItem(g.it) });
+      cardEls.forEach(function(c){ if(selList().indexOf(c._it)>=0) renderItem(c) });
+      syncFree();
+    });
+    function end(e){ if(!on) return; on=false;
+      try{cd.releasePointerCapture(e.pointerId)}catch(err){}
+      // คลิกเฉยๆ (ไม่ได้ลาก) บนชิ้นในกลุ่ม = เลือกเฉพาะชิ้นนั้น
+      if(!moved && mode==='move' && selList().length>1){ setSel(cd._it); markPick(); renderStrip() }
+      applyToggles(); syncEditor(); }
+    cd.addEventListener('pointerup',end);
+    cd.addEventListener('pointercancel',end);
+  }
+
+  function syncFree(){
+    if(MODE!=='free') return;
+    var it=fsel;
+    el('fhint').hidden=!!it; el('feditor').hidden=!it; bgBtn();
+    if(!it){ el('fselname').textContent=''; return }
+    var p=photoById(it.pid), idx=photos.indexOf(p), L=selList();
+    var nm=p ? (p.name.length>18?p.name.slice(0,16)+'…':p.name) : '';
+    el('fselname').textContent = L.length>1 ? T('multiLabel',L.length) : T('itemLabel',idx+1,nm);
+    var f=fp(it), pp=curPaper();
+    [['fw',f.w],['fhgt',f.h],['fx',it.x],['fy',it.y]].forEach(function(a){
+      if(document.activeElement!==el(a[0])) el(a[0]).value=r1(a[1]) });
+    el('fedge').hidden = !L.some(function(o){ var b=bbox(o);
+      return b.x<MINM-0.05 || b.y<MINM-0.05 || b.x+b.w>pp.w-MINM+0.05 || b.y+b.h>pp.h-MINM+0.05 });
+    var a=it.ang||0;
+    if(document.activeElement!==el('fang')) el('fang').value=a;
+    el('fangv').textContent=a+'°';
+  }
+  // แก้ทุกชิ้นที่เลือกพร้อมกัน
+  function freeEdit(fn,tag){
+    var L=selList(); if(!L.length) return;
+    checkpoint(tag);
+    L.forEach(function(it){ fn(it); clampItem(it) });
+    buildFree(); renderStrip(); syncEditor();
+  }
+  // ขยับทั้งกลุ่มเท่ากัน (ช่อง X/Y และปุ่มลูกศร) — ไม่ให้ชิ้นไหนหลุดกระดาษ
+  function moveGroup(mx,my,tag){
+    var L=selList(), pp=curPaper(); if(!L.length) return;
+    L.forEach(function(o){ var b=bbox(o);
+      var lm=limitMove(b,mx,my); mx=lm.x; my=lm.y;
+    });
+    freeEdit(function(it){ it.x+=mx; it.y+=my },tag);
+  }
+  function numVal(id){ var v=parseFloat(el(id).value); return isFinite(v)?v:null }
+  // พิมพ์กว้าง/สูง แยกกันได้ — กรอบเปลี่ยนทรง รูปข้างในจัดตามค่าครอป (เต็มกรอบ/เห็นทั้งรูป)
+  el('fw').addEventListener('change',function(){ var v=numVal('fw'); if(v>0) freeEdit(function(it){ it.w=v }) });
+  el('fhgt').addEventListener('change',function(){ var v=numVal('fhgt'); if(v>0) freeEdit(function(it){ it.h=v }) });
+  // X/Y = ตำแหน่งของชิ้นหลัก ชิ้นอื่นในกลุ่มขยับตามเท่ากัน
+  el('fx').addEventListener('change',function(){ var v=numVal('fx'); if(v!==null&&fsel) moveGroup(v-fsel.x,0) });
+  el('fy').addEventListener('change',function(){ var v=numVal('fy'); if(v!==null&&fsel) moveGroup(0,v-fsel.y) });
+  el('fpreset').addEventListener('change',function(){
+    var k=el('fpreset').value; el('fpreset').value='';
+    if(!k) return;
+    freeEdit(function(it){
+      var pp=curPaper();
+      if(k==='page'){                                    // เต็มพื้นที่พิมพ์ของแผ่น
+        it.x=MINM; it.y=MINM; it.w=pp.w-2*MINM; it.h=pp.h-2*MINM; return;
+      }
+      // ขนาดสำเร็จเป๊ะ — วางแนวเดียวกับกรอบเดิม (กรอบนอน → ขนาดแนวนอน)
+      var z=SIZES[k], land=it.w>it.h, a=Math.max(z.w,z.h), b=Math.min(z.w,z.h);
+      it.w=land?a:b; it.h=land?b:a;
+    });
+  });
+  // หมุนกรอบ (พร้อมรูปข้างใน) รอบจุดกึ่งกลาง 0–359° — ปุ่มทีละ 90°, สไลเดอร์, รีเซ็ต
+  function normAng(a){ a=Math.round(a)%360; return a<0?a+360:a }
+  function rotItem(d){ freeEdit(function(it){ it.ang=normAng((it.ang||0)+d) }) }
+  el('fRotL').addEventListener('click',function(){ rotItem(-90) });
+  el('fRotR').addEventListener('click',function(){ rotItem(90) });
+  el('fRotReset').addEventListener('click',function(){ freeEdit(function(it){ it.ang=0 }) });
+  // ลากสไลเดอร์: อัปเดตเฉพาะชิ้นที่เลือก (ลื่นกว่าสร้างแผ่นใหม่ทั้งหมด) และนับเป็น Undo ครั้งเดียว
+  el('fang').addEventListener('input',function(){
+    var L=selList(); if(!L.length) return;
+    checkpoint('fang');
+    var v=normAng(parseInt(el('fang').value,10)||0);
+    L.forEach(function(it){ it.ang=v; clampItem(it) });
+    renderFreeSel(); syncFree();
+  });
+  el('fang').addEventListener('change',function(){ applyToggles() });
+  el('fang').addEventListener('dblclick',function(){ freeEdit(function(it){ it.ang=0 }) });
+  el('fPan').addEventListener('click',function(){
+    fpan=!fpan; el('fPan').classList.toggle('on',fpan); document.body.classList.toggle('fpan',fpan);
+  });
+  // ทำสำเนาทุกชิ้นที่เลือก — สำเนาแต่ละชิ้นหาที่ว่างเอง แล้วกลายเป็นกลุ่มที่เลือกแทน
+  el('fDup').addEventListener('click',function(){
+    var L=selList(); if(!L.length) return;
+    checkpoint();
+    var sh=FREE.sheets[cur], copies=[], full=false;
+    L.forEach(function(o){
+      var c=copyItem(o); c.x+=5; c.y+=5;
+      if(!placeOn(sh.items,c)) full=true;
+      sh.items.push(c); copies.push(c);
+    });
+    if(full) say(T('noRoom'));
+    fsels=copies; fsel=copies[copies.length-1];
+    buildFree(); renderStrip(); syncEditor();
+  });
+  function delItem(){
+    var L=selList(); if(!L.length) return;
+    checkpoint();
+    if(L.indexOf(fcrop)>=0) fcrop=null;
+    FREE.sheets.forEach(function(sh){ sh.items=sh.items.filter(function(it){ return L.indexOf(it)<0 }) });
+    setSel(null); buildFree(); renderStrip(); syncEditor();
+  }
+  function selectAllSheet(){
+    var items=FREE.sheets[cur].items; if(!items.length) return;
+    fsels=items.slice(); fsel=items[items.length-1];
+    markPick(); syncEditor(); renderStrip();
+  }
+  el('fSelAll').addEventListener('click',selectAllSheet);
+  el('fDel').addEventListener('click',delItem);
+  el('fAddSheet').addEventListener('click',function(){
+    checkpoint();
+    FREE.sheets.push({items:[]}); cur=FREE.sheets.length-1; setSel(null);
+    buildFree(); renderStrip(); syncEditor(); scrollToCurrent();
+  });
+  el('fDelSheet').addEventListener('click',function(){
+    checkpoint();
+    if(FREE.sheets.length>1) FREE.sheets.splice(cur,1);
+    else FREE.sheets[0].items=[];
+    setSel(null); buildFree(); renderStrip(); syncEditor();
+  });
+  // ใส่ทุกรูป: วางต่อกันในที่ว่าง ถ้าแผ่นเต็มเปิดแผ่นใหม่ให้เอง
+  el('fAddAll').addEventListener('click',function(){
+    if(!photos.length){ say(T('needPhotosFirst')); return }
+    checkpoint();
+    photos.forEach(function(p){
+      var it=newItem(p.id);
+      if(!placeOn(FREE.sheets[cur].items,it)){
+        FREE.sheets.push({items:[]}); cur=FREE.sheets.length-1;
+        placeOn(FREE.sheets[cur].items,it);
+      }
+      FREE.sheets[cur].items.push(it); setSel(it);
+    });
+    buildFree(); renderStrip(); syncEditor();
+  });
+  ['fpaper','fori'].forEach(function(id){
+    el(id).addEventListener('change',function(){
+      FREE.paper=el('fpaper').value; FREE.land=el('fori').value==='l';
+      buildFree(); renderStrip(); syncEditor();
+    });
+  });
+  // ลูกศร = เลื่อน 0.5 มม. (Shift = 5 มม.), Delete = เอาออก
+  function freeKey(e){
+    if(MODE!=='free') return;
+    var tg=e.target&&e.target.tagName;
+    if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA') return;
+    // Ctrl+A = เลือกทุกรูปบนแผ่นนี้
+    if((e.ctrlKey||e.metaKey)&&(e.key==='a'||e.key==='A')){ e.preventDefault(); selectAllSheet(); return }
+    // Enter / Esc = จบโหมดครอป
+    if((e.key==='Enter'||e.key==='Escape') && fcrop){ e.preventDefault(); setCrop(null); return }
+    if(!fsel) return;
+    var st=e.shiftKey?5:0.5, mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+    if(mv){ e.preventDefault(); moveGroup(mv[0],mv[1],'nudge'); return }
+    if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); delItem() }
+  }
+  function setMode(m){
+    MODE=m; cur=0; fcrop=null;
+    document.body.classList.toggle('free',m==='free');
+    el('modeAuto').classList.toggle('on',m!=='free');
+    el('modeFree').classList.toggle('on',m==='free');
+    buildSheets(); renderStrip(); syncEditor();
+  }
+  el('modeAuto').addEventListener('click',function(){ setMode('auto') });
+  el('modeFree').addEventListener('click',function(){ setMode('free') });
+
+  // ---------- ลากไฟล์มาวาง ----------
+  function stop(e){e.preventDefault();e.stopPropagation()}
+  var dz=el('dz');
+  ['dragenter','dragover'].forEach(function(t){
+    dz.addEventListener(t,function(e){stop(e);dz.classList.add('over')}) });
+  dz.addEventListener('dragleave',function(e){stop(e);dz.classList.remove('over')});
+  dz.addEventListener('drop',function(e){stop(e);dz.classList.remove('over');
+    addFiles(e.dataTransfer.files)});
+  ['dragenter','dragover'].forEach(function(t){
+    window.addEventListener(t,function(e){e.preventDefault();document.body.classList.add('dragging')}) });
+  window.addEventListener('dragleave',function(e){
+    if(e.relatedTarget===null) document.body.classList.remove('dragging') });
+  window.addEventListener('dragover',function(e){ markDropSheet(e.clientX,e.clientY) });
+  window.addEventListener('drop',function(e){
+    e.preventDefault(); document.body.classList.remove('dragging'); markDropSheet();
+    if(!(e.dataTransfer&&e.dataTransfer.files.length)) return;
+    // โหมดวางอิสระ + ปล่อยบนแผ่น → เพิ่มรูปแล้ววางตรงจุดที่ปล่อยเลย
+    var at=MODE==='free' ? sheetPoint(e.clientX,e.clientY) : null;
+    if(at) addFiles(e.dataTransfer.files,function(added){
+      added.forEach(function(p,k){ placeAt(p.id,at,k) });
+      buildFree(); renderStrip(); syncEditor();
+    });
+    else addFiles(e.dataTransfer.files);
+  });
+  window.addEventListener('paste',function(e){
+    var it=(e.clipboardData&&e.clipboardData.items)||[], out=[];
+    for(var n=0;n<it.length;n++) if(it[n].type.indexOf('image')===0) out.push(it[n].getAsFile());
+    if(!out.length || bg) return;
+    // โหมดวางอิสระ: วางรูปที่คัดลอกมา (PNG พื้นใสก็ยังใส) ลงแผ่นปัจจุบันเลย
+    if(MODE==='free') addFiles(out,function(added){
+      added.forEach(function(p){ addItem(photos.indexOf(p)) });
+      say(T('pastedPlaced'));
+    });
+    else addFiles(out);
+  });
+
+  // ======================================================================
+  // ---------- ลบพื้นหลัง (โหมดวางอิสระ) ----------
+  // ทำงานในเบราว์เซอร์ทั้งหมด (รูปไม่ถูกส่งออกไปไหน) ด้วย @imgly/background-removal — โหลดเมื่อกดใช้ครั้งแรก
+  // ผลลัพธ์ = รูปใหม่ในแถบ (PNG พื้นใส) ที่จำรูปเดิมไว้ใน p.cut → เปิดแก้ส่วนที่เก็บ/ลบซ้ำได้
+  //   p.cut = {orig: รูปเดิม, auto: หน้ากากจากการลบอัตโนมัติ}  ·  หน้ากาก = ช่อง alpha (ทึบ = เก็บ)
+  // ======================================================================
+  var BG_LIB=null, BG_MAX=3000, BG_UNDO=12, bg=null, bgBusy=false;
+  function bgLib(){
+    if(!BG_LIB) BG_LIB=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm')
+      .catch(function(e){ BG_LIB=null; throw e });
+    return BG_LIB;
+  }
+  function mkCanvas(w,h){ var c=document.createElement('canvas'); c.width=w; c.height=h; return c }
+  function toBlobP(cv,type,q){ return new Promise(function(res){ cv.toBlob(res,type,q) }) }
+  // วาดรูปลง canvas แล้วเหลือแต่ช่อง alpha (สีดำล้วน → ไฟล์ PNG ของหน้ากากเล็ก)
+  function maskFrom(im,W,H){
+    var m=mkCanvas(W,H), c=m.getContext('2d');
+    c.drawImage(im,0,0,W,H);
+    c.globalCompositeOperation='source-in'; c.fillStyle='#000'; c.fillRect(0,0,W,H);
+    c.globalCompositeOperation='source-over';
+    return m;
+  }
+  // ชิ้นที่เลือกซึ่งยังไม่เคยลบพื้นหลัง (ใช้ตอนเลือกหลายรูป → ลบพร้อมกันทีเดียว)
+  function bgTodo(){ return selList().filter(function(it){ var p=photoById(it.pid); return p&&!p.cut }) }
+  function bgBtn(){
+    var p=fsel&&photoById(fsel.pid), many=selList().length>1;
+    el('fBg').disabled=bgBusy || (many && !bgTodo().length);
+    el('fBg').textContent = bgBusy ? T('bgBusyBtn') :
+      many ? T('btnBgMany',bgTodo().length) : T(p&&p.cut ? 'btnBgEdit' : 'btnBg');
+  }
+  // ลบพื้นหลังอัตโนมัติของรูป p → {W,H,orig,mask,auto,origSrc,name}  (note = ข้อความนำหน้าสถานะ เช่น "2/5 · ")
+  function bgAutoCut(p,note){
+    return loadImage(p.src).then(function(im){
+      var k=Math.min(1,BG_MAX/Math.max(p.w,p.h)), W=Math.round(p.w*k), H=Math.round(p.h*k);
+      var orig=mkCanvas(W,H); orig.getContext('2d').drawImage(im,0,0,W,H);
+      // โมเดลทำงานที่ 1024 px อยู่แล้ว → ส่งรูปย่อ (JPG พื้นขาว) ไปหาหน้ากาก แล้วใช้หน้ากากกับรูปเต็ม
+      var k2=Math.min(1,2048/Math.max(W,H)), sm=mkCanvas(Math.round(W*k2),Math.round(H*k2)), sc=sm.getContext('2d');
+      sc.fillStyle='#fff'; sc.fillRect(0,0,sm.width,sm.height); sc.drawImage(orig,0,0,sm.width,sm.height);
+      return Promise.all([bgLib(),toBlobP(sm,'image/jpeg',0.92)]).then(function(a){
+        return a[0].removeBackground(a[1],{progress:function(key,done,total){
+          if(/^fetch/.test(key)&&total) say((note||'')+T('bgFetch',Math.round(done/total*100)));
+          else say((note||'')+T('bgWorking'));
+        }});
+      }).then(function(blob){
+        var u=URL.createObjectURL(blob);
+        return loadImage(u).then(function(mi){
+          URL.revokeObjectURL(u);
+          var mask=maskFrom(mi,W,H), auto=mkCanvas(W,H); auto.getContext('2d').drawImage(mask,0,0);
+          return {W:W,H:H,orig:orig,mask:mask,auto:auto,
+                  origSrc:k===1 ? p.src : orig.toDataURL('image/jpeg',0.95), name:p.name};
+        });
+      });
+    });
+  }
+  function bgCutPhoto(o,url){                              // รูปพื้นใสรูปใหม่ ต่อท้ายแถบรูปภาพ
+    var np={id:++PID,name:o.name.replace(/\.[^.]+$/,'')+'-cut.png',src:url,w:o.W,h:o.H,
+            rot:0,scale:1,dx:0,dy:0,cut:{orig:o.origSrc,auto:o.auto.toDataURL('image/png')}};
+    photos.push(np); return np;
+  }
+  function bgFailed(err){
+    if(window.console) console.error(err);
+    bgBusy=false; bgBtn(); say(T('bgFail'));
+  }
+  function bgStart(){
+    var it=fsel, p=it&&photoById(it.pid);
+    if(!p||bgBusy||bg) return;
+    if(selList().length>1){ bgStartMany(); return }
+    if(p.cut){                                             // เคยลบแล้ว → เปิดแก้ต่อจากของเดิม
+      Promise.all([loadImage(p.cut.orig),loadImage(p.src),loadImage(p.cut.auto)]).then(function(a){
+        var orig=mkCanvas(p.w,p.h); orig.getContext('2d').drawImage(a[0],0,0,p.w,p.h);
+        bgOpen({W:p.w,H:p.h,orig:orig,mask:maskFrom(a[1],p.w,p.h),auto:maskFrom(a[2],p.w,p.h),p:p,it:it});
+      });
+      return;
+    }
+    bgBusy=true; bgBtn(); say(T('bgLoading'));
+    bgAutoCut(p).then(function(o){
+      bgBusy=false; bgBtn();
+      if(fsel!==it){ say(''); return }                     // เปลี่ยนไปเลือกรูปอื่นระหว่างรอ → ไม่เปิดหน้าต่าง
+      o.p=null; o.it=it; bgOpen(o);
+    }).catch(bgFailed);
+  }
+  // เลือกหลายรูป: ลบพื้นหลังอัตโนมัติทุกรูปที่เลือกแล้ววางแทนที่เดิมทันที (ไม่เปิดหน้าต่างแก้ทีละรูป)
+  // ทั้งหมดนับเป็นการแก้ครั้งเดียว (Undo ครั้งเดียวกลับเป็นรูปเดิมทุกชิ้น) · รูปไหนยังไม่เนียน เลือกรูปนั้นแล้วกดแก้ทีหลังได้
+  function bgStartMany(){
+    var items=bgTodo(), pids=[];
+    items.forEach(function(it){ if(pids.indexOf(it.pid)<0) pids.push(it.pid) });
+    if(!pids.length) return;
+    bgBusy=true; bgBtn(); say(T('bgLoading'));
+    var made={};                                           // pid รูปเดิม → {o, url}
+    (function step(i){
+      if(i>=pids.length) return Promise.resolve();
+      var p=photoById(pids[i]);
+      if(!p) return step(i+1);
+      return bgAutoCut(p,(i+1)+'/'+pids.length+' · ').then(function(o){
+        var out=mkCanvas(o.W,o.H), c=out.getContext('2d');
+        c.drawImage(o.orig,0,0); c.globalCompositeOperation='destination-in'; c.drawImage(o.mask,0,0);
+        made[pids[i]]={o:o,url:out.toDataURL('image/png')};
+        return step(i+1);
+      });
+    })(0).then(function(){
+      // ระหว่างรออาจมีการลบ/ย้อนกลับ → เปลี่ยนเฉพาะชิ้นที่ยังอยู่บนแผ่น
+      var live=[];
+      FREE.sheets.forEach(function(sh){ sh.items.forEach(function(it){
+        if(items.indexOf(it)>=0 && made[it.pid]) live.push(it) }) });
+      bgBusy=false;
+      if(!live.length){ bgBtn(); say(''); return }
+      checkpoint();
+      var np={};
+      live.forEach(function(it){
+        var m=made[it.pid], q=np[it.pid]||(np[it.pid]=bgCutPhoto(m.o,m.url));
+        it.pid=q.id; it.c.w=q.w; it.c.h=q.h;
+      });
+      buildFree(); renderStrip(); syncEditor(); say(T('bgManyDone',live.length));
+    }).catch(bgFailed);
+  }
+  function bgOpen(o){
+    bg=o; bg.undo=[]; bg.tool='keep'; bg.zoom=1;
+    bg.mc=bg.mask.getContext('2d');
+    var cv=el('bgCv'); cv.width=bg.W; cv.height=bg.H; bg.oc=cv.getContext('2d');
+    el('bgOrig').src=bg.orig.toDataURL('image/jpeg',0.8);
+    el('bgZoom').value=100; el('bgm').hidden=false;
+    bgTool('keep'); bgPaint(); bgLayout(); el('bgUndo').disabled=true;
+    say(T('bgHint'));
+  }
+  function bgClose(){ bg=null; el('bgm').hidden=true; el('bgCur').hidden=true; el('bgOrig').removeAttribute('src') }
+  // วาดผลลัพธ์ (รูปเดิม × หน้ากาก) เฉพาะบริเวณที่เปลี่ยน
+  function bgPaint(x,y,w,h){
+    var c=bg.oc;
+    if(x==null){ x=0; y=0; w=bg.W; h=bg.H }
+    x=Math.max(0,Math.floor(x)); y=Math.max(0,Math.floor(y));
+    w=Math.min(bg.W-x,Math.ceil(w)+1); h=Math.min(bg.H-y,Math.ceil(h)+1);
+    if(w<=0||h<=0) return;
+    c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip();
+    c.clearRect(x,y,w,h);
+    c.drawImage(bg.orig,x,y,w,h,x,y,w,h);
+    c.globalCompositeOperation='destination-in';
+    c.drawImage(bg.mask,x,y,w,h,x,y,w,h);
+    c.restore();
+  }
+  function bgLayout(ax,ay){                                // ax,ay = จุดบนจอที่ให้อยู่กับที่ตอนซูม
+    var v=el('bgView'), st=el('bgStage'), r0=st.getBoundingClientRect();
+    var fit=Math.min((v.clientWidth-20)/bg.W,(v.clientHeight-20)/bg.H);
+    var fx=ax==null?0.5:(ax-r0.left)/r0.width, fy=ay==null?0.5:(ay-r0.top)/r0.height;
+    st.style.width=(bg.W*fit*bg.zoom)+'px'; st.style.height=(bg.H*fit*bg.zoom)+'px';
+    var vr=v.getBoundingClientRect(), r1=st.getBoundingClientRect();
+    if(ax==null){ ax=vr.left+vr.width/2; ay=vr.top+vr.height/2 }
+    v.scrollLeft+=r1.left+fx*r1.width-ax; v.scrollTop+=r1.top+fy*r1.height-ay;
+  }
+  function bgTool(t){
+    bg.tool=t;
+    ['keep','erase','move'].forEach(function(k){
+      el('bg'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('on',k===t) });
+    el('bgCv').classList.toggle('move',t==='move');
+    if(t==='move') el('bgCur').hidden=true;
+  }
+  function bgSnap(){                                       // เก็บช่อง alpha ของหน้ากากไว้ย้อนกลับ
+    var d=bg.mc.getImageData(0,0,bg.W,bg.H).data, a=new Uint8Array(bg.W*bg.H);
+    for(var i=0,n=a.length;i<n;i++) a[i]=d[i*4+3];
+    bg.undo.push(a); if(bg.undo.length>BG_UNDO) bg.undo.shift();
+    el('bgUndo').disabled=false;
+  }
+  function bgUndo(){
+    if(!bg||!bg.undo.length) return;
+    var a=bg.undo.pop(), id=bg.mc.createImageData(bg.W,bg.H), d=id.data;
+    for(var i=0,n=a.length;i<n;i++) d[i*4+3]=a[i];
+    bg.mc.putImageData(id,0,0); bgPaint();
+    el('bgUndo').disabled=!bg.undo.length;
+  }
+  function bgStroke(x0,y0,x1,y1,r){
+    var m=bg.mc;
+    m.save();
+    m.globalCompositeOperation = bg.tool==='keep' ? 'source-over' : 'destination-out';
+    m.strokeStyle='#000'; m.fillStyle='#000'; m.lineCap='round'; m.lineJoin='round'; m.lineWidth=r*2;
+    m.beginPath(); m.moveTo(x0,y0); m.lineTo(x1,y1); m.stroke();
+    m.beginPath(); m.arc(x1,y1,r,0,Math.PI*2); m.fill();
+    m.restore();
+    bgPaint(Math.min(x0,x1)-r-2,Math.min(y0,y1)-r-2,Math.abs(x1-x0)+2*r+4,Math.abs(y1-y0)+2*r+4);
+  }
+  (function(){
+    var cv=el('bgCv'), view=el('bgView'), cur=el('bgCur'), on=false, lx=0, ly=0, px=0, py=0;
+    function pt(e){ var r=cv.getBoundingClientRect(), k=bg.W/r.width;
+      return {x:(e.clientX-r.left)*k, y:(e.clientY-r.top)*k, r:+el('bgSz').value/2*k} }
+    function showCur(e){
+      if(!bg||bg.tool==='move'||e.pointerType==='touch'&&!on){ cur.hidden=true; return }
+      var s=+el('bgSz').value;
+      cur.hidden=false; cur.style.width=cur.style.height=s+'px';
+      cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+    }
+    cv.addEventListener('pointerdown',function(e){
+      if(!bg||e.button>0) return;
+      on=true; try{ cv.setPointerCapture(e.pointerId) }catch(err){}
+      e.preventDefault();
+      if(bg.tool==='move'){ px=e.clientX; py=e.clientY; return }
+      bgSnap();
+      var p=pt(e); lx=p.x; ly=p.y; bgStroke(lx,ly,lx,ly,p.r); showCur(e);
+    });
+    cv.addEventListener('pointermove',function(e){
+      if(!bg) return;
+      showCur(e);
+      if(!on) return;
+      if(bg.tool==='move'){
+        view.scrollLeft-=e.clientX-px; view.scrollTop-=e.clientY-py; px=e.clientX; py=e.clientY; return;
+      }
+      var p=pt(e); bgStroke(lx,ly,p.x,p.y,p.r); lx=p.x; ly=p.y;
+    });
+    function up(e){ if(!on) return; on=false; try{ cv.releasePointerCapture(e.pointerId) }catch(err){}
+      if(e.pointerType==='touch') cur.hidden=true }
+    cv.addEventListener('pointerup',up);
+    cv.addEventListener('pointercancel',up);
+    cv.addEventListener('pointerleave',function(){ if(!on) cur.hidden=true });
+    view.addEventListener('wheel',function(e){
+      if(!bg) return;
+      e.preventDefault();
+      bg.zoom=Math.max(1,Math.min(8,bg.zoom*(e.deltaY<0?1.15:1/1.15)));
+      el('bgZoom').value=Math.round(bg.zoom*100); bgLayout(e.clientX,e.clientY); cur.hidden=true;
+    },{passive:false});
+    el('bgZoom').addEventListener('input',function(){ if(bg){ bg.zoom=el('bgZoom').value/100; bgLayout() } });
+    el('bgKeep').addEventListener('click',function(){ bgTool('keep') });
+    el('bgErase').addEventListener('click',function(){ bgTool('erase') });
+    el('bgMove').addEventListener('click',function(){ bgTool('move') });
+    el('bgGhost').addEventListener('change',function(){ el('bgOrig').classList.toggle('off',!el('bgGhost').checked) });
+    el('bgUndo').addEventListener('click',bgUndo);
+    el('bgAuto').addEventListener('click',function(){
+      bgSnap(); bg.mc.clearRect(0,0,bg.W,bg.H); bg.mc.drawImage(bg.auto,0,0); bgPaint() });
+    el('bgAll').addEventListener('click',function(){
+      bgSnap(); bg.mc.fillStyle='#000'; bg.mc.fillRect(0,0,bg.W,bg.H); bgPaint() });
+    el('bgCancel').addEventListener('click',function(){ bgClose(); say('') });
+    el('bgPng').addEventListener('click',function(){
+      var nm=(bg.p?bg.p.name:bg.name.replace(/\.[^.]+$/,'')+'-cut.png');
+      toBlobP(el('bgCv'),'image/png').then(function(b){
+        var a=document.createElement('a'), u=URL.createObjectURL(b);
+        a.href=u; a.download=nm; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(u) },4000);
+      });
+    });
+    el('bgDone').addEventListener('click',function(){
+      var url=el('bgCv').toDataURL('image/png'), it=bg.it;
+      if(bg.p) bg.p.src=url;                               // แก้รูปที่เคยลบแล้ว: ทุกชิ้นที่ใช้รูปนี้เปลี่ยนตาม
+      else {
+        // รูปใหม่ต่อท้ายแถบ รูปเดิมยังอยู่ · เฉพาะชิ้นที่เลือกเปลี่ยนไปใช้รูปพื้นใส (Undo ย้อนกลับเป็นรูปเดิมได้)
+        checkpoint();
+        var np=bgCutPhoto(bg,url);
+        it.pid=np.id; it.c.w=np.w; it.c.h=np.h;
+      }
+      bgClose(); buildFree(); renderStrip(); syncEditor(); say(T('bgPlaced'));
+    });
+    el('fBg').addEventListener('click',bgStart);
+    // ขณะเปิดหน้าต่างนี้ คีย์ลัดของหน้าหลัก (Delete, Ctrl+Z, ลูกศร…) ต้องไม่ทำงาน
+    window.addEventListener('keydown',function(e){
+      if(!bg) return;
+      e.stopImmediatePropagation();
+      if(e.key==='Escape'){ bgClose(); say('') }
+      else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){ e.preventDefault(); bgUndo() }
+    },true);
+    window.addEventListener('resize',function(){ if(bg) bgLayout() });
+  })();
+
+  // ---------- ลากเลื่อนรูปในกรอบ ----------
+  function attachDrag(cd){
+    var on=false,sx=0,sy=0,ox=0,oy=0,w=1,h=1,pi=-1,rot=cd.dataset.rot==='1',R=cd._pl,c=null;
+    cd.addEventListener('pointerdown',function(e){
+      pi=R.p; if(!photos[pi]) return;
+      c=cropOf(pi,R.k);
+      checkpoint();
+      if(sel!==pi||selK!==R.k){ sel=pi; selK=R.k; renderStrip(); syncEditor(); renderAllCards() }
+      var sIdx=+cd.dataset.sheet;
+      if(cur!==sIdx){ cur=sIdx; showSheet() }
+      on=true; try{ cd.setPointerCapture(e.pointerId) }catch(err){}
+      // การ์ดที่วางเอียง 90° กรอบบนจอสลับกว้าง/สูง
+      var r=cd.getBoundingClientRect(); w=rot?r.height:r.width; h=rot?r.width:r.height;
+      sx=e.clientX; sy=e.clientY; ox=c.dx; oy=c.dy;
+      e.preventDefault();
+    });
+    cd.addEventListener('pointermove',function(e){
+      if(!on) return;
+      var mx=e.clientX-sx, my=e.clientY-sy;
+      if(rot){ var t=mx; mx=my; my=-t }                // แปลงทิศลากบนจอเป็นทิศในการ์ด (หมุน 90° ตามเข็ม)
+      c.dx=ox+mx/w*100; c.dy=oy+my/h*100;
+      clamp(c,R.fh/R.fw); renderAllCards();
+    });
+    function end(e){ if(!on)return; on=false;
+      try{cd.releasePointerCapture(e.pointerId)}catch(err){} }
+    cd.addEventListener('pointerup',end);
+    cd.addEventListener('pointercancel',end);
+  }
+
+  // ---------- ซูมพรีวิว ----------
+  var zoomMode='fit', zoomVal=1;
+  var view=el('view'), sizer=el('sizer'), scaler=el('scaler');
+  function sheetPx(){ var pp=curPaper(); return {w:pp.w*PXMM, h:pp.h*PXMM} }
+
+  // ---------- ลากคลุมเลือกหลายรูป (โหมดวางอิสระ · เมาส์/ปากกา — นิ้วยังใช้เลื่อนหน้าจอตามเดิม) ----------
+  // เริ่มลากจากที่ว่าง (บนแผ่นหรือนอกแผ่น) → กรอบเส้นประ · รูปที่กรอบแตะถูกเลือกทั้งหมด
+  // กด Ctrl / Shift ค้าง = เพิ่มเข้ากลุ่มที่เลือกอยู่ · กลุ่มต้องอยู่แผ่นเดียวกัน → ใช้แผ่นที่กรอบคลุมมากที่สุด
+  (function(){
+    var box=document.createElement('div'); box.id='marq'; box.hidden=true; document.body.appendChild(box);
+    var on=false, moved=false, sx=0, sy=0, add=false, base=[], baseCur=0;
+    // จำกลุ่มเดิมไว้ก่อน เพราะคลิกที่ว่างของแผ่นจะล้างการเลือกทันที
+    view.addEventListener('pointerdown',function(){ base=selList().slice(); baseCur=cur },true);
+    view.addEventListener('pointerdown',function(e){
+      if(MODE!=='free'||e.pointerType==='touch'||e.button>0) return;
+      if(e.target.closest&&e.target.closest('.fitem')) return;
+      var vr=view.getBoundingClientRect();                // กดบนแถบเลื่อน = ไม่ใช่การลากคลุม
+      if(e.clientX-vr.left>view.clientWidth||e.clientY-vr.top>view.clientHeight) return;
+      on=true; moved=false; sx=e.clientX; sy=e.clientY; add=e.ctrlKey||e.metaKey||e.shiftKey;
+      try{ view.setPointerCapture(e.pointerId) }catch(err){}
+      e.preventDefault();
+    });
+    function pick(e){
+      var x0=Math.min(sx,e.clientX), y0=Math.min(sy,e.clientY), x1=Math.max(sx,e.clientX), y1=Math.max(sy,e.clientY);
+      box.style.left=x0+'px'; box.style.top=y0+'px'; box.style.width=(x1-x0)+'px'; box.style.height=(y1-y0)+'px';
+      var s=-1, best=0;
+      sheetEls.forEach(function(sh,i){
+        var r=sh.getBoundingClientRect();
+        var a=Math.max(0,Math.min(x1,r.right)-Math.max(x0,r.left))*Math.max(0,Math.min(y1,r.bottom)-Math.max(y0,r.top));
+        if(a>best){ best=a; s=i }
+      });
+      var hits=[];
+      if(s>=0) cardEls.forEach(function(cd){
+        if(+cd.dataset.sheet!==s||hits.indexOf(cd._it)>=0) return;
+        var r=cd.getBoundingClientRect();
+        if(r.left<x1&&r.right>x0&&r.top<y1&&r.bottom>y0) hits.push(cd._it);
+      });
+      var keep=(add&&(s<0||s===baseCur)) ? base.filter(function(it){ return hits.indexOf(it)<0 }) : [];
+      fsels=keep.concat(hits); fsel=fsels[fsels.length-1]||null;
+      if(s>=0) cur=s;
+      markPick();
+    }
+    view.addEventListener('pointermove',function(e){
+      if(!on) return;
+      if(!moved){
+        if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)<5) return;
+        moved=true; fcrop=null; box.hidden=false;
+      }
+      pick(e);
+    });
+    function end(e){
+      if(!on) return; on=false;
+      try{ view.releasePointerCapture(e.pointerId) }catch(err){}
+      box.hidden=true;
+      if(!moved) return;
+      showSheet(); syncEditor(); renderStrip();
+      if(fsels.length>1) say(T('multiLabel',fsels.length));
+    }
+    view.addEventListener('pointerup',end);
+    view.addEventListener('pointercancel',end);
+  })();
+  function fitZoom(){
+    var s=sheetPx();
+    var pad=parseFloat(getComputedStyle(view).paddingLeft)*2 || 28;
+    var aw=view.clientWidth-pad, ah=view.clientHeight-pad;
+    if(aw<=0||ah<=0) return 1;
+    return Math.max(0.05, Math.min(aw/s.w, ah/s.h));
+  }
+  function applyZoom(){
+    var s=sheetPx();
+    if(zoomMode==='fit') zoomVal=fitZoom();
+    zoomVal=Math.max(0.05,Math.min(4,zoomVal));
+    scaler.style.transform='scale('+zoomVal+')';
+    scaler.style.setProperty('--z',zoomVal);           // ให้จุดลากปรับขนาดในโหมดวางอิสระคงขนาดบนจอ
+    // ให้ #stack กว้างเท่าพื้นที่ที่มองเห็นจริง (หลังคูณ zoom แล้ว) เพื่อให้ตอนย่อจอ
+    // แผ่นพรีวิวไหลจัดเป็นตารางเต็มพื้นที่ได้เอง แทนที่จะเรียงเป็นแถวเดียวยาวๆ
+    var pad=parseFloat(getComputedStyle(view).paddingLeft)*2||28;
+    var availW=Math.max(s.w*zoomVal, view.clientWidth-pad);
+    stack.style.width=Math.round(availW/zoomVal)+'px';
+    var totalH=stack.offsetHeight||s.h;
+    sizer.style.width=Math.round(availW)+'px';
+    sizer.style.height=Math.round(totalH*zoomVal)+'px';
+    var free=view.clientHeight-parseFloat(getComputedStyle(view).paddingTop)*2-totalH*zoomVal;
+    sizer.style.marginTop=(free>0? Math.round(free/2) : 0)+'px';
+    el('zlabel').textContent=Math.round(zoomVal*100)+'%';
+  }
+  function setZoom(v){ zoomMode='manual'; zoomVal=v; applyZoom() }
+  el('zin').addEventListener('click',function(){ setZoom(zoomVal*1.25) });
+  el('zout').addEventListener('click',function(){ setZoom(zoomVal/1.25) });
+  el('zfit').addEventListener('click',function(){ zoomMode='fit'; applyZoom() });
+
+  // ---------- แถบเครื่องมือ: ซ่อน / ปรับความกว้าง ----------
+  var app=el('app');
+  function toggleSide(){
+    app.classList.toggle('collapsed');
+    setTimeout(applyZoom,240);
+  }
+  el('toggle').addEventListener('click',toggleSide);
+  el('closeside').addEventListener('click',function(){ if(!app.classList.contains('collapsed')) toggleSide() });
+  el('backdrop').addEventListener('click',function(){ if(!app.classList.contains('collapsed')) toggleSide() });
+
+  var grip=el('grip'), gripOn=false;
+  grip.addEventListener('pointerdown',function(e){
+    gripOn=true; grip.classList.add('on'); grip.setPointerCapture(e.pointerId); e.preventDefault() });
+  grip.addEventListener('pointermove',function(e){
+    if(!gripOn) return;
+    var w=Math.max(260, Math.min(window.innerWidth-320, e.clientX));
+    document.documentElement.style.setProperty('--sw', w+'px');
+    applyZoom();
+  });
+  ['pointerup','pointercancel'].forEach(function(t){
+    grip.addEventListener(t,function(e){ gripOn=false; grip.classList.remove('on');
+      try{grip.releasePointerCapture(e.pointerId)}catch(err){} }) });
+  grip.addEventListener('dblclick',function(){
+    document.documentElement.style.setProperty('--sw','380px'); applyZoom() });
+
+  // ---------- ธีมสว่าง/มืด ----------
+  var THEME_KEY='cardtool-theme';
+  function currentTheme(){
+    var t=document.documentElement.getAttribute('data-theme');
+    if(t) return t;
+    return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  }
+  var ICON_MOON='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  var ICON_SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  function updateThemeIcon(){
+    el('themeIcon').innerHTML = currentTheme()==='dark' ? ICON_MOON : ICON_SUN;
+  }
+  function setTheme(t){
+    document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+    updateThemeIcon();
+  }
+  el('themeToggle').addEventListener('click',function(){
+    setTheme(currentTheme()==='dark'?'light':'dark');
+  });
+  if(window.matchMedia){
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){
+      if(!document.documentElement.getAttribute('data-theme')) updateThemeIcon();
+    });
+  }
+  updateThemeIcon();
+
+  // ---------- วาดแผ่นลง canvas ----------
+  // fmt: 'jpg' (ค่าเริ่มต้น, พื้นขาวเสมอ) หรือ 'png' (พื้นใสถ้าติ๊ก “พื้นหลังโปร่งใส”)
+  function drawSheet(s,dpi,fmt){
+    var png=fmt==='png';
+    var free=MODE==='free';
+    var pp=curPaper(), PPMM=dpi/25.4;
+    var W=Math.round(pp.w*PPMM), H=Math.round(pp.h*PPMM);
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var ctx=cv.getContext('2d');
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    if(!(png && el('transp').checked)){ ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H) }
+    var round=el('round').checked, mk=el('marks').checked, cn=el('corners').checked;
+    if(free){ if(freeCornersHit(s)) cn=false }
+    else {
+      if(LAY.bleed){ mk=false; cn=false }
+      if(LAY.noCorners) cn=false;
+    }
+    var rad=round?3.18*PPMM:0;
+
+    function rrect(c,x,y,w,h,r){
+      if(!r){ c.beginPath(); c.rect(x,y,w,h); return }
+      c.beginPath(); c.moveTo(x+r,y);
+      c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+      c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+    }
+
+    var jobs=[];
+    // โหมดอัตโนมัติ: แต่ละตำแหน่งมีขนาดกรอบของตัวเอง (ชุดรูปติดบัตรมีหลายขนาดในแผ่นเดียว)
+    if(!free) (PLACE[s]||[]).forEach(function(R){
+      if(R.p==null) return;
+      var cw=R.fw*PPMM, ch=R.fh*PPMM, hr=R.fh/R.fw;
+      // ย้ายจุดเริ่มไปที่มุมซ้ายบนของการ์ด (การ์ดวางเอียง: หมุน 90° แบบเดียวกับพรีวิว) แล้ววาดในพิกัดของการ์ด
+      function place(){
+        ctx.translate(R.x*PPMM,R.y*PPMM);
+        if(R.rot){ ctx.translate(ch,0); ctx.rotate(Math.PI/2) }
+      }
+      (function(){
+        var ph=photos[R.p], c=cropOf(R.p,R.k);
+        jobs.push(loadImage(ph.src).then(function(im){
+          ctx.save(); place(); rrect(ctx,0,0,cw,ch,rad); ctx.clip();
+          var E=elemD(c,hr);
+          ctx.translate(cw/2+(c.dx/100)*cw, ch/2+(c.dy/100)*ch);
+          ctx.rotate(c.rot*Math.PI/180);
+          ctx.scale(c.scale,c.scale);
+          ctx.drawImage(im,-E.w*cw/2,-E.h*cw/2,E.w*cw,E.h*cw);
+          ctx.restore();
+        }));
+        if(mk) jobs.push(Promise.resolve().then(function(){
+          var o=0.5*PPMM; ctx.save(); place(); ctx.strokeStyle='#B5356B';
+          ctx.lineWidth=Math.max(1,0.2*PPMM); ctx.setLineDash([2.2*PPMM,1.6*PPMM]);
+          rrect(ctx,-o,-o,cw+2*o,ch+2*o,rad?rad+o:0); ctx.stroke(); ctx.restore();
+        }));
+      })();
+    });
+
+    // โหมดวางอิสระ: กรอบขนาดของแต่ละชิ้น รูปข้างในครอปตามค่าของชิ้นนั้น (เหมือนโหมดอัตโนมัติ)
+    if(free) FREE.sheets[s].items.forEach(function(it){
+      var ph=photoById(it.pid); if(!ph) return;
+      var c=it.c, w=it.w*PPMM, h=it.h*PPMM, x=-w/2, y=-h/2;
+      // ย้ายจุดเริ่มไปกลางกรอบแล้วหมุนตาม it.ang — วาดกรอบในพิกัดที่หมุนแล้ว (เส้นตัดเอียงตามกรอบ)
+      function place(){
+        ctx.translate((it.x+it.w/2)*PPMM,(it.y+it.h/2)*PPMM);
+        if(it.ang) ctx.rotate(it.ang*Math.PI/180);
+      }
+      jobs.push(loadImage(ph.src).then(function(im){
+        ctx.save(); place(); rrect(ctx,x,y,w,h,rad); ctx.clip();
+        var E=elemD(c,it.h/it.w);
+        ctx.translate((c.dx/100)*w,(c.dy/100)*h);
+        ctx.rotate(c.rot*Math.PI/180);
+        ctx.scale(c.scale,c.scale);
+        ctx.drawImage(im,-E.w*w/2,-E.h*w/2,E.w*w,E.h*w);
+        ctx.restore();
+      }));
+      if(mk) jobs.push(Promise.resolve().then(function(){
+        var o=0.5*PPMM; ctx.save(); place(); ctx.strokeStyle='#B5356B';
+        ctx.lineWidth=Math.max(1,0.2*PPMM); ctx.setLineDash([2.2*PPMM,1.6*PPMM]);
+        rrect(ctx,x-o,y-o,w+2*o,h+2*o,rad?rad+o:0); ctx.stroke(); ctx.restore();
+      }));
+    });
+
+    return Promise.all(jobs).then(function(){
+      if(cn){
+        var m=2*PPMM,L=6*PPMM; ctx.save(); ctx.strokeStyle='#B5356B';
+        ctx.lineWidth=Math.max(1,0.25*PPMM); ctx.setLineDash([]); ctx.beginPath();
+        ctx.moveTo(m,m+L);ctx.lineTo(m,m);ctx.lineTo(m+L,m);
+        ctx.moveTo(W-m-L,m);ctx.lineTo(W-m,m);ctx.lineTo(W-m,m+L);
+        ctx.moveTo(m,H-m-L);ctx.lineTo(m,H-m);ctx.lineTo(m+L,H-m);
+        ctx.moveTo(W-m-L,H-m);ctx.lineTo(W-m,H-m);ctx.lineTo(W-m,H-m-L);
+        ctx.stroke(); ctx.restore();
+      }
+      return new Promise(function(res){ png ? cv.toBlob(res,'image/png') : cv.toBlob(res,'image/jpeg',JPEG_Q) })
+        .then(function(b){ return b.arrayBuffer().then(function(ab){
+          return {bytes:new Uint8Array(ab), w:W, h:H}; }) });
+    });
+  }
+  function allSheets(dpi,onStep,fmt){
+    // โหมดวางอิสระ: ข้ามแผ่นที่ยังว่าง
+    var idx=[];
+    for(var s=0;s<nSheets();s++) if(MODE!=='free'||FREE.sheets[s].items.length) idx.push(s);
+    var out=[], N=idx.length;
+    return (function step(i){
+      if(i>=N) return Promise.resolve(out);
+      if(onStep) onStep(i+1,N);
+      return drawSheet(idx[i],dpi,fmt).then(function(r){ out.push(r); return step(i+1) });
+    })(0);
+  }
+
+  // ---------- PDF ----------
+  function latin1(s){ var a=new Uint8Array(s.length);
+    for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i)&0xFF; return a }
+  function buildPDF(pages){
+    var pp=curPaper();
+    var PW=Math.round(pp.w*72/25.4*100)/100, PH=Math.round(pp.h*72/25.4*100)/100;
+    var parts=[], pos=0, off={};
+    function put(u8){ parts.push(u8); pos+=u8.length }
+    function puts(s){ put(latin1(s)) }
+    function obj(n,body){ off[n]=pos; puts(n+' 0 obj\n'+body+'\nendobj\n') }
+    puts('%PDF-1.4\n%âãÏÓ\n');
+    var N=pages.length, kids=[];
+    for(var i=0;i<N;i++) kids.push((3+i*3)+' 0 R');
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+N+' >>');
+    for(i=0;i<N;i++){
+      var pg=3+i*3, cn=4+i*3, img=5+i*3, p=pages[i];
+      obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] '+
+             '/Resources << /XObject << /Im0 '+img+' 0 R >> >> /Contents '+cn+' 0 R >>');
+      var content='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+      obj(cn,'<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
+      off[img]=pos;
+      puts(img+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+
+           ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+
+           p.bytes.length+' >>\nstream\n');
+      put(p.bytes); puts('\nendstream\nendobj\n');
+    }
+    var M=2+N*3, xref=pos;
+    var x='xref\n0 '+(M+1)+'\n0000000000 65535 f \n';
+    for(var n=1;n<=M;n++) x+=('0000000000'+off[n]).slice(-10)+' 00000 n \n';
+    puts(x);
+    puts('trailer\n<< /Size '+(M+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+    var total=parts.reduce(function(a,b){return a+b.length},0);
+    var all=new Uint8Array(total), k=0;
+    parts.forEach(function(u){ all.set(u,k); k+=u.length });
+    return new Blob([all],{type:'application/pdf'});
+  }
+
+  // ---------- ZIP ----------
+  var CRCT=(function(){ var t=new Uint32Array(256);
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0 }
+    return t })();
+  function crc32(u8){ var c=0xFFFFFFFF;
+    for(var i=0;i<u8.length;i++) c=CRCT[(c^u8[i])&0xFF]^(c>>>8);
+    return (c^0xFFFFFFFF)>>>0 }
+  var DOS_D=((2024-1980)<<9)|(1<<5)|1, DOS_T=0;
+  function buildZIP(files){
+    var parts=[], pos=0, cd=[];
+    function put(u8){ parts.push(u8); pos+=u8.length }
+    function n16(v){ return new Uint8Array([v&255,(v>>8)&255]) }
+    function n32(v){ return new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]) }
+    files.forEach(function(f){
+      var name=latin1(f.name), crc=crc32(f.bytes), off=pos;
+      put(n32(0x04034b50)); put(n16(20)); put(n16(0)); put(n16(0));
+      put(n16(DOS_T)); put(n16(DOS_D));
+      put(n32(crc)); put(n32(f.bytes.length)); put(n32(f.bytes.length));
+      put(n16(name.length)); put(n16(0)); put(name); put(f.bytes);
+      cd.push({name:name,crc:crc,size:f.bytes.length,off:off});
+    });
+    var cdStart=pos;
+    cd.forEach(function(e){
+      put(n32(0x02014b50)); put(n16(20)); put(n16(20)); put(n16(0)); put(n16(0));
+      put(n16(DOS_T)); put(n16(DOS_D));
+      put(n32(e.crc)); put(n32(e.size)); put(n32(e.size));
+      put(n16(e.name.length)); put(n16(0)); put(n16(0)); put(n16(0)); put(n16(0));
+      put(n32(0)); put(n32(e.off)); put(e.name);
+    });
+    var cdSize=pos-cdStart;
+    put(n32(0x06054b50)); put(n16(0)); put(n16(0));
+    put(n16(cd.length)); put(n16(cd.length));
+    put(n32(cdSize)); put(n32(cdStart)); put(n16(0));
+    var total=parts.reduce(function(a,b){return a+b.length},0);
+    var all=new Uint8Array(total), k=0;
+    parts.forEach(function(u){ all.set(u,k); k+=u.length });
+    return new Blob([all],{type:'application/zip'});
+  }
+
+  // ---------- บันทึก ----------
+  var cd_=null;
+  if(window.claude&&window.claude.use){
+    window.claude.use('downloads').then(function(d){cd_=d}).catch(function(){});
+  }
+  function saveBlob(blob,name){
+    if(cd_) return cd_.save({filename:name,data:blob});
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; document.body.appendChild(a); a.click();
+    document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url)},60000);
+    return Promise.resolve();
+  }
+  function guard(onlyCur){
+    if(!photos.length){ say(T('needPhotosFirst')); return false }
+    if(MODE==='free'){
+      var has=onlyCur ? FREE.sheets[cur].items.length>0
+                      : FREE.sheets.some(function(sh){ return sh.items.length>0 });
+      if(!has){ say(T('needItemsFirst')); return false }
+    }
+    return true;
+  }
+  function busy(on){ ['saveJpgAll','saveJpgOne','savePngAll','savePngOne','savePdf','print','printDirect'].forEach(function(id){ el(id).disabled=on }) }
+  function pad(n){ return (n<10?'0':'')+n }
+  function dpi(){ return parseInt(el('dpi').value,10) }
+  function base(){
+    if(MODE==='free') return 'free-'+PAPERS[FREE.paper].tag+(FREE.land?'L':'P')+'-'+dpi()+'dpi';
+    return S().tag+'-'+P().tag+'-'+dpi()+'dpi';
+  }
+
+  // ---------- PNG (พื้นใสได้) ----------
+  el('savePngOne').addEventListener('click',function(){
+    if(!guard(true)) return; busy(true); say(T('creatingFile'));
+    drawSheet(cur,dpi(),'png').then(function(r){
+      return saveBlob(new Blob([r.bytes],{type:'image/png'}), base()+'-'+pad(cur+1)+'.png');
+    }).then(function(){ say(T('savedSheetPng',cur+1)) })
+      .catch(function(e){ say(e&&e.code==='declined'?T('cancelledSave'):T('saveFailed')) })
+      .then(function(){ busy(false) });
+  });
+  el('savePngAll').addEventListener('click',function(){
+    if(!guard()) return; busy(true);
+    allSheets(dpi(),function(i,n){ say(T('creatingSheet',i,n)) },'png').then(function(rs){
+      if(rs.length===1) return saveBlob(new Blob([rs[0].bytes],{type:'image/png'}), base()+'.png')
+        .then(function(){ say(T('savedPng',rs[0].w,rs[0].h)) });
+      var zip=buildZIP(rs.map(function(r,i){ return {name:base()+'-'+pad(i+1)+'.png', bytes:r.bytes} }));
+      return saveBlob(zip, base()+'-png.zip')
+        .then(function(){ say(T('savedZipPng',rs.length)) });
+    }).catch(function(e){ say(e&&e.code==='declined'?T('cancelledSave'):T('saveFailed')) })
+      .then(function(){ busy(false) });
+  });
+
+  el('saveJpgOne').addEventListener('click',function(){
+    if(!guard(true)) return; busy(true); say(T('creatingFile'));
+    drawSheet(cur,dpi()).then(function(r){
+      return saveBlob(new Blob([r.bytes],{type:'image/jpeg'}), base()+'-'+pad(cur+1)+'.jpg');
+    }).then(function(){ say(T('savedSheet',cur+1)) })
+      .catch(function(e){ say(e&&e.code==='declined'?T('cancelledSave'):T('saveFailed')) })
+      .then(function(){ busy(false) });
+  });
+  el('saveJpgAll').addEventListener('click',function(){
+    if(!guard()) return; busy(true);
+    allSheets(dpi(),function(i,n){ say(T('creatingSheet',i,n)) }).then(function(rs){
+      if(rs.length===1) return saveBlob(new Blob([rs[0].bytes],{type:'image/jpeg'}), base()+'.jpg')
+        .then(function(){ say(T('savedJpg',rs[0].w,rs[0].h)) });
+      var zip=buildZIP(rs.map(function(r,i){ return {name:base()+'-'+pad(i+1)+'.jpg', bytes:r.bytes} }));
+      return saveBlob(zip, base()+'.zip')
+        .then(function(){ say(T('savedZip',rs.length)) });
+    }).catch(function(e){ say(e&&e.code==='declined'?T('cancelledSave'):T('saveFailed')) })
+      .then(function(){ busy(false) });
+  });
+  el('savePdf').addEventListener('click',function(){
+    if(!guard()) return; busy(true);
+    allSheets(dpi(),function(i,n){ say(T('creatingSheet',i,n)) }).then(function(rs){
+      say(T('mergingPdf'));
+      return saveBlob(buildPDF(rs), base()+'.pdf')
+        .then(function(){ say(T('savedPdf',rs.length,paperName(el('paper').value))) });
+    }).catch(function(e){ say(e&&e.code==='declined'?T('cancelledSave'):T('pdfFailed')) })
+      .then(function(){ busy(false) });
+  });
+  // ---------- พิมพ์: เตือนเลือกกระดาษก่อน ----------
+  // หน้าเว็บบังคับให้เครื่องพิมพ์เลือกกระดาษเองไม่ได้ จึงบอกขนาดให้ชัดก่อนเปิดหน้าต่างพิมพ์
+  var pd=el('printdlg');
+  function openPrintDlg(){
+    if(!guard()) return;
+    var free=MODE==='free';
+    var a4=free ? FREE.paper==='a4' : el('paper').value==='a4';
+    var land=free ? FREE.land : !a4;            // โหมดอัตโนมัติ: 4×6 แนวนอน, A4 แนวตั้งเสมอ
+    el('pdPaper').innerHTML=T('pdPaper', a4?'A4':'4×6 in', a4?T('pdPaperSubA4',land):T('pdPaperSub46',land));
+    el('pdSteps').innerHTML=T('pdSteps',!free&&LAY.bleed).map(function(s){ return '<li>'+s+'</li>' }).join('');
+    pd.hidden=false; el('pdPdf').focus();
+  }
+  function closePrintDlg(){ pd.hidden=true; el('print').focus() }
+  el('print').addEventListener('click',openPrintDlg);
+  // พิมพ์ปกติ: เปิดหน้าต่างพิมพ์ของเบราว์เซอร์ทันที ไม่ผ่านหน้าเตือน
+  el('printDirect').addEventListener('click',function(){ if(guard()) window.print() });
+  el('pdCancel').addEventListener('click',closePrintDlg);
+  pd.addEventListener('click',function(e){ if(e.target===pd) closePrintDlg() });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!pd.hidden){ closePrintDlg(); return }
+    // Ctrl+Z = ย้อนกลับ · Ctrl+Y / Ctrl+Shift+Z = ทำซ้ำ (ในช่องพิมพ์ ปล่อยให้เป็น undo ตัวอักษรของเบราว์เซอร์)
+    var tg=e.target&&e.target.tagName;
+    if((e.ctrlKey||e.metaKey) && pd.hidden && tg!=='INPUT' && tg!=='TEXTAREA'){
+      var k=(e.key||'').toLowerCase();
+      if(k==='z'&&!e.shiftKey){ e.preventDefault(); undo(); return }
+      if(k==='y'||(k==='z'&&e.shiftKey)){ e.preventDefault(); redo(); return }
+    }
+    freeKey(e);
+  });
+  el('pdBrowser').addEventListener('click',function(){ pd.hidden=true; window.print() });
+  el('pdPdf').addEventListener('click',function(){
+    pd.hidden=true;
+    // เปิดแท็บตอนคลิกทันที (ไม่งั้นโดนบล็อกป๊อปอัป) แล้วค่อยใส่ PDF หลังสร้างเสร็จ
+    var win=null; try{ win=window.open('','_blank') }catch(e){}
+    busy(true);
+    allSheets(dpi(),function(i,n){ say(T('creatingSheet',i,n)) }).then(function(rs){
+      say(T('mergingPdf'));
+      var blob=buildPDF(rs);
+      if(win){
+        win.location.href=URL.createObjectURL(blob);
+        say(T('openingPdf'));
+        return;
+      }
+      return saveBlob(blob, base()+'.pdf').then(function(){ say(T('popupBlocked')) });
+    }).catch(function(e){
+      if(win) try{win.close()}catch(err){}
+      say(e&&e.code==='declined'?T('cancelledSave'):T('pdfFailed'));
+    }).then(function(){ busy(false) });
+  });
+
+  el('langToggle').addEventListener('click',function(){ setLang(LANG==='th'?'en':'th') });
+
+  // ---------- ยอดเข้าชม (บริการนับฟรี abacus.jasoncameron.dev ไม่ต้องสมัคร) ----------
+  // นับ 1 ครั้งต่อเบราว์เซอร์ต่อวัน และนับเฉพาะหน้าเว็บจริงบน github.io (เปิดไฟล์ในเครื่อง/ทดสอบ = อ่านอย่างเดียว)
+  var VISITS=null;
+  function showVisits(){
+    if(VISITS==null) return;
+    el('visits').textContent=T('visits',VISITS.toLocaleString('en-US')); el('visits').hidden=false;
+  }
+  (function(){
+    var API='https://abacus.jasoncameron.dev/', NS='arliw317-cardtool-milky', KEY='visits', MARK='cardtool-visit-day';
+    var today=new Date().toISOString().slice(0,10), counted=false;
+    try{ counted=localStorage.getItem(MARK)===today }catch(e){}
+    var op=(/\.github\.io$/.test(location.hostname) && !counted) ? 'hit' : 'get';
+    if(!window.fetch) return;
+    fetch(API+op+'/'+NS+'/'+KEY).then(function(r){ return r.ok ? r.json() : null }).then(function(d){
+      if(!d || typeof d.value!=='number') return;
+      if(op==='hit') try{ localStorage.setItem(MARK,today) }catch(e){}
+      VISITS=d.value; showVisits();
+    }).catch(function(){});                             // บริการล่ม/ถูกบล็อก = ไม่แสดง ไม่กระทบการใช้งาน
+  })();
+
+  // ---------- เริ่มต้น ----------
+  function boot(){
+    measureMM();
+    applyLang();
+    buildSheets(); renderStrip(); syncEditor();
+    say(T('bootHint'));
+  }
+  if(window.ResizeObserver) new ResizeObserver(function(){ applyZoom() }).observe(view);
+  window.addEventListener('resize',function(){ measureMM(); applyZoom() });
+  window.addEventListener('load',function(){
+    var before=PXMM; measureMM();
+    if(Math.abs(PXMM-before)>0.01) buildSheets(); else applyZoom();
+  });
+  boot();
+})();
+</script>
+</body>
+</html>
